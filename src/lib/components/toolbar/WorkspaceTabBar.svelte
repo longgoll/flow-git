@@ -39,9 +39,7 @@
     onRevealInExplorer,
   }: Props = $props();
 
-  let triggerEl = $state<HTMLElement | null>(null);
   let showDropdown = $state(false);
-  let dropdownPos = $state<{ x: number; y: number }>({ x: 0, y: 0 });
   let contextMenuTab = $state<WorkspaceTab | null>(null);
   let contextMenuPos = $state<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -49,18 +47,7 @@
 
   function handleToggleDropdown(e: MouseEvent) {
     e.stopPropagation();
-    if (showDropdown) {
-      showDropdown = false;
-      return;
-    }
-    if (triggerEl) {
-      const rect = triggerEl.getBoundingClientRect();
-      dropdownPos = {
-        x: Math.max(8, Math.min(window.innerWidth - 300, rect.left)),
-        y: rect.bottom + 6,
-      };
-    }
-    showDropdown = true;
+    showDropdown = !showDropdown;
     contextMenuTab = null;
   }
 
@@ -93,7 +80,6 @@
   <!-- Workspace Selector Dropdown Trigger (Select-Style) -->
   <button
     type="button"
-    bind:this={triggerEl}
     onclick={handleToggleDropdown}
     class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 transition-all cursor-pointer select-none max-w-[200px] sm:max-w-[240px] md:max-w-[280px] shadow-xs group text-xs shrink-0"
     title={activeTab ? `${activeTab.isWorktree ? 'Worktree' : 'Repo'}: ${activeTab.name} (${activeTab.branch || 'HEAD'})` : localeState.t('common.ui.selectRepository')}
@@ -169,18 +155,16 @@
   >
     <Plus class="w-3.5 h-3.5" />
   </button>
-</div>
 
-<!-- Dropdown Menu (Fixed Position to avoid clipping) -->
-{#if showDropdown}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <div
-    role="menu"
-    tabindex="-1"
-    class="fixed z-[100] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl py-1.5 w-72 max-h-96 overflow-y-auto text-xs animate-in fade-in zoom-in-95 duration-100"
-    style="top: {dropdownPos.y}px; left: {dropdownPos.x}px;"
-    onclick={(e) => e.stopPropagation()}
-  >
+  <!-- Dropdown Menu -->
+  {#if showDropdown}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+    <div
+      role="menu"
+      tabindex="-1"
+      class="absolute left-0 top-full mt-1.5 z-[100] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl py-1.5 w-72 max-h-96 overflow-y-auto text-xs animate-in fade-in zoom-in-95 duration-100"
+      onclick={(e) => e.stopPropagation()}
+    >
     <!-- Section Header -->
     <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-1 mb-1">
       <span>{localeState.t('tabBar.openTabsTitle')}</span>
@@ -308,6 +292,7 @@
     </div>
   </div>
 {/if}
+</div>
 
 <!-- Tab Right-Click Context Menu -->
 {#if contextMenuTab}

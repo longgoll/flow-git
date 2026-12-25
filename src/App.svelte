@@ -215,6 +215,22 @@
       );
 
       if (sessionId !== currentLoadSessionId) return;
+
+      // Smart Workspace Discovery: if this folder has an empty (0-commit) .git
+      // but contains actual sub-repositories inside, offer the Multi-Repo Picker.
+      if (!repo.repoSummary?.head_commit_id) {
+        try {
+          const subRepos = await scanSubRepositories(path, 2);
+          if (sessionId !== currentLoadSessionId) return;
+          if (subRepos.length > 0) {
+            modalState.openMultiRepoPicker(path, subRepos);
+            return;
+          }
+        } catch (scanErr) {
+          console.warn('[FlowGit] Failed to scan sub-repositories on unborn repo:', scanErr);
+        }
+      }
+
       repo.showWelcomeScreen = false;
 
       // Đồng bộ trạng thái Rebase, Conflicts & Safe Discard Trash từ Git backend

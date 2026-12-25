@@ -137,6 +137,8 @@ export const tabBar: typeof viTabBar = {
   createParallelWorktreeDesc: "Checkout another branch into a new folder",
   openTabsTitle: "Open Tabs",
   tabsCount: "{count} tabs",
+  searchTabsPlaceholder: "Filter open tabs or branches...",
+  noMatchingTabs: "No matching tabs.",
   revealInExplorer: "Reveal in File Explorer",
   copyFolderPath: "Copy Folder Path",
   copiedPathToast: "Folder path copied to clipboard!",

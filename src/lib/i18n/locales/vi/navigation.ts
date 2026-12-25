@@ -129,6 +129,8 @@ export const tabBar = {
   createParallelWorktreeDesc: "Checkout nhánh khác ra thư mục mới",
   openTabsTitle: "Các Tab đang mở",
   tabsCount: "{count} tabs",
+  searchTabsPlaceholder: "Tìm nhanh tab hoặc nhánh...",
+  noMatchingTabs: "Không có tab nào phù hợp.",
   revealInExplorer: "Mở trong File Explorer",
   copyFolderPath: "Sao chép đường dẫn",
   copiedPathToast: "Đã sao chép đường dẫn thư mục!",

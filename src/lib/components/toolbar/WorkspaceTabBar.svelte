@@ -12,6 +12,7 @@
     GitFork,
     ChevronDown,
     Check,
+    Search,
   } from '@lucide/svelte';
   import { toast } from '../../state/toastState.svelte';
   import { localeState } from '../../state/localeState.svelte';
@@ -40,14 +41,28 @@
   }: Props = $props();
 
   let showDropdown = $state(false);
+  let tabSearchQuery = $state('');
   let contextMenuTab = $state<WorkspaceTab | null>(null);
   let contextMenuPos = $state<{ x: number; y: number }>({ x: 0, y: 0 });
 
   let activeTab = $derived(tabs.find((t) => t.id === activeTabId) || tabs[0]);
 
+  let filteredTabs = $derived.by(() => {
+    const q = tabSearchQuery.trim().toLowerCase();
+    if (!q) return tabs;
+    return tabs.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        (t.branch && t.branch.toLowerCase().includes(q))
+    );
+  });
+
   function handleToggleDropdown(e: MouseEvent) {
     e.stopPropagation();
     showDropdown = !showDropdown;
+    if (showDropdown) {
+      tabSearchQuery = '';
+    }
     contextMenuTab = null;
   }
 
@@ -162,94 +177,113 @@
     <div
       role="menu"
       tabindex="-1"
-      class="absolute left-0 top-full mt-1.5 z-[100] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl py-1.5 w-72 max-h-96 overflow-y-auto text-xs animate-in fade-in zoom-in-95 duration-100"
+      class="absolute left-0 top-full mt-1.5 z-[100] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl w-80 flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-100"
       onclick={(e) => e.stopPropagation()}
     >
-    <!-- Section Header -->
-    <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-1 mb-1">
-      <span>{localeState.t('tabBar.openTabsTitle')}</span>
-      <span class="font-mono text-[9px]">{localeState.t('tabBar.tabsCount', { count: tabs.length })}</span>
-    </div>
+      <!-- Pinned Section Header -->
+      <div class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-950/40 shrink-0">
+        <span>{localeState.t('tabBar.openTabsTitle')}</span>
+        <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">{localeState.t('tabBar.tabsCount', { count: tabs.length })}</span>
+      </div>
 
-    <!-- Tabs List -->
-    <div class="space-y-0.5 px-1">
-      {#each tabs as t (t.id)}
-        {@const isActive = t.id === activeTabId}
-        <div
-          role="menuitem"
-          tabindex="0"
-          onclick={() => {
-            showDropdown = false;
-            onSelectTab(t);
-          }}
-          onkeydown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              showDropdown = false;
-              onSelectTab(t);
-            }
-          }}
-          oncontextmenu={(e) => handleContextMenu(e, t)}
-          class="group w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-left cursor-pointer transition-colors {isActive ? 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-950 dark:text-cyan-100 font-medium' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}"
-        >
-          <!-- Left: Icon & Info -->
-          <div class="flex items-center gap-2 truncate pr-2 min-w-0 flex-1">
-            {#if t.isWorktree}
-              <FolderTree class="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            {:else}
-              <FolderGit2 class="w-3.5 h-3.5 {isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-zinc-400'} shrink-0" />
-            {/if}
-
-            <div class="truncate min-w-0 flex-1">
-              <div class="truncate font-mono text-[11px] leading-tight flex items-center gap-1.5">
-                <span class="font-semibold">{t.name}</span>
-                {#if t.isWorktree}
-                  <span class="text-[8px] font-mono px-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-700/60 leading-tight">
-                    WT
-                  </span>
-                {/if}
-              </div>
-              {#if t.branch}
-                <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate flex items-center gap-0.5 font-mono">
-                  <GitBranch class="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{t.branch}</span>
-                </div>
-              {/if}
-            </div>
-          </div>
-
-          <!-- Right: Badges & Close Button -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            {#if t.dirtyFilesCount && t.dirtyFilesCount > 0}
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="{t.dirtyFilesCount} dirty files"></span>
-            {/if}
-
-            {#if isActive}
-              <Check class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            {/if}
-
-            {#if tabs.length > 1}
-              <button
-                type="button"
-                onclick={(e) => {
-                  e.stopPropagation();
-                  onCloseTab(t.id);
-                }}
-                class="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-400 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100"
-                title={localeState.t('tabBar.closeTabTooltip')}
-              >
-                <X class="w-3 h-3" />
-              </button>
-            {/if}
+      <!-- Quick Search (shown when 5+ tabs open) -->
+      {#if tabs.length >= 5}
+        <div class="px-2 py-1.5 border-b border-zinc-100 dark:border-zinc-800/70 bg-white dark:bg-zinc-900 shrink-0">
+          <div class="relative">
+            <Search class="w-3 h-3 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              bind:value={tabSearchQuery}
+              placeholder={localeState.t('tabBar.searchTabsPlaceholder')}
+              class="w-full pl-7 pr-2.5 py-1 text-[11px] rounded-lg bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 text-zinc-800 dark:text-zinc-200"
+            />
           </div>
         </div>
-      {/each}
-    </div>
+      {/if}
 
-    <div class="h-px bg-zinc-100 dark:border-zinc-800/80 my-1.5"></div>
+      <!-- Scrollable Tabs List -->
+      <div class="space-y-0.5 p-1.5 max-h-64 overflow-y-auto overscroll-contain">
+        {#if filteredTabs.length === 0}
+          <div class="py-6 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+            {localeState.t('tabBar.noMatchingTabs')}
+          </div>
+        {:else}
+          {#each filteredTabs as t (t.id)}
+            {@const isActive = t.id === activeTabId}
+            <div
+              role="menuitem"
+              tabindex="0"
+              onclick={() => {
+                showDropdown = false;
+                onSelectTab(t);
+              }}
+              onkeydown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  showDropdown = false;
+                  onSelectTab(t);
+                }
+              }}
+              oncontextmenu={(e) => handleContextMenu(e, t)}
+              class="group w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-left cursor-pointer transition-colors {isActive ? 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-950 dark:text-cyan-100 font-medium ring-1 ring-cyan-200 dark:ring-cyan-800/60' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}"
+            >
+              <!-- Left: Icon & Info -->
+              <div class="flex items-center gap-2 truncate pr-2 min-w-0 flex-1">
+                {#if t.isWorktree}
+                  <FolderTree class="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                {:else}
+                  <FolderGit2 class="w-3.5 h-3.5 {isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-zinc-400'} shrink-0" />
+                {/if}
 
-    <!-- Actions -->
-    <div class="space-y-0.5 px-1">
+                <div class="truncate min-w-0 flex-1">
+                  <div class="truncate font-mono text-[11px] leading-tight flex items-center gap-1.5">
+                    <span class="font-semibold truncate">{t.name}</span>
+                    {#if t.isWorktree}
+                      <span class="text-[8px] font-mono px-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-700/60 leading-tight shrink-0">
+                        WT
+                      </span>
+                    {/if}
+                  </div>
+                  {#if t.branch}
+                    <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate flex items-center gap-0.5 font-mono">
+                      <GitBranch class="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span class="truncate">{t.branch}</span>
+                    </div>
+                  {/if}
+                </div>
+              </div>
+
+              <!-- Right: Badges & Close Button -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                {#if t.dirtyFilesCount && t.dirtyFilesCount > 0}
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="{t.dirtyFilesCount} dirty files"></span>
+                {/if}
+
+                {#if isActive}
+                  <Check class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                {/if}
+
+                {#if tabs.length > 1}
+                  <button
+                    type="button"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      onCloseTab(t.id);
+                    }}
+                    class="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-400 hover:text-rose-500 transition-colors opacity-45 group-hover:opacity-100"
+                    title={localeState.t('tabBar.closeTabTooltip')}
+                  >
+                    <X class="w-3 h-3" />
+                  </button>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        {/if}
+      </div>
+
+      <!-- Pinned Footer Actions -->
+      <div class="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-950/40 p-1.5 space-y-0.5 shrink-0">
       <button
         type="button"
         onclick={() => {

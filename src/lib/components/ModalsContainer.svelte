@@ -44,6 +44,7 @@
   import type { GitSafetyState } from '../state/gitSafetyState.svelte';
   import type { RemoteState } from '../state/remoteState.svelte';
   import type { WorkspaceTabState } from '../state/workspaceTabState.svelte';
+  import { normalizePath } from '../state/workspaceTabState.svelte';
   import type {
     BranchInfo,
     CommitNode,
@@ -523,8 +524,17 @@
   parentPath={modalState.multiRepoParentPath}
   repos={modalState.discoveredRepos}
   onConfirm={async (selected) => {
+    const parent = modalState.multiRepoParentPath;
     modalState.closeMultiRepoPicker();
     if (selected.length === 0) return;
+
+    // Remove stale parent folder tab if it was previously opened as an empty 0-commit repo
+    if (parent) {
+      const normParent = normalizePath(parent);
+      if (tabState.tabs.some((t) => t.id === normParent)) {
+        tabState.closeTab(normParent);
+      }
+    }
 
     // Register remaining repos as background tabs (lazy-loaded on click)
     for (let i = 1; i < selected.length; i++) {

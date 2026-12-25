@@ -73,6 +73,8 @@ export const githubActions: typeof viGithubActions = {
   completedIn: "Completed in {duration}",
   stepSkipped: "This step was skipped.",
   stepRunningNotice: "This step is currently executing on GitHub runner...",
+  noStepOutput: "(No output for this step)",
+  logFetchError: "Unable to load job logs",
   filterJobs: "Filter jobs...",
   newWorkflow: "New workflow",
   management: "Management",

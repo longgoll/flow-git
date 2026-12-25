@@ -63,6 +63,7 @@
 
   // Log viewer state
   let jobLogs = $state<string>('');
+  let logError = $state<string | null>(null);
   let isLoadingLogs = $state(false);
   let expandedStepNumbers = $state<Set<number>>(new Set());
   let searchLogsQuery = $state('');
@@ -93,6 +94,7 @@
     lineNumber: number;
     text: string;
     raw: string;
+    timestampMs?: number;
     isCommand?: boolean;
     isError?: boolean;
     isWarn?: boolean;
@@ -102,7 +104,9 @@
     if (!jobLogs) return [];
     const lines = jobLogs.split('\n');
     return lines.map((line, idx) => {
-      const clean = line.replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z\s?/, '');
+      const tsMatch = line.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s?/);
+      const timestampMs = tsMatch ? Date.parse(tsMatch[1]) : undefined;
+      const clean = tsMatch ? line.slice(tsMatch[0].length) : line;
       const isCommand = clean.startsWith('▶') || clean.startsWith('>') || clean.startsWith('##[group]');
       const isError = /error:|fatal:|failed|ERR!/i.test(clean);
       const isWarn = /warn:|warning:|WARN/i.test(clean);
@@ -110,6 +114,7 @@
         lineNumber: idx + 1,
         text: clean.replace(/^##\[group\]/, '▶ ').replace(/^##\[endgroup\]/, ''),
         raw: line,
+        timestampMs: timestampMs && !Number.isNaN(timestampMs) ? timestampMs : undefined,
         isCommand,
         isError,
         isWarn,
@@ -128,6 +133,13 @@
     if (!selectedJob?.steps || allLogLines.length === 0) return map;
 
     const steps = selectedJob.steps;
+    const stepRanges = steps.map((s) => ({
+      number: s.number,
+      nameLower: s.name?.toLowerCase().trim() || '',
+      startMs: s.started_at ? Date.parse(s.started_at) : NaN,
+      endMs: s.completed_at ? Date.parse(s.completed_at) : NaN,
+    }));
+
     for (const s of steps) {
       map.set(s.number, []);
     }
@@ -135,16 +147,37 @@
     let currentStepNum = steps[0]?.number || 1;
 
     for (const item of allLogLines) {
-      const cleanLower = item.text.toLowerCase().trim();
-      const matchedStep = steps.find(
-        (st) =>
-          st.name &&
-          (cleanLower.includes(st.name.toLowerCase().trim()) ||
-            st.name.toLowerCase().trim().includes(cleanLower))
-      );
+      let matchedStepNum: number | null = null;
 
-      if (matchedStep) {
-        currentStepNum = matchedStep.number;
+      if (item.timestampMs !== undefined) {
+        // Match by step execution time window (with 999ms tolerance for sub-second rounding)
+        for (const sr of stepRanges) {
+          if (!Number.isNaN(sr.startMs)) {
+            const afterStart = item.timestampMs >= sr.startMs - 999;
+            const beforeEnd = Number.isNaN(sr.endMs) || item.timestampMs <= sr.endMs + 999;
+            if (afterStart && beforeEnd) {
+              matchedStepNum = sr.number;
+              break;
+            }
+          }
+        }
+      }
+
+      if (matchedStepNum === null) {
+        const cleanLower = item.text.toLowerCase().trim();
+        const matchedStep = stepRanges.find(
+          (sr) =>
+            sr.nameLower &&
+            (cleanLower.includes(sr.nameLower) ||
+              (cleanLower.length > 3 && sr.nameLower.includes(cleanLower)))
+        );
+        if (matchedStep) {
+          matchedStepNum = matchedStep.number;
+        }
+      }
+
+      if (matchedStepNum !== null) {
+        currentStepNum = matchedStepNum;
       }
 
       const list = map.get(currentStepNum) || [];
@@ -158,6 +191,7 @@
   async function selectJob(job: GitHubWorkflowJob) {
     selectedJobId = job.id;
     jobLogs = '';
+    logError = null;
     searchLogsQuery = '';
     expandedStepNumbers = new Set();
     isLoadingLogs = true;
@@ -172,6 +206,8 @@
           expandedStepNumbers.add(job.steps[0].number);
         }
       }
+    } catch (e: any) {
+      logError = typeof e === 'string' ? e : e?.message || String(e);
     } finally {
       isLoadingLogs = false;
     }
@@ -654,6 +690,7 @@
         <ActionsJobLogViewer
           {selectedJob}
           {jobLogs}
+          {logError}
           {isLoadingLogs}
           {expandedStepNumbers}
           bind:searchLogsQuery

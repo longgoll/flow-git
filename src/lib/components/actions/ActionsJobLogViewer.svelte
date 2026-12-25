@@ -29,6 +29,7 @@
   interface Props {
     selectedJob: GitHubWorkflowJob;
     jobLogs: string;
+    logError?: string | null;
     isLoadingLogs: boolean;
     expandedStepNumbers: Set<number>;
     searchLogsQuery: string;
@@ -48,6 +49,7 @@
   let {
     selectedJob,
     jobLogs,
+    logError = null,
     isLoadingLogs,
     expandedStepNumbers,
     searchLogsQuery = $bindable(),
@@ -178,6 +180,16 @@
         <RefreshCw class="w-6 h-6 animate-spin text-violet-500" />
         <span class="text-xs">{localeState.t('githubActions.loadingLogs')}</span>
       </div>
+    {:else if logError}
+      <div class="max-w-2xl mx-auto mt-6 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/30 p-5 text-center space-y-2">
+        <div class="flex items-center justify-center gap-2 text-rose-600 dark:text-rose-400 font-semibold text-sm">
+          <XCircle class="w-4 h-4 shrink-0" />
+          <span>{localeState.t('githubActions.logFetchError')}</span>
+        </div>
+        <p class="text-xs text-rose-700/80 dark:text-rose-300/80 font-mono break-words">
+          {logError}
+        </p>
+      </div>
     {:else if logDisplayMode === 'raw'}
       <div class="rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 font-mono text-[11px] leading-relaxed p-4 shadow-inner max-h-[calc(100vh-270px)] overflow-y-auto select-text">
         {#if filteredLogLines.length === 0}
@@ -255,7 +267,7 @@
                     </div>
                   {:else if displayLines.length === 0}
                     <div class="text-zinc-600 italic py-2">
-                      (No output for this step or waiting for server flush)
+                      {localeState.t('githubActions.noStepOutput')}
                     </div>
                   {:else}
                     {#each displayLines as line (line.lineNumber)}

@@ -71,6 +71,8 @@ export const githubActions = {
   completedIn: "Hoàn thành trong {duration}",
   stepSkipped: "Bước này đã được bỏ qua.",
   stepRunningNotice: "Bước này đang được thực thi trên GitHub runner...",
+  noStepOutput: "(Không có output cho bước này)",
+  logFetchError: "Không thể tải log của job",
   filterJobs: "Lọc công việc...",
   newWorkflow: "Tạo workflow mới",
   management: "Quản lý (Management)",

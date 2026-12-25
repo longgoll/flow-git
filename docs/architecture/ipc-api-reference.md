@@ -208,6 +208,7 @@ All IPC calls between Frontend (Svelte 5) and Backend (Rust) follow the standard
 | `save_repo_binding` | `binding: RepoBinding` | `()` | Persists repository-to-account binding record into SQLite. |
 | `list_repo_bindings` | None | `Vec<RepoBinding>` | Lists all configured repository account bindings. |
 | `delete_repo_binding` | `repo_path: String` | `()` | Unbinds account association from the repository. |
+| `fetch_github_job_logs` | `owner: String, repo: String, job_id: u64, token: Option<String>` | `String` | Fetches raw GitHub Actions job logs via Rust HTTP client, bypassing WebView CORS and handling 302 redirects to signed storage URLs. |
 
 ---
 
@@ -445,6 +446,7 @@ Tất cả các hàm giao tiếp IPC giữa Frontend (Svelte 5) và Backend (Rus
 | `save_repo_binding` | `binding: RepoBinding` | `()` | Lưu cấu hình liên kết tài khoản - repository vào cơ sở dữ liệu SQLite. |
 | `list_repo_bindings` | Không | `Vec<RepoBinding>` | Liệt kê toàn bộ các liên kết tài khoản theo repository đã thiết lập. |
 | `delete_repo_binding` | `repo_path: String` | `()` | Gỡ bỏ liên kết tài khoản khỏi repository được chọn. |
+| `fetch_github_job_logs` | `owner: String, repo: String, job_id: u64, token: Option<String>` | `String` | Tải log thô của GitHub Actions job qua HTTP client phía Rust, vượt qua giới hạn CORS của WebView và xử lý an toàn redirect 302 sang URL lưu trữ đã ký. |
 
 ---
 

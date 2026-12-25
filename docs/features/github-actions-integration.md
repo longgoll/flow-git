@@ -87,7 +87,7 @@ Located in [`src/lib/api/githubApi.ts`](file:///f:/Dev/product/git-tool/src/lib/
 - `listGitHubWorkflowRuns(owner, repo, options, token)`: `GET /repos/{owner}/{repo}/actions/runs`
 - `getGitHubWorkflowRun(owner, repo, runId, token)`: `GET /repos/{owner}/{repo}/actions/runs/{run_id}`
 - `listGitHubWorkflowJobs(owner, repo, runId, token)`: `GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs`
-- `fetchGitHubJobLogs(owner, repo, jobId, token)`: `GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs`
+- `fetchGitHubJobLogs(owner, repo, jobId, token)`: `GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs` (routed via Rust IPC command `fetch_github_job_logs` in Tauri to bypass WebView CORS and handle 302 storage redirects without leaking `Authorization` headers)
 - `rerunGitHubWorkflow(owner, repo, runId, failedOnly, token)`: `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun` or `rerun-failed-jobs`
 - `cancelGitHubWorkflowRun(owner, repo, runId, token)`: `POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel`
 - `listGitHubActionsCaches(owner, repo, token)`: `GET /repos/{owner}/{repo}/actions/caches`
@@ -135,3 +135,5 @@ Tất cả các component được đặt trong thư mục chuyên biệt `src/l
 - **`ActionsAnalyticsView.svelte`:** Các thẻ chỉ số KPI và biểu đồ timeline thời lượng thực thi qua các commit.
 - **`ActionsDispatchModal.svelte`:** Hộp thoại kích hoạt pipeline thủ công qua sự kiện `workflow_dispatch`.
 - **`GitHubActionsViewer.svelte`:** Coordinator tinh gọn ~500 dòng điều phối dữ liệu và các sub-components.
+
+> **Cơ chế tải Job Logs:** Khi chạy trong Tauri, `fetchGitHubJobLogs` gọi IPC command `fetch_github_job_logs` ở Rust backend (`src-tauri/src/commands/github.rs`) để vượt qua giới hạn CORS của WebView, tự động fallback sang GitHub token đã lưu trong `AccountStore` nếu cần, và xử lý redirect 302 sang URL lưu trữ Azure Blob Storage mà không gửi kèm header `Authorization`. Phía UI phân tách log theo timestamp (`started_at` / `completed_at`) của từng step và hiển thị thông báo lỗi rõ ràng nếu thiếu quyền hoặc log đã hết hạn.

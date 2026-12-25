@@ -200,6 +200,8 @@ pub fn run() {
             get_git_hooks,
             save_git_hook,
             toggle_git_hook,
+            // GitHub Actions
+            fetch_github_job_logs,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FlowGit application");

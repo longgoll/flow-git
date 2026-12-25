@@ -7,6 +7,7 @@ pub mod conflict;
 pub mod diff;
 pub mod edge_cases;
 pub mod explorer_and_tools;
+pub mod github;
 pub mod remote;
 pub mod repo;
 pub mod safety_ops;
@@ -94,6 +95,10 @@ pub use edge_cases::{
 
 pub use hooks::{
     get_git_hooks, save_git_hook, toggle_git_hook,
+};
+
+pub use github::{
+    fetch_github_job_logs,
 };
 
 pub use semantic::{

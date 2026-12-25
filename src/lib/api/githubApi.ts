@@ -1,3 +1,5 @@
+import { invoke } from '@tauri-apps/api/core';
+import { isTauri } from './client';
 import type {
   GitHubPRComment,
   GitHubPRFile,
@@ -599,34 +601,42 @@ export async function fetchGitHubJobLogs(
   jobId: number,
   token?: string
 ): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('fetch_github_job_logs', {
+      owner,
+      repo,
+      jobId,
+      token: token?.trim() ? token.trim() : null,
+    });
+  }
+
   const url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/actions/jobs/${jobId}/logs`;
   const headers = getHeaders(token);
 
-  try {
-    const res = await fetch(url, {
-      headers,
-      redirect: 'follow',
-    });
+  const res = await fetch(url, {
+    headers,
+    redirect: 'follow',
+  });
 
-    if (res.ok) {
-      return await res.text();
-    }
-
-    if (res.status === 404) {
-      // 404 means the job is currently in_progress or logs have expired (> 90 days)
-      return '';
-    }
-
-    // If redirected failed due to auth header conflict on third-party storage, retry without headers
-    const resWithoutAuth = await fetch(url, { redirect: 'follow' });
-    if (resWithoutAuth.ok) {
-      return await resWithoutAuth.text();
-    }
-  } catch (e: any) {
-    console.warn('fetchGitHubJobLogs error', e);
+  if (res.ok) {
+    return await res.text();
   }
 
-  return '';
+  if (res.status === 401 || res.status === 403) {
+    throw new Error(`GitHub authentication required or rate limit exceeded (HTTP ${res.status}).`);
+  }
+
+  if (res.status === 404 || res.status === 410) {
+    throw new Error(`Job logs not available or expired (HTTP ${res.status}).`);
+  }
+
+  // If redirected failed due to auth header conflict on third-party storage, retry without headers
+  const resWithoutAuth = await fetch(url, { redirect: 'follow' });
+  if (resWithoutAuth.ok) {
+    return await resWithoutAuth.text();
+  }
+
+  throw new Error(`Failed to fetch job logs (HTTP ${res.status}).`);
 }
 
 export async function dispatchGitHubWorkflow(

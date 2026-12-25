@@ -93,6 +93,8 @@ FlowGit uses class-based reactive state stores located in `src/lib/state/`:
    - Manages bilingual localization (Vietnamese & English), prioritizing host OS system language on clean installations (`navigator.languages` / `navigator.language`).
 7. **`ToastState` (`src/lib/state/toastState.svelte.ts`):**
    - Global notification system for copyable error logs, conflict alerts, and sync progress.
+8. **`RepoSnapshotCache` (`src/lib/state/repoCache.ts`):**
+   - In-memory LRU cache (up to 8 recently visited repositories) storing commits, branches, working tree, remotes, and identity snapshots. Enables **instant (~0ms) tab switching** with silent background revalidation, paired with parallelized IPC loading (`Promise.all`) and a smooth `150ms` opacity transition for uncached tabs.
 
 ### 2.2. Monaco Editor & Monaco Diff Editor
 - `MonacoDiffEditor.svelte`: High-fidelity diff inspection between working tree and index or across two arbitrary commits (`ComparisonViewer`), with Split/Unified modes.
@@ -229,6 +231,8 @@ FlowGit áp dụng **100% Svelte 5 Runes** dạng Class-based Reactive Stores tr
    - Quản lý song ngữ Tiếng Việt & Tiếng Anh, tự động ưu tiên nhận diện theo ngôn ngữ của hệ điều hành máy (`navigator.languages` / `navigator.language`) khi khởi chạy lần đầu.
 7. **`ToastState` (`src/lib/state/toastState.svelte.ts`):**
    - Hệ thống thông báo toast toàn cục hỗ trợ hiển thị lỗi có thể copy, cảnh báo conflict và tiến trình đồng bộ.
+8. **`RepoSnapshotCache` (`src/lib/state/repoCache.ts`):**
+   - Bộ nhớ đệm LRU trong RAM (lưu tối đa 8 repository gần nhất gồm commits, branches, working tree, remotes, identity) giúp **chuyển tab tức thì (~0ms)** và âm thầm làm mới ở nền, kết hợp tải IPC song song (`Promise.all`) và hiệu ứng chuyển mờ `150ms` cho tab mở lần đầu.
 
 ### 2.2. Trình soạn thảo Monaco Editor & Monaco Diff Editor
 - Tích hợp phiên bản tối ưu của **Monaco Editor** cho các chức năng:

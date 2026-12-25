@@ -17,6 +17,7 @@
   import { RemoteState } from "./lib/state/remoteState.svelte";
   import { GitSafetyState } from "./lib/state/gitSafetyState.svelte";
   import { WorkspaceTabState, pathsEqual } from "./lib/state/workspaceTabState.svelte";
+  import { repoCache, type RepoSnapshot } from "./lib/state/repoCache";
   import { repoBindingState } from "./lib/state/repoBindingState.svelte";
   import { modalState } from "./lib/state/modalState.svelte";
   import { updateState } from "./lib/state/updateState.svelte";
@@ -61,6 +62,7 @@
   let currentIdentity = $state<CurrentRepoIdentity | null>(null);
   let recentPushedBranch = $state<string | null>(null);
   let isOperatingAlert = $state<boolean>(false);
+  let isTabTransitioning = $state<boolean>(false);
 
   let unlistenWatcher: (() => void) | null = null;
   let currentLoadSessionId = 0;
@@ -138,7 +140,91 @@
     });
   }
 
-  async function loadRepository(path: string, restoreTabContext?: WorkspaceTab | null) {
+  function saveCurrentRepoToCache() {
+    if (!repo.currentRepoPath || !repo.repoSummary) return;
+    repoCache.set(repo.currentRepoPath, {
+      repoSummary: repo.repoSummary,
+      rawCommits: repo.rawCommits,
+      hasMoreCommits: repo.hasMoreCommits,
+      branches: repo.branches,
+      tags: repo.tags,
+      stashes: repo.stashes,
+      worktrees: repo.worktrees,
+      workingTreeStatus: wt.workingTreeStatus,
+      remotes,
+      originRemoteUrl,
+      currentIdentity,
+      openPRCount: remote.openPRCount,
+      cachedAt: Date.now(),
+    });
+  }
+
+  function applyCachedSnapshot(path: string, cached: RepoSnapshot, tabContext?: WorkspaceTab | null) {
+    repo.currentRepoPath = path;
+    repo.loadRepoPrefs(path);
+    repo.repoSummary = cached.repoSummary;
+    repo.rawCommits = cached.rawCommits;
+    repo.hasMoreCommits = cached.hasMoreCommits;
+    repo.branches = cached.branches;
+    repo.tags = cached.tags;
+    repo.stashes = cached.stashes;
+    repo.worktrees = cached.worktrees;
+    repo.showWelcomeScreen = false;
+
+    remotes = cached.remotes;
+    originRemoteUrl = cached.originRemoteUrl;
+    currentIdentity = cached.currentIdentity;
+    remote.openPRCount = cached.openPRCount;
+
+    if (cached.workingTreeStatus) {
+      wt.workingTreeStatus = cached.workingTreeStatus;
+      const savedFile = tabContext?.selectedFilePath;
+      const savedIsStaged = tabContext?.selectedFileIsStaged;
+      let fileSelected = false;
+      if (savedFile) {
+        const inStaged = cached.workingTreeStatus.staged?.find((f) => f.path === savedFile);
+        const inUnstaged = cached.workingTreeStatus.unstaged?.find((f) => f.path === savedFile);
+        const inUntracked = cached.workingTreeStatus.untracked?.find((f) => f.path === savedFile);
+        if (savedIsStaged && inStaged) {
+          wt.selectFile(path, inStaged, true);
+          fileSelected = true;
+        } else if (!savedIsStaged && inUnstaged) {
+          wt.selectFile(path, inUnstaged, false);
+          fileSelected = true;
+        } else if (inUntracked) {
+          wt.selectFile(path, inUntracked, false);
+          fileSelected = true;
+        }
+      }
+      if (!fileSelected) {
+        if (cached.workingTreeStatus.staged?.length > 0) {
+          wt.selectFile(path, cached.workingTreeStatus.staged[0], true);
+        } else if (cached.workingTreeStatus.unstaged?.length > 0) {
+          wt.selectFile(path, cached.workingTreeStatus.unstaged[0], false);
+        } else if (cached.workingTreeStatus.untracked?.length > 0) {
+          wt.selectFile(path, cached.workingTreeStatus.untracked[0], false);
+        } else {
+          wt.clearSelection();
+        }
+      }
+    }
+
+    if (tabContext?.selectedCommitId) {
+      repo.selectCommitById(tabContext.selectedCommitId);
+    } else if (cached.rawCommits.length > 0) {
+      repo.selectCommitById(cached.rawCommits[0].id);
+    } else {
+      repo.selectedCommitId = null;
+      repo.selectedCommitIds = [];
+      repo.commitDetail = null;
+    }
+  }
+
+  async function loadRepository(
+    path: string,
+    restoreTabContext?: WorkspaceTab | null,
+    silentBackground: boolean = false,
+  ) {
     const sessionId = ++currentLoadSessionId;
     try {
       const tabContext =
@@ -146,11 +232,59 @@
         tabState.tabs.find((t) => pathsEqual(t.path, path)) ||
         null;
 
-      originRemoteUrl = await getRemoteUrl(path).catch(() => null);
+      const [remoteUrlRes] = await Promise.all([
+        getRemoteUrl(path).catch(() => null),
+        loadRemotesList(path),
+        loadIdentity(path),
+        repo.loadRepo(
+          path,
+          (wtStatus: WorkingTreeStatus) => {
+            if (sessionId !== currentLoadSessionId) return;
+            wt.workingTreeStatus = wtStatus;
+
+            const savedFile = tabContext?.selectedFilePath;
+            const savedIsStaged = tabContext?.selectedFileIsStaged;
+            let fileSelected = false;
+
+            if (savedFile) {
+              const inStaged = wtStatus.staged?.find((f: FileStatusItem) => f.path === savedFile);
+              const inUnstaged = wtStatus.unstaged?.find((f: FileStatusItem) => f.path === savedFile);
+              const inUntracked = wtStatus.untracked?.find((f: FileStatusItem) => f.path === savedFile);
+
+              if (savedIsStaged && inStaged) {
+                wt.selectFile(path, inStaged, true);
+                fileSelected = true;
+              } else if (!savedIsStaged && inUnstaged) {
+                wt.selectFile(path, inUnstaged, false);
+                fileSelected = true;
+              } else if (inUntracked) {
+                wt.selectFile(path, inUntracked, false);
+                fileSelected = true;
+              }
+            }
+
+            if (!fileSelected) {
+              if (wtStatus?.staged && wtStatus.staged.length > 0) {
+                wt.selectFile(path, wtStatus.staged[0], true);
+              } else if (wtStatus?.unstaged && wtStatus.unstaged.length > 0) {
+                wt.selectFile(path, wtStatus.unstaged[0], false);
+              } else if (wtStatus?.untracked && wtStatus.untracked.length > 0) {
+                wt.selectFile(path, wtStatus.untracked[0], false);
+              } else {
+                wt.clearSelection();
+              }
+            }
+          },
+          tabContext?.selectedCommitId,
+        ),
+        safety.checkRebaseStatus(path),
+        safety.loadConflictFiles(path),
+        safety.refreshTrashSnapshots(path),
+      ]);
+
       if (sessionId !== currentLoadSessionId) return;
 
-      await loadRemotesList(path);
-      if (sessionId !== currentLoadSessionId) return;
+      originRemoteUrl = remoteUrlRes;
 
       const effectiveRemoteUrl =
         originRemoteUrl ||
@@ -169,56 +303,9 @@
         remote.openPRCount = 0;
       }
 
-      await loadIdentity(path);
-      if (sessionId !== currentLoadSessionId) return;
-
-      await repo.loadRepo(
-        path,
-        (wtStatus: WorkingTreeStatus) => {
-          if (sessionId !== currentLoadSessionId) return;
-          wt.workingTreeStatus = wtStatus;
-
-          const savedFile = tabContext?.selectedFilePath;
-          const savedIsStaged = tabContext?.selectedFileIsStaged;
-          let fileSelected = false;
-
-          if (savedFile) {
-            const inStaged = wtStatus.staged?.find((f: FileStatusItem) => f.path === savedFile);
-            const inUnstaged = wtStatus.unstaged?.find((f: FileStatusItem) => f.path === savedFile);
-            const inUntracked = wtStatus.untracked?.find((f: FileStatusItem) => f.path === savedFile);
-
-            if (savedIsStaged && inStaged) {
-              wt.selectFile(path, inStaged, true);
-              fileSelected = true;
-            } else if (!savedIsStaged && inUnstaged) {
-              wt.selectFile(path, inUnstaged, false);
-              fileSelected = true;
-            } else if (inUntracked) {
-              wt.selectFile(path, inUntracked, false);
-              fileSelected = true;
-            }
-          }
-
-          if (!fileSelected) {
-            if (wtStatus?.staged && wtStatus.staged.length > 0) {
-              wt.selectFile(path, wtStatus.staged[0], true);
-            } else if (wtStatus?.unstaged && wtStatus.unstaged.length > 0) {
-              wt.selectFile(path, wtStatus.unstaged[0], false);
-            } else if (wtStatus?.untracked && wtStatus.untracked.length > 0) {
-              wt.selectFile(path, wtStatus.untracked[0], false);
-            } else {
-              wt.clearSelection();
-            }
-          }
-        },
-        tabContext?.selectedCommitId,
-      );
-
-      if (sessionId !== currentLoadSessionId) return;
-
       // Smart Workspace Discovery: if this folder has an empty (0-commit) .git
       // but contains actual sub-repositories inside, offer the Multi-Repo Picker.
-      if (!repo.repoSummary?.head_commit_id) {
+      if (!silentBackground && !repo.repoSummary?.head_commit_id) {
         try {
           const subRepos = await scanSubRepositories(path, 2);
           if (sessionId !== currentLoadSessionId) return;
@@ -233,11 +320,8 @@
 
       repo.showWelcomeScreen = false;
 
-      // Đồng bộ trạng thái Rebase, Conflicts & Safe Discard Trash từ Git backend
-      await safety.checkRebaseStatus(path);
-      await safety.loadConflictFiles(path);
-      await safety.refreshTrashSnapshots(path);
-      if (sessionId !== currentLoadSessionId) return;
+      // Lưu snapshot vào LRU cache để chuyển tab lần sau tức thì (~0ms)
+      saveCurrentRepoToCache();
 
       // Đồng bộ vào Tab Workspace
       const isWt = repo.worktrees.some((w) => !w.is_main && pathsEqual(w.path, path));
@@ -252,11 +336,13 @@
         viewMode: tabContext?.viewMode === 'pr' ? 'graph' : (tabContext?.viewMode || 'graph'),
       });
 
-      recentPushedBranch = tabContext?.recentPushedBranch || null;
-      if (tabContext?.viewMode && tabContext.viewMode !== 'pr') {
-        viewMode = tabContext.viewMode;
-      } else {
-        viewMode = 'graph';
+      if (!silentBackground) {
+        recentPushedBranch = tabContext?.recentPushedBranch || null;
+        if (tabContext?.viewMode && tabContext.viewMode !== 'pr') {
+          viewMode = tabContext.viewMode;
+        } else {
+          viewMode = 'graph';
+        }
       }
     } catch (err: any) {
       if (sessionId !== currentLoadSessionId) return;
@@ -292,13 +378,9 @@
     }
 
     saveCurrentTabContext();
+    saveCurrentRepoToCache();
     tabState.switchTab(tab.id);
 
-    // Dọn sạch trạng thái tạm thời để không hiển thị nhầm dữ liệu của repo trước
-    wt.clearSelection();
-    repo.selectedCommitId = null;
-    repo.selectedCommitIds = [];
-    repo.commitDetail = null;
     safety.reset();
     comparisonResult = null;
     explorerInitialFilePath = null;
@@ -318,7 +400,25 @@
       repo.searchQuery = tab.searchQuery;
     }
 
-    await loadRepository(tab.path, tab);
+    const cached = repoCache.get(tab.path);
+    if (cached) {
+      // Cache hit: render instantly in 1 frame, then refresh silently in background
+      applyCachedSnapshot(tab.path, cached, tab);
+      loadRepository(tab.path, tab, true).catch(() => {});
+      return;
+    }
+
+    // Cache miss: smooth fade transition while parallel IPC loads
+    wt.clearSelection();
+    repo.selectedCommitId = null;
+    repo.selectedCommitIds = [];
+    repo.commitDetail = null;
+    isTabTransitioning = true;
+    try {
+      await loadRepository(tab.path, tab, false);
+    } finally {
+      isTabTransitioning = false;
+    }
   }
 
   async function handleCloseTab(tabId: string) {
@@ -622,7 +722,7 @@
   />
 
   <!-- Main Work Area -->
-  <div class="flex-1 flex overflow-hidden">
+  <div class="flex-1 flex overflow-hidden transition-opacity duration-150 {isTabTransitioning ? 'opacity-50 pointer-events-none' : 'opacity-100'}">
     <!-- Left Navigation Sidebar -->
     {#if isSidebarOpen}
       <Sidebar

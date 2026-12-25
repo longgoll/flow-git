@@ -107,7 +107,8 @@ jobs:
           args: ${{ matrix.args }}
 
       - name: Package MSIX for Microsoft Store
-        if: matrix.platform == 'windows-latest'
+        id: package_msix
+        if: matrix.platform == 'windows-latest' && (secrets.MSIX_PACKAGE_NAME != '' || vars.MSIX_PACKAGE_NAME != '') && (secrets.MSIX_PUBLISHER != '' || vars.MSIX_PUBLISHER != '')
         shell: pwsh
         env:
           MSIX_PACKAGE_NAME: ${{ secrets.MSIX_PACKAGE_NAME || vars.MSIX_PACKAGE_NAME }}
@@ -118,12 +119,15 @@ jobs:
           if ($msi) {
             Write-Host "Packaging MSIX from MSI: $($msi.FullName)"
             powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-msix.ps1 -MsiPath $msi.FullName
+            if (Get-ChildItem -Path "dist-msix" -Filter "*.msix" -ErrorAction SilentlyContinue) {
+              "msix_created=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            }
           } else {
             Write-Warning "MSI file not found in src-tauri\target\release\bundle\msi!"
           }
 
       - name: Upload MSIX to GitHub Release
-        if: matrix.platform == 'windows-latest'
+        if: matrix.platform == 'windows-latest' && steps.package_msix.outputs.msix_created == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist-msix/*.msix

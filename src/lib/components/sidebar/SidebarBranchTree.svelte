@@ -14,6 +14,7 @@
     Star,
     EyeOff,
     X as CloseIcon,
+    Search,
   } from '@lucide/svelte';
   import type { BranchInfo } from '../../types';
   import type { RepoState } from '../../state/repoState.svelte';
@@ -59,9 +60,40 @@
     isProtectedBranch,
   }: Props = $props();
 
-  let localBranches = $derived(branches.filter((b) => !b.is_remote));
-  let remoteBranches = $derived(branches.filter((b) => b.is_remote));
+  let branchFilter = $state('');
+
+  let filteredBranches = $derived.by(() => {
+    const q = branchFilter.trim().toLowerCase();
+    if (!q) return branches;
+    return branches.filter((b) => b.shorthand.toLowerCase().includes(q));
+  });
+
+  let localBranches = $derived(filteredBranches.filter((b) => !b.is_remote));
+  let remoteBranches = $derived(filteredBranches.filter((b) => b.is_remote));
 </script>
+
+{#if branches.length > 5}
+  <div class="px-1 mb-2">
+    <div class="relative">
+      <Search class="w-3 h-3 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <input
+        type="text"
+        bind:value={branchFilter}
+        placeholder={localeState.t('common.ui.filterBranchesPlaceholder')}
+        class="w-full pl-7 pr-6 py-1 text-[11px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-hidden focus:border-cyan-500 transition-colors"
+      />
+      {#if branchFilter}
+        <button
+          type="button"
+          onclick={() => (branchFilter = '')}
+          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+        >
+          <CloseIcon class="w-3 h-3" />
+        </button>
+      {/if}
+    </div>
+  </div>
+{/if}
 
 <!-- PINNED FAVORITE BRANCHES -->
 {#if repo && repo.pinnedBranches.length > 0}

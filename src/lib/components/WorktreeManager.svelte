@@ -2,6 +2,7 @@
   import type { BranchInfo, WorktreeInfo } from '../types';
   import { FolderGit2, Plus, Trash2, FolderOpen, GitBranch, X, Lock } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
+  import BranchCombobox from './common/BranchCombobox.svelte';
 
 
   interface Props {
@@ -127,16 +128,14 @@
 
               <div>
                 <label for="wt-branch-select" class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">{localeState.t('modals.worktree.targetBranchLabel')}</label>
-                <select
+                <BranchCombobox
                   id="wt-branch-select"
+                  {branches}
                   bind:value={selectedBranch}
-                  class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
-                >
-                  <option value="" class="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">{localeState.t('modals.worktree.fromCurrentHead')}</option>
-                  {#each branches as b}
-                    <option value={b.shorthand} class="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">{b.shorthand}</option>
-                  {/each}
-                </select>
+                  includeRemote={true}
+                  extraOption={{ value: '', label: localeState.t('modals.worktree.fromCurrentHead') }}
+                  triggerClass="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700"
+                />
               </div>
             </div>
 

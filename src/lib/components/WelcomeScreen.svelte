@@ -7,16 +7,20 @@
 
   let {
     isOpen = true,
+    hasActiveRepo = false,
     activeAccount = null,
     recentRepos = [],
     onSelectRepo = (_path: string) => {},
+    onRemoveRecentRepo,
     onOpenAuth = () => {},
     onClose = () => {},
   }: {
     isOpen: boolean;
+    hasActiveRepo?: boolean;
     activeAccount?: AccountProfile | null;
     recentRepos?: string[];
     onSelectRepo: (path: string) => void;
+    onRemoveRecentRepo?: (path: string) => void;
     onOpenAuth: () => void;
     onClose: () => void;
   } = $props();
@@ -27,6 +31,32 @@
   let cloneTargetPath = $state('');
   let isCloning = $state(false);
   let cloneError = $state<string | null>(null);
+  let recentSearch = $state('');
+
+  let filteredRecentRepos = $derived.by(() => {
+    const q = recentSearch.trim().toLowerCase();
+    if (!q) return recentRepos;
+    return recentRepos.filter((p) => p.toLowerCase().includes(q));
+  });
+
+  function extractRepoNameFromUrl(url: string): string {
+    const cleaned = url.trim().replace(/\/+$/, '');
+    if (!cleaned) return '';
+    const lastSegment = cleaned.split(/[\/:]/).pop() || '';
+    return lastSegment.replace(/\.git$/i, '');
+  }
+
+  function appendRepoNameToDir(dirPath: string, url: string): string {
+    const repoName = extractRepoNameFromUrl(url);
+    if (!repoName) return dirPath;
+    const normalized = dirPath.replace(/[\/\\]+$/, '');
+    const sep = normalized.includes('\\') && !normalized.includes('/') ? '\\' : '/';
+    const lastPart = normalized.split(/[\/\\]/).pop() || '';
+    if (lastPart.toLowerCase() === repoName.toLowerCase()) {
+      return normalized;
+    }
+    return `${normalized}${sep}${repoName}`;
+  }
 
   async function handleBrowseLocalFolder() {
     try {
@@ -37,12 +67,10 @@
           title: localeState.t('assistant.welcome.selectDirTitle'),
         });
         if (selected && typeof selected === 'string') {
-          onClose();
           onSelectRepo(selected);
         }
       } else {
         if (manualPath.trim()) {
-          onClose();
           onSelectRepo(manualPath.trim());
         }
       }
@@ -60,7 +88,7 @@
           title: localeState.t('assistant.welcome.cloneTargetTitle'),
         });
         if (selected && typeof selected === 'string') {
-          cloneTargetPath = selected;
+          cloneTargetPath = appendRepoNameToDir(selected, cloneUrl);
         }
       }
     } catch (e: any) {
@@ -111,7 +139,7 @@
     >
       <!-- Top Branding Bar -->
       <div class="px-8 pt-8 pb-6 border-b border-neutral-200 dark:border-neutral-800/80 bg-gradient-to-b from-neutral-50 via-white to-neutral-100/60 dark:from-neutral-900 dark:to-neutral-950/60 relative">
-        {#if recentRepos.length > 0}
+        {#if hasActiveRepo}
           <button
             onclick={onClose}
             class="absolute top-6 right-6 px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
@@ -202,13 +230,19 @@
                     id="fast-path"
                     type="text"
                     bind:value={manualPath}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter' && manualPath.trim()) {
+                        onSelectRepo(manualPath.trim());
+                      }
+                    }}
                     placeholder={localeState.t('assistant.welcome.fastPathPlaceholder')}
                     class="flex-1 px-3 py-2 text-xs bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700/80 rounded-lg text-neutral-900 dark:text-neutral-200 font-mono focus:outline-hidden focus:border-cyan-500"
                   />
                   <button
                     type="button"
+                    disabled={!manualPath.trim()}
                     onclick={() => manualPath.trim() && onSelectRepo(manualPath.trim())}
-                    class="px-3.5 py-2 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 rounded-lg transition-colors cursor-pointer border border-neutral-200 dark:border-transparent"
+                    class="px-3.5 py-2 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 rounded-lg transition-colors cursor-pointer border border-neutral-200 dark:border-transparent disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {localeState.t('assistant.welcome.openProjectBtn')}
                   </button>
@@ -350,35 +384,64 @@
             </h3>
 
             {#if recentRepos.length > 0}
-              <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                {#each recentRepos as repoPath}
-                  <button
-                    type="button"
-                    onclick={() => {
-                      onClose();
-                      onSelectRepo(repoPath);
-                    }}
-                    class="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-800 text-left transition-colors cursor-pointer group flex items-center justify-between shadow-2xs"
-                  >
-                    <div class="truncate mr-2">
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-medium text-neutral-800 dark:text-neutral-200 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 block truncate">
-                          {repoPath.split(/[\/\\]/).filter(Boolean).pop() || repoPath}
-                        </span>
-                        {#if repoBindingState.getTagForRepo(repoPath)}
-                          {@const tag = repoBindingState.getTagForRepo(repoPath)}
-                          <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-medium shrink-0 {tag === 'work' ? 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60' : tag === 'personal' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'}">
-                            {tag === 'work' ? localeState.t('assistant.welcome.tagWork') : tag === 'personal' ? localeState.t('assistant.welcome.tagPersonal') : tag === 'client' ? localeState.t('assistant.welcome.tagClient') : localeState.t('assistant.welcome.tagOpenSource')}
-                          </span>
-                        {/if}
-                      </div>
-                      <span class="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 block truncate">{repoPath}</span>
+              {#if recentRepos.length > 4}
+                <input
+                  type="text"
+                  bind:value={recentSearch}
+                  placeholder={localeState.t('assistant.welcome.searchRecentPlaceholder')}
+                  class="w-full px-2.5 py-1.5 text-[11px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 focus:outline-hidden focus:border-cyan-500"
+                />
+              {/if}
+              <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {#if filteredRecentRepos.length === 0}
+                  <div class="p-3 text-center text-[11px] text-neutral-400">
+                    {localeState.t('assistant.welcome.noMatchingRecent')}
+                  </div>
+                {:else}
+                  {#each filteredRecentRepos as repoPath}
+                    <div class="w-full rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-800 transition-colors group flex items-center justify-between shadow-2xs pr-1.5">
+                      <button
+                        type="button"
+                        onclick={() => onSelectRepo(repoPath)}
+                        class="flex-1 min-w-0 px-3 py-2 text-left cursor-pointer flex items-center justify-between"
+                      >
+                        <div class="truncate mr-2">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-medium text-neutral-800 dark:text-neutral-200 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 block truncate">
+                              {repoPath.split(/[\/\\]/).filter(Boolean).pop() || repoPath}
+                            </span>
+                            {#if repoBindingState.getTagForRepo(repoPath)}
+                              {@const tag = repoBindingState.getTagForRepo(repoPath)}
+                              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-medium shrink-0 {tag === 'work' ? 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60' : tag === 'personal' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'}">
+                                {tag === 'work' ? localeState.t('assistant.welcome.tagWork') : tag === 'personal' ? localeState.t('assistant.welcome.tagPersonal') : tag === 'client' ? localeState.t('assistant.welcome.tagClient') : localeState.t('assistant.welcome.tagOpenSource')}
+                              </span>
+                            {/if}
+                          </div>
+                          <span class="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 block truncate">{repoPath}</span>
+                        </div>
+                        <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 shrink-0 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                      </button>
+                      {#if onRemoveRecentRepo}
+                        <button
+                          type="button"
+                          onclick={(e) => {
+                            e.stopPropagation();
+                            onRemoveRecentRepo(repoPath);
+                          }}
+                          aria-label={localeState.t('assistant.welcome.removeRecentAria')}
+                          title={localeState.t('assistant.welcome.removeRecentAria')}
+                          class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-400 hover:text-rose-500 transition-all cursor-pointer shrink-0"
+                        >
+                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                          </svg>
+                        </button>
+                      {/if}
                     </div>
-                    <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 shrink-0 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                {/each}
+                  {/each}
+                {/if}
               </div>
             {:else}
               <div class="p-4 rounded-xl bg-neutral-100/50 dark:bg-neutral-900/50 border border-dashed border-neutral-300 dark:border-neutral-800 text-center">

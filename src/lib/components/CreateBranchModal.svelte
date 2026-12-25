@@ -2,6 +2,7 @@
   import type { BranchInfo } from '../types';
   import { GitBranch, X, Sparkles, AlertCircle, Check } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
+  import BranchCombobox from './common/BranchCombobox.svelte';
 
   interface Props {
     open: boolean;
@@ -48,9 +49,6 @@
   });
 
   let isValid = $derived(newBranchName.trim().length > 0 && validationError === '');
-
-  // Danh sách nhánh local để chọn làm gốc
-  let localBranches = $derived(branches.filter((b) => !b.is_remote));
 
   function handleSubmit() {
     if (!isValid) return;
@@ -146,15 +144,13 @@
           <label for="from-branch" class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
             {localeState.t('modals.createBranch.fromBranchLabel')}
           </label>
-          <select
+          <BranchCombobox
             id="from-branch"
+            {branches}
             bind:value={fromRef}
-            class="w-full px-3 py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700/60 rounded-xl text-sm font-mono text-zinc-900 dark:text-zinc-200 outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/15 transition-all cursor-pointer appearance-none"
-          >
-            {#each localBranches as b (b.name)}
-              <option value={b.shorthand}>{b.shorthand}{b.is_head ? ' (HEAD)' : ''}</option>
-            {/each}
-          </select>
+            includeRemote={true}
+            triggerClass="py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border-zinc-300 dark:border-zinc-700/60"
+          />
           <p class="text-[10px] text-zinc-500 pl-0.5">
             {localeState.t('common.modals.createBranchStartsAt')} <span class="text-zinc-700 dark:text-zinc-400 font-mono">{fromRef}</span>
           </p>

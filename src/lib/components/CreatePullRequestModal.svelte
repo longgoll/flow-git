@@ -25,6 +25,7 @@
   import { getActiveAccount } from '../api/auth';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
+  import BranchCombobox from './common/BranchCombobox.svelte';
 
   interface Props {
     isOpen: boolean;
@@ -312,41 +313,34 @@
 
           <div class="flex items-center justify-between gap-3">
             <!-- Compare Branch (Nguồn) -->
-            <div class="flex-1 relative">
-              <select
+            <div class="flex-1 min-w-0">
+              <BranchCombobox
+                branches={branchNames.map((name) => branches.find((b) => b.shorthand === name) || { name, shorthand: name, is_remote: false, is_head: false, target_commit_id: '', ahead_count: 0, behind_count: 0 })}
                 bind:value={sourceBranch}
-                onchange={() => {
-                  initDefaultContent(sourceBranch, targetBranch);
-                  runBranchComparison(sourceBranch, targetBranch);
+                onSelect={(val) => {
+                  initDefaultContent(val, targetBranch);
+                  runBranchComparison(val, targetBranch);
                 }}
-                class="w-full pl-8 pr-3 py-2 text-xs font-mono font-bold rounded-lg bg-white dark:bg-zinc-900 border border-cyan-400 dark:border-cyan-600/70 text-cyan-900 dark:text-cyan-200 focus:ring-2 focus:ring-cyan-500/20 outline-hidden shadow-xs"
-              >
-                {#each branchNames as b}
-                  <option value={b}>{b}</option>
-                {/each}
-              </select>
-              <GitBranch class="w-3.5 h-3.5 text-cyan-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                triggerClass="bg-white dark:bg-zinc-900 border-cyan-400 dark:border-cyan-600/70 text-cyan-900 dark:text-cyan-200 rounded-lg"
+              />
             </div>
 
-            <div class="flex flex-col items-center justify-center px-1 text-zinc-400">
+            <div class="flex flex-col items-center justify-center px-1 text-zinc-400 shrink-0">
               <ArrowRight class="w-4 h-4 stroke-[2.5] text-cyan-600 dark:text-cyan-400" />
             </div>
 
             <!-- Base Branch (Đích) -->
-            <div class="flex-1 relative">
-              <select
+            <div class="flex-1 min-w-0">
+              <BranchCombobox
+                branches={branchNames.map((name) => branches.find((b) => b.shorthand === name) || { name, shorthand: name, is_remote: false, is_head: false, target_commit_id: '', ahead_count: 0, behind_count: 0 })}
                 bind:value={targetBranch}
-                onchange={() => {
-                  initDefaultContent(sourceBranch, targetBranch);
-                  runBranchComparison(sourceBranch, targetBranch);
+                dropdownAlign="right"
+                onSelect={(val) => {
+                  initDefaultContent(sourceBranch, val);
+                  runBranchComparison(sourceBranch, val);
                 }}
-                class="w-full pl-8 pr-3 py-2 text-xs font-mono font-bold rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-emerald-500/20 outline-hidden shadow-xs"
-              >
-                {#each branchNames as b}
-                  <option value={b}>{b}</option>
-                {/each}
-              </select>
-              <GitBranch class="w-3.5 h-3.5 text-emerald-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                triggerClass="bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 rounded-lg"
+              />
             </div>
           </div>
 

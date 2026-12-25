@@ -686,6 +686,7 @@
     activeAccount={remote.activeAccount}
     onToggleSidebar={() => (isSidebarOpen = !isSidebarOpen)}
     onOpenRepo={() => (repo.showWelcomeScreen = true)}
+    onSelectBranch={actions.checkoutBranch}
     onRefresh={() => loadRepository(repo.currentRepoPath)}
     onSearchChange={(q) => (repo.searchQuery = q)}
     onLimitChange={(lim) => repo.handleLimitChange(lim)}

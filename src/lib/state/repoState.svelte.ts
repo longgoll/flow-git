@@ -305,6 +305,13 @@ export class RepoState {
     }
   }
 
+  removeRecentRepo(path: string) {
+    this.recentRepos = this.recentRepos.filter((p) => p !== path);
+    try {
+      localStorage.setItem('flowgit_recent_repos', JSON.stringify(this.recentRepos));
+    } catch {}
+  }
+
   resetRepoData() {
     this.rawCommits = [];
     this.repoSummary = null;

@@ -32,6 +32,8 @@ export const assistant = {
     pathLabel: "Destination Folder",
     openProjectBtn: "Open Project",
     removeRecentAria: "Remove from recent list",
+    searchRecentPlaceholder: "Filter recent repositories...",
+    noMatchingRecent: "No matching repositories",
     openDesc: "FlowGit will automatically load the Living Commit Graph, inspect your Working Tree, and enable 48h Safe Discard protection.",
     fastPathLabel: "Or paste a path directly:",
     fastPathPlaceholder: "e.g. C:/Projects/my-app or /home/user/repo",

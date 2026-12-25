@@ -61,7 +61,7 @@ All IPC calls between Frontend (Svelte 5) and Backend (Rust) follow the standard
 | `get_branches` | `path: String` | `Vec<BranchInfo>` | Lists local and remote branches with Ahead/Behind counts. |
 | `create_branch` | `path: String, branch_name: String, target_commit: Option<String>` | `BranchInfo` | Creates a new branch at target commit or HEAD. |
 | `rename_branch` | `path: String, old_name: String, new_name: String` | `bool` | Renames branch and synchronizes upstream references. |
-| `checkout_branch` | `path: String, branch_name: String` | `bool` | Switches active branch, checking dirty state beforehand. |
+| `checkout_branch` | `path: String, branch_name: String` | `bool` | Switches active branch (local or remote; auto-creates local tracking branch from remote refs if needed). |
 | `delete_branch` | `path: String, branch_name: String, force: bool` | `bool` | Deletes a local branch (supports force deletion). |
 | `get_merged_branches` | `path: String, target_branch: Option<String>` | `Vec<String>` | Identifies local branches fully merged into base. |
 | `delete_merged_branches`| `path: String, branches: Vec<String>` | `usize` | 1-Click bulk cleanup of merged branches. |
@@ -298,7 +298,7 @@ Tất cả các hàm giao tiếp IPC giữa Frontend (Svelte 5) và Backend (Rus
 | `get_branches` | `path: String` | `Vec<BranchInfo>` | Liệt kê toàn bộ nhánh Local & Remote kèm chỉ số Ahead/Behind so với upstream. |
 | `create_branch` | `path: String, branch_name: String, target_commit: Option<String>` | `BranchInfo` | Tạo nhánh mới tại vị trí commit chỉ định (hoặc tại HEAD hiện tại). |
 | `rename_branch` | `path: String, old_name: String, new_name: String` | `bool` | Đổi tên nhánh an toàn và đồng bộ tham chiếu. |
-| `checkout_branch` | `path: String, branch_name: String` | `bool` | Chuyển đổi nhánh làm việc. Tự động kiểm tra file bẩn trước khi switch. |
+| `checkout_branch` | `path: String, branch_name: String` | `bool` | Chuyển đổi nhánh làm việc (hỗ trợ cả nhánh local và remote; tự tạo local tracking branch nếu chọn nhánh remote). |
 | `delete_branch` | `path: String, branch_name: String, force: bool` | `bool` | Xóa nhánh local (có cờ ép buộc xóa nếu nhánh chưa được merge). |
 | `get_merged_branches` | `path: String, target_branch: Option<String>` | `Vec<String>` | Quét danh sách các nhánh local đã được gộp hoàn chỉnh vào nhánh chính. |
 | `delete_merged_branches`| `path: String, branches: Vec<String>` | `usize` | Xóa hàng loạt các nhánh đã merge chỉ bằng 1 cú click. |

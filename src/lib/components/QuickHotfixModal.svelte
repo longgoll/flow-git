@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Flame, GitBranch, ArrowRight, ShieldCheck, X, AlertCircle } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
+  import BranchCombobox from './common/BranchCombobox.svelte';
   import type { BranchInfo } from '../types';
 
   interface Props {
@@ -147,15 +148,13 @@
           <label for="base-branch" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {localeState.t('modals.quickHotfix.baseBranchLabel')}
           </label>
-          <select
+          <BranchCombobox
             id="base-branch"
+            {branches}
             bind:value={selectedBaseBranch}
-            class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 font-mono focus:outline-none focus:border-amber-500 transition-colors cursor-pointer"
-          >
-            {#each branches.filter((b) => !b.is_remote) as b}
-              <option value={b.shorthand} class="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">{b.shorthand} {b.is_head ? localeState.t('modals.quickHotfix.currentHead') : ''}</option>
-            {/each}
-          </select>
+            includeRemote={true}
+            triggerClass="bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800"
+          />
           <p class="text-[11px] text-zinc-500">
             {localeState.t('modals.quickHotfix.baseBranchHint')}
           </p>

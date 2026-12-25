@@ -32,6 +32,8 @@ export const assistant = {
     pathLabel: "Thư mục đích lưu mã nguồn",
     openProjectBtn: "Mở dự án",
     removeRecentAria: "Xóa khỏi danh sách gần đây",
+    searchRecentPlaceholder: "Tìm kho lưu trữ gần đây...",
+    noMatchingRecent: "Không tìm thấy kho lưu trữ phù hợp",
     openDesc: "FlowGit sẽ tự động tải Living Commit Graph, phát hiện Working Tree và kích hoạt cơ chế bảo vệ Safe Discard 48h.",
     fastPathLabel: "Hoặc dán đường dẫn trực tiếp:",
     fastPathPlaceholder: "vd: C:/Projects/my-app hoặc /home/user/repo",

@@ -209,11 +209,45 @@ pub fn create_branch(repo: &Repository, new_name: &str, from_ref: &str, checkout
     Ok(())
 }
 
-/// Checkout sang một nhánh local đã tồn tại.
+/// Checkout sang một nhánh local đã tồn tại, hoặc tự động tạo local tracking branch từ remote branch (vd: `origin/feature-x`).
 pub fn checkout_branch(repo: &Repository, branch_name: &str) -> AppResult<()> {
-    let branch = repo.find_branch(branch_name, BranchType::Local).map_err(|_| {
-        AppError::Internal(format!("Local branch '{}' not found.", branch_name))
-    })?;
+    let branch = match repo.find_branch(branch_name, BranchType::Local) {
+        Ok(local) => local,
+        Err(_) => {
+            // Thử tìm trong remote branches (vd: origin/feature-x)
+            let remote_branch = repo.find_branch(branch_name, BranchType::Remote).map_err(|_| {
+                AppError::Internal(format!("Branch '{}' not found.", branch_name))
+            })?;
+
+            // Tách tên local branch từ shorthand remote (bỏ prefix `<remote>/`)
+            let local_name = {
+                let mut stripped = None;
+                if let Ok(remotes) = repo.remotes() {
+                    for r in remotes.iter().flatten() {
+                        let prefix = format!("{}/", r);
+                        if let Some(rest) = branch_name.strip_prefix(&prefix) {
+                            stripped = Some(rest);
+                            break;
+                        }
+                    }
+                }
+                stripped.unwrap_or_else(|| {
+                    branch_name.split_once('/').map(|(_, rest)| rest).unwrap_or(branch_name)
+                })
+            };
+
+            if let Ok(existing_local) = repo.find_branch(local_name, BranchType::Local) {
+                existing_local
+            } else {
+                let commit = remote_branch.get().peel_to_commit().map_err(|e| {
+                    AppError::Internal(format!("Failed to resolve remote branch commit: {e}"))
+                })?;
+                let mut created = repo.branch(local_name, &commit, false)?;
+                let _ = created.set_upstream(Some(branch_name));
+                created
+            }
+        }
+    };
 
     let ref_name = branch.get().name().ok_or_else(|| {
         AppError::Internal("Could not resolve ref name of the branch.".to_string())

@@ -17,6 +17,7 @@
   import ToolbarActions from './toolbar/ToolbarActions.svelte';
   import ToolbarMoreMenu from './toolbar/ToolbarMoreMenu.svelte';
   import WorkspaceTabBar from './toolbar/WorkspaceTabBar.svelte';
+  import BranchCombobox from './common/BranchCombobox.svelte';
 
   interface Props {
     repoSummary: RepoSummary | null;
@@ -48,6 +49,7 @@
     onRevealInExplorer?: (path: string) => void;
     onToggleSidebar?: () => void;
     onOpenRepo: () => void;
+    onSelectBranch?: (branch: BranchInfo) => void;
     onRefresh: () => void;
     onSearchChange: (query: string) => void;
     onLimitChange: (limit: number) => void;
@@ -115,6 +117,7 @@
     activeAccount = null,
     onToggleSidebar,
     onOpenRepo,
+    onSelectBranch,
     onRefresh,
     onSearchChange,
     onLimitChange,
@@ -201,6 +204,22 @@
         {onOpenWorktrees}
         {onRevealInExplorer}
       />
+      {#if branches.length > 0 && onSelectBranch}
+        <div class="hidden md:block w-36 lg:w-44 shrink-0" title={localeState.t('common.ui.switchBranchTooltip')}>
+          <BranchCombobox
+            {branches}
+            value={currentBranch?.shorthand || repoSummary?.current_branch || ''}
+            includeRemote={true}
+            onSelect={(_name, branch) => {
+              if (branch && !branch.is_head) {
+                onSelectBranch(branch);
+              }
+            }}
+            dropdownWidthClass="w-72"
+            triggerClass="py-1 px-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-[11px]"
+          />
+        </div>
+      {/if}
     {:else}
       <!-- Unified Repo & Branch Breadcrumb Fallback -->
       <div class="flex items-center bg-zinc-100 dark:bg-zinc-900/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-850/90 border border-zinc-200 dark:border-zinc-800/80 rounded-lg p-0.5 transition-all max-w-[140px] sm:max-w-[190px] lg:max-w-[240px] min-w-0 shrink group">

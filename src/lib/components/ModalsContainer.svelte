@@ -431,17 +431,19 @@
 <!-- Welcome / Onboarding Screen -->
 <WelcomeScreen
   isOpen={repo.showWelcomeScreen}
+  hasActiveRepo={Boolean(repo.currentRepoPath)}
   activeAccount={remote.activeAccount}
   recentRepos={repo.recentRepos}
   onSelectRepo={async (path) => {
-    repo.showWelcomeScreen = false;
     try {
       const tab = tabState.openTab({ path });
       await loadRepository(tab.path);
+      repo.showWelcomeScreen = false;
     } catch (err: any) {
       toast.error(localeState.t('actions.switcher.openRepoError'), err?.message || String(err));
     }
   }}
+  onRemoveRecentRepo={(path) => repo.removeRecentRepo(path)}
   onOpenAuth={() => (remote.showAuthModal = true)}
   onClose={() => (repo.showWelcomeScreen = false)}
 />

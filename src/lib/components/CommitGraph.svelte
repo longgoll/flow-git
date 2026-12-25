@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Layers } from "lucide-svelte";
+  import { Layers } from '@lucide/svelte';
   import type { CommitNode, ConflictSimulationResult, GraphDensity, GraphViewMode } from "../types";
   import { simulateDragAction } from "../api";
   import { renderCommitGraph } from "../utils/graphRenderer";

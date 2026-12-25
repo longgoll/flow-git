@@ -15,7 +15,7 @@
     FileX,
     Search,
     ChevronRight,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     commits: CommitNode[];

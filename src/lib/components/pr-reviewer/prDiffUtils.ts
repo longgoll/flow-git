@@ -1,5 +1,5 @@
-import type { ComponentType } from 'svelte';
-import { GitPullRequest, GitMerge, FileCode, XCircle } from 'lucide-svelte';
+import type { Component } from 'svelte';
+import { GitPullRequest, GitMerge, FileCode, XCircle } from '@lucide/svelte';
 import type { GitHubPRFile, GitHubPullRequest } from '../../types';
 import { localeState } from '../../state/localeState.svelte';
 
@@ -37,7 +37,7 @@ export interface PRStatusBadge {
   bg: string;
   text: string;
   border: string;
-  icon: ComponentType;
+  icon: Component<any>;
 }
 
 export function parsePatchLines(patch: string): ParsedDiffLine[] {

@@ -13,7 +13,7 @@
     Sparkles,
     Tag,
     X,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubRelease } from '../types';
   import { listGitHubReleases, parseGitHubRemote } from '../api/githubApi';
   import { localeState } from '../state/localeState.svelte';

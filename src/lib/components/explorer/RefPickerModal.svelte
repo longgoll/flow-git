@@ -8,7 +8,7 @@
     X,
     Check,
     FolderGit2,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../../state/localeState.svelte';
 
   interface Props {

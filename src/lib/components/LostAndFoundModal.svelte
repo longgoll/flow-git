@@ -10,7 +10,7 @@
     Check,
     Copy,
     AlertTriangle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { ReflogEntry } from '../types';
   import { localeState } from '../state/localeState.svelte';
   import { toast } from '../state/toastState.svelte';

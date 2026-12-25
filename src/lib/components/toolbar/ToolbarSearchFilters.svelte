@@ -18,7 +18,7 @@
     Loader2,
     FileText,
     SlidersHorizontal,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     searchQuery: string;

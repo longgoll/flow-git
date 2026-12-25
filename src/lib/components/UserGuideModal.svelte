@@ -10,7 +10,7 @@
     AlertTriangle,
     CheckCircle2,
     ShieldCheck,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { getGuideItems, getShortcuts } from '../data/guideData';
   import { localeState } from '../state/localeState.svelte';
 

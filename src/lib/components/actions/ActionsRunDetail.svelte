@@ -23,7 +23,7 @@
     Terminal,
     X,
     XCircle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type {
     GitHubArtifact,
     GitHubWorkflowJob,

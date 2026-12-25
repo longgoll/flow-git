@@ -31,7 +31,7 @@
     executeRebase,
   } from '../api';
   import { addToGitignore, generateStandardGitignore } from '../api/ignore';
-  import { Info } from 'lucide-svelte';
+  import { Info } from '@lucide/svelte';
 
   interface Props {
     repo: RepoState;

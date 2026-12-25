@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ShieldAlert, AlertTriangle, Package, X, ArrowRight, ShieldCheck, KeyRound, EyeOff } from 'lucide-svelte';
+  import { ShieldAlert, AlertTriangle, Package, X, ArrowRight, ShieldCheck, KeyRound, EyeOff } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import type { SecretFinding } from '../types';
 

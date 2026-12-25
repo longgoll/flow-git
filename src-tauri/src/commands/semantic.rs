@@ -64,9 +64,10 @@ pub async fn auto_resolve_ast_conflicts(
         let detail = git_get_conflict_details(&repo, &file_path)?;
         let result = git_auto_resolve_file_ast(&file_path, &detail.chunks);
 
-        if !dry_run && result.success && result.resolved_content.is_some() {
-            let content = result.resolved_content.as_ref().unwrap();
-            git_resolve_conflict(&repo, &file_path, content)?;
+        if !dry_run && result.success {
+            if let Some(content) = result.resolved_content.as_ref() {
+                git_resolve_conflict(&repo, &file_path, content)?;
+            }
         }
 
         Ok(result)

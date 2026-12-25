@@ -11,7 +11,7 @@
     RotateCcw,
     X,
     GitCommit,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

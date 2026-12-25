@@ -10,7 +10,7 @@
     Search,
     RotateCcw,
     ArrowRight,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubPullRequest } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, X, Check, ShieldAlert, GitBranch } from 'lucide-svelte';
+  import { Trash2, X, Check, ShieldAlert, GitBranch } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

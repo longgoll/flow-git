@@ -7,7 +7,7 @@
     Upload,
     RefreshCw,
     Flame,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     currentBranch?: BranchInfo;

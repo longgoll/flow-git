@@ -9,7 +9,7 @@
     Sun,
     Moon,
     Monitor,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { themeState } from '../state/themeState.svelte';
   import { localeState } from '../state/localeState.svelte';
   import ToolbarViewModes from './toolbar/ToolbarViewModes.svelte';

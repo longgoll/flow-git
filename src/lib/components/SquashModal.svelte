@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Layers, X, ShieldCheck } from 'lucide-svelte';
+  import { Layers, X, ShieldCheck } from '@lucide/svelte';
   import type { CommitNode } from '../types';
   import { localeState } from '../state/localeState.svelte';
 

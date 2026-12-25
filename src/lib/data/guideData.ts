@@ -1,4 +1,4 @@
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 import {
   GitFork,
   GitMerge,
@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   Rewind,
-} from 'lucide-svelte';
+} from '@lucide/svelte';
 import { viGuideContent, viShortcuts } from '../i18n/locales/vi/guideData';
 import { enGuideContent, enShortcuts } from '../i18n/locales/en/guideData';
 import type { Locale } from '../i18n';
@@ -33,7 +33,7 @@ export interface GuideItem {
   title: string;
   subtitle: string;
   badge?: string;
-  icon: ComponentType;
+  icon: Component<any>;
   problem: string;
   solution: string;
   steps: GuideStep[];
@@ -48,7 +48,7 @@ export interface ShortcutItem {
 interface GuideMeta {
   id: string;
   category: 'recipes' | 'features';
-  icon: ComponentType;
+  icon: Component<any>;
 }
 
 const GUIDE_META: GuideMeta[] = [

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Flame, GitBranch, ArrowRight, ShieldCheck, X, AlertCircle } from 'lucide-svelte';
+  import { Flame, GitBranch, ArrowRight, ShieldCheck, X, AlertCircle } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import type { BranchInfo } from '../types';
 

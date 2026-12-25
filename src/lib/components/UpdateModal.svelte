@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Sparkles, Download, RefreshCw, X, ArrowRight, AlertCircle } from 'lucide-svelte';
+  import { Sparkles, Download, RefreshCw, X, ArrowRight, AlertCircle } from '@lucide/svelte';
   import { updateState } from '../state/updateState.svelte';
   import { localeState } from '../state/localeState.svelte';
 

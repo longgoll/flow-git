@@ -21,7 +21,7 @@
     Code2,
     Undo2,
     Sparkles
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     conflictDetail: ConflictFileDetail | null;

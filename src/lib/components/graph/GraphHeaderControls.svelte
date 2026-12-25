@@ -13,7 +13,7 @@
     Calendar,
     Route,
     Map,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GraphDensity, GraphViewMode } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

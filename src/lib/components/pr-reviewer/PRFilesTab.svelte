@@ -5,7 +5,7 @@
     Eye,
     Plus,
     Send,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubPRComment, GitHubPRFile, GitHubPullRequest } from '../../types';
   import {
     getFileStatusBadge,

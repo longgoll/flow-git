@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GitFork } from 'lucide-svelte';
+  import { GitFork } from '@lucide/svelte';
   import AuthCredentialModal from './AuthCredentialModal.svelte';
   import BisectWizard from './BisectWizard.svelte';
   import CleanMergedBranchesModal from './CleanMergedBranchesModal.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Layers, GitCompare, Copy, X } from 'lucide-svelte';
+  import { Layers, GitCompare, Copy, X } from '@lucide/svelte';
   import { toast } from '../../state/toastState.svelte';
   import type { CommitNode } from '../../types';
   import { localeState } from '../../state/localeState.svelte';

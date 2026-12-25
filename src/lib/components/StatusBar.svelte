@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CurrentRepoIdentity, OperationLog, RepoSummary, TransferProgressPayload } from '../types';
-  import { CheckCircle, ShieldCheck, AlertTriangle, UserCheck, Globe, ChevronUp, Terminal, Trash2, X, Sparkles, RefreshCw } from 'lucide-svelte';
+  import { CheckCircle, ShieldCheck, AlertTriangle, UserCheck, Globe, ChevronUp, Terminal, Trash2, X, Sparkles, RefreshCw } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import { updateState } from '../state/updateState.svelte';
 

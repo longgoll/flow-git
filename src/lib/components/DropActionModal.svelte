@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CommitNode, ConflictSimulationResult } from '../types';
-  import { GitMerge, GitPullRequest, GitFork, AlertTriangle, CheckCircle2, X } from 'lucide-svelte';
+  import { GitMerge, GitPullRequest, GitFork, AlertTriangle, CheckCircle2, X } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

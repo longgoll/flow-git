@@ -11,7 +11,7 @@
     History,
     FileCode,
     ChevronRight,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import { toast } from '../state/toastState.svelte';
   import { revealInFileManager, openInExternalEditor } from '../api';

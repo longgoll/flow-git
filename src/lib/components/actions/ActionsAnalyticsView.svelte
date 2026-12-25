@@ -7,7 +7,7 @@
     TrendingUp,
     Workflow,
     XCircle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubWorkflowRun } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

@@ -7,7 +7,7 @@
     Redo2,
     ShieldCheck,
     RotateCcw
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
 
   interface Props {

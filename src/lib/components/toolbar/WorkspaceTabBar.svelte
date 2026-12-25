@@ -12,7 +12,7 @@
     GitFork,
     ChevronDown,
     Check,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { toast } from '../../state/toastState.svelte';
   import { localeState } from '../../state/localeState.svelte';
   import { repoBindingState } from '../../state/repoBindingState.svelte';

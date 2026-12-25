@@ -10,7 +10,7 @@
     AlertCircle,
     Info,
     RefreshCw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import MonacoEditor from './MonacoEditor.svelte';
   import { getGitHooks, saveGitHook, toggleGitHook } from '../api';
   import { localeState } from '../state/localeState.svelte';

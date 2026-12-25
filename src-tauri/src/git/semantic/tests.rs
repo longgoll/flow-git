@@ -33,13 +33,13 @@ mod tests {
     #[test]
     fn test_semantic_move_detection() {
         let old_code = r#"
+function topFunction() {
+    return 1;
+}
+
 function movedFunction() {
     console.log("I am moved");
     return 42;
-}
-
-function topFunction() {
-    return 1;
 }
 "#;
 

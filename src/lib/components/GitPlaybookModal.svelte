@@ -14,7 +14,7 @@
     Trash2,
     ArrowRight,
     LifeBuoy,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import {
     isIndexLocked,
     clearIndexLock,

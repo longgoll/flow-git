@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { BranchInfo } from '../types';
-  import { GitBranch, X, Sparkles, AlertCircle, Check } from 'lucide-svelte';
+  import { GitBranch, X, Sparkles, AlertCircle, Check } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

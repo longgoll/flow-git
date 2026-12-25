@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { XCircle, X, RefreshCw, AlertCircle } from 'lucide-svelte';
+  import { XCircle, X, RefreshCw, AlertCircle } from '@lucide/svelte';
   import type { GitHubPullRequest } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

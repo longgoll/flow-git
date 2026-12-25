@@ -11,7 +11,7 @@
     Play,
     Bug,
     Split,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     operationState?: RepoOperationState;

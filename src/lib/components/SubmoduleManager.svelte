@@ -2,7 +2,7 @@
   import { getSubmodules, updateSubmodules, syncSubmodules, getSubmoduleDiff } from '../api';
   import { localeState } from '../state/localeState.svelte';
   import type { SubmoduleDiffResult, SubmoduleInfo } from '../types';
-  import { ExternalLink, FileText, ChevronDown, ChevronUp, Loader2 } from 'lucide-svelte';
+  import { ExternalLink, FileText, ChevronDown, ChevronUp, Loader2 } from '@lucide/svelte';
 
   let {
     repoPath = '',

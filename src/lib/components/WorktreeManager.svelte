@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { BranchInfo, WorktreeInfo } from '../types';
-  import { FolderGit2, Plus, Trash2, FolderOpen, GitBranch, X, Lock } from 'lucide-svelte';
+  import { FolderGit2, Plus, Trash2, FolderOpen, GitBranch, X, Lock } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
 

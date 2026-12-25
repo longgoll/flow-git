@@ -10,7 +10,7 @@
     MessageSquare,
     GitCommit,
     PanelLeftOpen,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type {
     AccountProfile,
     BranchInfo,

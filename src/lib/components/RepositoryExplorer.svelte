@@ -60,7 +60,7 @@
     Sparkles,
     CheckCircle2,
     RotateCcw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
 

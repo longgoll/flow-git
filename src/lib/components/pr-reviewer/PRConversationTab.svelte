@@ -8,7 +8,7 @@
     RefreshCw,
     XCircle,
     RotateCcw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubPRComment, GitHubPullRequest } from '../../types';
   import { formatRelativeTime } from '../../utils/timeUtils';
   import MarkdownViewer from '../MarkdownViewer.svelte';

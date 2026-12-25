@@ -23,6 +23,21 @@ export default defineConfig({
       $lib: fileURLToPath(new URL('./src/lib', import.meta.url))
     }
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/monaco-editor')) {
+            return 'monaco-editor';
+          }
+          if (id.includes('node_modules/@lucide/svelte')) {
+            return 'lucide-icons';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent vite from obscuring rust errors

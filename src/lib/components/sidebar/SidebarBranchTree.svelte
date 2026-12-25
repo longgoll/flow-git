@@ -14,7 +14,7 @@
     Star,
     EyeOff,
     X as CloseIcon,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { BranchInfo } from '../../types';
   import type { RepoState } from '../../state/repoState.svelte';
   import { localeState } from '../../state/localeState.svelte';

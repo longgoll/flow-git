@@ -12,7 +12,7 @@
     Terminal,
     Play,
     Loader2,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     isOpen: boolean;

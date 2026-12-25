@@ -13,7 +13,7 @@
     ArrowLeft,
     PanelLeftOpen,
     PanelLeftClose,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubCommitChecks, GitHubPullRequest } from '../../types';
   import { getPRStatusBadge } from './prDiffUtils';
   import { formatRelativeTime } from '../../utils/timeUtils';

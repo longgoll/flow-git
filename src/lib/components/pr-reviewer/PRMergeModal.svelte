@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GitMerge, X, RefreshCw } from 'lucide-svelte';
+  import { GitMerge, X, RefreshCw } from '@lucide/svelte';
   import type { GitHubPullRequest } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

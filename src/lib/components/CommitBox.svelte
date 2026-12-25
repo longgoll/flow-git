@@ -7,7 +7,7 @@
     GitFork,
     FileText,
     CheckCheck,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import PreCommitWarningModal, { type RiskyFileItem } from './PreCommitWarningModal.svelte';
   import RepoTagBadge from './RepoTagBadge.svelte';
   import type { FileStatusItem, SecretFinding } from '../types';

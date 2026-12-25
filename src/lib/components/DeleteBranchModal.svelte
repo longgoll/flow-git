@@ -8,7 +8,7 @@
     ShieldAlert,
     Trash2,
     X,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

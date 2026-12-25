@@ -26,7 +26,7 @@
     Activity,
     Anchor,
     Workflow,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface PaletteItem {
     id: string;

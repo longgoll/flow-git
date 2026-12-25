@@ -1,6 +1,6 @@
 <script lang="ts">
   import { localeState } from '../state/localeState.svelte';
-  import { GitBranch, X, GitPullRequest } from 'lucide-svelte';
+  import { GitBranch, X, GitPullRequest } from '@lucide/svelte';
 
   interface Props {
     pushedBranch: string | null;

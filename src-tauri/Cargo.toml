@@ -24,18 +24,17 @@ tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-git2 = "0.19"
+git2 = "0.20"
 rayon = "1.10"
-tokio = { version = "1.40", features = ["full"] }
-rusqlite = { version = "0.32", features = ["bundled"] }
+tokio = { version = "1.43", features = ["full"] }
+rusqlite = { version = "0.38", features = ["bundled"] }
 thiserror = "2.0"
 chrono = { version = "0.4", features = ["serde"] }
 log = "0.4"
-env_logger = "0.11"
 notify = "6.1"
 notify-debouncer-mini = "0.4"
 regex = "1.10"
-tree-sitter = "0.24"
+tree-sitter = "0.25"
 tree-sitter-rust = "0.24.2"
 tree-sitter-typescript = "0.23.2"
 tree-sitter-python = "0.25.0"

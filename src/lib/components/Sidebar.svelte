@@ -14,7 +14,7 @@
     Trash2,
     CloudUpload,
     Workflow,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import SidebarBranchTree from './sidebar/SidebarBranchTree.svelte';
   import SidebarSections from './sidebar/SidebarSections.svelte';

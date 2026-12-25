@@ -25,7 +25,7 @@
     PanelLeftClose,
     Maximize2,
     Minimize2,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { toast } from '../state/toastState.svelte';
 
   interface Props {

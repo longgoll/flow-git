@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Tag, X } from 'lucide-svelte';
+  import { Tag, X } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import type { CommitNode } from '../types';
 

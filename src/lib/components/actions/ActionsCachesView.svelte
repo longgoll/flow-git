@@ -7,7 +7,7 @@
     Search,
     Trash2,
     X,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubCacheItem, GitHubCacheUsage } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

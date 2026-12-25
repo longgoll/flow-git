@@ -11,7 +11,7 @@
     CheckCircle2,
     ShieldCheck,
     RefreshCw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { RepoState } from '../state/repoState.svelte';
   import type { PatchCheckResult } from '../types';
   import { exportCommitPatch, checkPatch, applyPatch } from '../api/repo';

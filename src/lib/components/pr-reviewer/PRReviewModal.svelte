@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CheckCircle2, X, MessageCircle, Check, ShieldAlert } from 'lucide-svelte';
+  import { CheckCircle2, X, MessageCircle, Check, ShieldAlert } from '@lucide/svelte';
   import { localeState } from '../../state/localeState.svelte';
 
   interface Props {

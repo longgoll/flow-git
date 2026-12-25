@@ -5,7 +5,7 @@
     ExternalLink,
     RefreshCw,
     Server,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubRunnerItem } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

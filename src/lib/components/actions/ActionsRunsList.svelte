@@ -10,7 +10,7 @@
     Search,
     X,
     XCircle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubWorkflow, GitHubWorkflowRun } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

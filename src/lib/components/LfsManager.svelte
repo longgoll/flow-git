@@ -10,7 +10,7 @@
   import { localeState } from '../state/localeState.svelte';
   import { toast } from '../state/toastState.svelte';
   import type { LfsSummary } from '../types';
-  import { Download, Plus, X, Tag } from 'lucide-svelte';
+  import { Download, Plus, X, Tag } from '@lucide/svelte';
 
   let {
     repoPath = '',

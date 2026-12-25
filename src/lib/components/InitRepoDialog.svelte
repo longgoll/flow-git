@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FolderGit2, Sparkles, AlertCircle, ArrowRight, X } from 'lucide-svelte';
+  import { FolderGit2, Sparkles, AlertCircle, ArrowRight, X } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   let {

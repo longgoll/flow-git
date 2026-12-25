@@ -25,7 +25,7 @@
     FileDiff,
     FolderTree,
     Flame,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { themeState } from '../../state/themeState.svelte';
   import { localeState } from '../../state/localeState.svelte';
   import { updateState } from '../../state/updateState.svelte';

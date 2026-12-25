@@ -15,7 +15,7 @@
     Check,
     GitBranch,
     Workflow,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { RemoteInfo, StashInfo, TagInfo, WorktreeInfo } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

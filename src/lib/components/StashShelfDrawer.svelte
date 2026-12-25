@@ -13,7 +13,7 @@
     Download,
     ArrowUpRight,
     AlertTriangle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { StashInfo, StashDetail, FileDiffDetail } from '../types';
   import {
     getStashDetail,

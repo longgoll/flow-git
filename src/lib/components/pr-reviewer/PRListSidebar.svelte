@@ -4,7 +4,7 @@
     RefreshCw,
     RotateCcw,
     Plus,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubPullRequest } from '../../types';
   import { getPRStatusBadge } from './prDiffUtils';
   import { formatRelativeTime } from '../../utils/timeUtils';

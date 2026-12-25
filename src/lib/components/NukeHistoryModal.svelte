@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertOctagon, Trash2, ShieldAlert, X, ArrowRight } from 'lucide-svelte';
+  import { AlertOctagon, Trash2, ShieldAlert, X, ArrowRight } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {

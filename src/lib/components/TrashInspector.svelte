@@ -12,7 +12,7 @@
     Columns2,
     AlignJustify,
     Loader2,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { localeState } from '../state/localeState.svelte';
   import { getTrashSnapshotDiff } from '../api/repo';
   import MonacoDiffEditor from './MonacoDiffEditor.svelte';

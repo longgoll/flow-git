@@ -8,7 +8,7 @@
     ShieldCheck,
     TrendingUp,
     Workflow,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubWorkflow } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

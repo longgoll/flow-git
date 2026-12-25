@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GitCommit, ExternalLink } from 'lucide-svelte';
+  import { GitCommit, ExternalLink } from '@lucide/svelte';
   import type { GitHubPRCommit } from '../../types';
   import { formatRelativeTime } from '../../utils/timeUtils';
   import { localeState } from '../../state/localeState.svelte';

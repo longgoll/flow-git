@@ -14,7 +14,7 @@
     Star,
     Eye,
     EyeOff,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { BranchInfo, RepoSummary } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

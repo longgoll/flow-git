@@ -2,7 +2,6 @@ use std::path::Path;
 use git2::{ObjectType, Oid, Repository};
 use serde::{Deserialize, Serialize};
 use crate::error::{AppError, AppResult};
-use crate::git::cli::silent_command;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TreeEntryItem {

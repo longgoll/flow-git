@@ -7,7 +7,7 @@
     Copy,
     Check,
     Zap
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     isOpen: boolean;

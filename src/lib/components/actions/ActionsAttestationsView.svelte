@@ -5,7 +5,7 @@
     RefreshCw,
     ShieldAlert,
     ShieldCheck,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubAttestationItem } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

@@ -8,7 +8,7 @@
     RefreshCw,
     Rocket,
     XCircle,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { GitHubDeploymentItem } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

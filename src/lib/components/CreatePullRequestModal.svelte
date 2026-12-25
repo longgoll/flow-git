@@ -8,7 +8,7 @@
     AlertCircle,
     Loader2,
     Key,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { AccountProfile, BranchInfo, GitHubPullRequest, GitHubBranchComparison } from '../types';
   import {
     createGitHubPullRequest,

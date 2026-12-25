@@ -6,7 +6,7 @@
     Save,
     Sparkles,
     Plus,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import MonacoEditor from './MonacoEditor.svelte';
   import { getFileContent, saveFileContent, generateStandardGitignore } from '../api';
   import { localeState } from '../state/localeState.svelte';

@@ -10,7 +10,7 @@
     ChevronDown,
     ListTree,
     X,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   interface Props {
     currentBranch?: BranchInfo;

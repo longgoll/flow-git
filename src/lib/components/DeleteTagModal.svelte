@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertTriangle, GitCommit, MessageSquare, Tag, Trash2, X } from 'lucide-svelte';
+  import { AlertTriangle, GitCommit, MessageSquare, Tag, Trash2, X } from '@lucide/svelte';
   import type { TagInfo } from '../types';
   import { localeState } from '../state/localeState.svelte';
 

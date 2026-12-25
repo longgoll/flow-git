@@ -8,7 +8,7 @@
     AlertTriangle,
     X,
     RotateCcw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   function getToastConfig(type: string) {
     switch (type) {

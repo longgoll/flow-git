@@ -5,7 +5,7 @@
     RefreshCw,
     ShieldAlert,
     X,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type {
     AccountProfile,
     GitHubArtifact,

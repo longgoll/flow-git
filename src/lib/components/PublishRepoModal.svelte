@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Github, Globe, Lock, Sparkles, AlertCircle, ExternalLink, X } from 'lucide-svelte';
+  import { FolderGit2, Globe, Lock, Sparkles, AlertCircle, ExternalLink, X } from '@lucide/svelte';
   import { addRemote, createGitHubRepository, getStoredGitHubToken, saveGitHubToken, smartSync } from '../api';
   import type { AccountProfile } from '../types';
   import { toast } from '../state/toastState.svelte';
@@ -112,7 +112,7 @@
       <div class="px-6 pt-6 pb-4 flex items-start justify-between border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50 dark:bg-neutral-950/40">
         <div class="flex items-center gap-3">
           <div class="p-3 bg-neutral-900 dark:bg-white/10 border border-neutral-700 dark:border-white/20 text-white rounded-xl shadow-inner">
-            <Github class="w-6 h-6" />
+            <FolderGit2 class="w-6 h-6" />
           </div>
           <div>
             <h2 class="text-base font-semibold text-neutral-900 dark:text-white tracking-wide flex items-center gap-2">

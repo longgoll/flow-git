@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Play, X, RefreshCw } from 'lucide-svelte';
+  import { Play, X, RefreshCw } from '@lucide/svelte';
   import type { GitHubWorkflow } from '../../types';
   import { localeState } from '../../state/localeState.svelte';
 

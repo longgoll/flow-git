@@ -239,7 +239,8 @@ export class GitSafetyState {
   async loadConflictFiles(repoPath: string) {
     if (!repoPath) return;
     try {
-      this.conflictedFiles = await getConflictedFiles(repoPath);
+      const files = await getConflictedFiles(repoPath);
+      this.conflictedFiles = Array.isArray(files) ? files : [];
       if (this.conflictedFiles.length > 0 && !this.selectedConflictFile) {
         await this.selectConflictFile(repoPath, this.conflictedFiles[0]);
       }

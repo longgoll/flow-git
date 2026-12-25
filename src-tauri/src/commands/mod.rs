@@ -6,8 +6,10 @@ pub mod branch;
 pub mod conflict;
 pub mod diff;
 pub mod edge_cases;
+pub mod explorer_and_tools;
 pub mod remote;
 pub mod repo;
+pub mod safety_ops;
 pub mod state;
 pub mod worktree;
 pub mod hooks;
@@ -17,13 +19,16 @@ pub mod semantic;
 pub use state::AppState;
 
 pub use repo::{
-    apply_patch, check_patch, clone_repository, compare_two_commits, export_commit_patch,
-    get_commit_history, get_commit_info, get_commit_signature, get_file_content, get_focus_branch_info,
-    get_paginated_commit_history, get_remote_url, get_repo_file_churn, get_signing_config, get_trash_snapshot_diff,
-    get_tree_entries, get_unpushed_stacked_commits, grep_repository_content, init_repository,
-    nuke_file_from_history, open_in_external_editor, open_repository, reorder_stacked_commits,
-    reveal_in_file_manager, save_file_content, scan_sub_repositories, search_commits_pickaxe,
-    set_signing_config,
+    clone_repository, compare_two_commits, get_commit_history, get_commit_info,
+    get_focus_branch_info, get_paginated_commit_history, get_remote_url, get_trash_snapshot_diff,
+    get_unpushed_stacked_commits, init_repository, nuke_file_from_history, open_repository,
+    reorder_stacked_commits, scan_sub_repositories, search_commits_pickaxe,
+};
+
+pub use explorer_and_tools::{
+    apply_patch, check_patch, export_commit_patch, get_commit_signature, get_file_content,
+    get_repo_file_churn, get_signing_config, get_tree_entries, grep_repository_content,
+    open_in_external_editor, reveal_in_file_manager, save_file_content, set_signing_config,
 };
 
 pub use branch::{
@@ -46,11 +51,14 @@ pub use remote::{
 
 pub use action::{
     abort_current_operation, check_is_rebasing, continue_rebase_branch, create_commit,
-    create_tag, delete_tag, execute_cherry_pick_commit, execute_interactive_rebase,
-    execute_merge_commit, execute_rebase_branch, get_reflog_entries, get_repo_operation_state,
-    list_actions, prepare_interactive_rebase, redo_action, reset_to_commit, restore_lost_commit,
-    revert_commit, scan_staged_secrets, simulate_drag_action, skip_rebase_step, squash_commits,
-    time_travel_to, undo_action,
+    execute_cherry_pick_commit, execute_interactive_rebase, execute_merge_commit,
+    execute_rebase_branch, get_repo_operation_state, prepare_interactive_rebase,
+    reset_to_commit, revert_commit, simulate_drag_action, skip_rebase_step, squash_commits,
+};
+
+pub use safety_ops::{
+    create_tag, delete_tag, get_reflog_entries, list_actions, redo_action,
+    restore_lost_commit, scan_staged_secrets, time_travel_to, undo_action,
 };
 
 pub use conflict::{

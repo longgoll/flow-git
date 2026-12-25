@@ -48,9 +48,11 @@ FlowGit strictly decouples the user presentation layer (DOM rendering), multi-th
 │  ┌───────────────────────────────┐  ┌─────────────────────────────────────────────────┐ │
 │  │ TAURI IPC DISPATCHER LAYER    │  │ PARALLEL WORKERS & EVENT RUNTIME                │ │
 │  │ ├── src/commands/action.rs    │  │ ├── Tokio Async Runtime (Long-running Network)  │ │
-│  │ ├── src/commands/diff.rs      │  │ ├── Rayon Multi-thread Pool (Lane Compaction)   │ │
-│  │ ├── src/commands/repo.rs      │  │ └── Realtime File Watcher (`notify` crate)      │ │
-│  │ └── src/commands/auth.rs      │  └─────────────────────────────────────────────────┘ │
+│  │ ├── src/commands/safety_ops.rs│  │ ├── Rayon Multi-thread Pool (Lane Compaction)   │ │
+│  │ ├── src/commands/diff.rs      │  │ └── Realtime File Watcher (`notify` crate)      │ │
+│  │ ├── src/commands/repo.rs      │  └─────────────────────────────────────────────────┘ │
+│  │ ├── src/commands/explorer_and_tools.rs                                             │ │
+│  │ └── src/commands/auth.rs      │                                                    │ │
 │  └───────────────┬───────────────┘                                                      │
 │                  ▼                                                                      │
 │  ┌────────────────────────────────────────────────────────────────────────────────────┐ │
@@ -186,9 +188,11 @@ Hệ thống FlowGit được thiết kế theo mô hình tách biệt nghiêm n
 │  ┌───────────────────────────────┐  ┌─────────────────────────────────────────────────┐ │
 │  │ TAURI IPC DISPATCHER LAYER    │  │ PARALLEL WORKERS & EVENT RUNTIME                │ │
 │  │ ├── src/commands/action.rs    │  │ ├── Tokio Async Runtime (Long-running Network)  │ │
-│  │ ├── src/commands/diff.rs      │  │ ├── Rayon Multi-thread Pool (Lane Compaction)   │ │
-│  │ ├── src/commands/repo.rs      │  │ └── Realtime File Watcher (`notify` crate)      │ │
-│  │ └── src/commands/auth.rs      │  └─────────────────────────────────────────────────┘ │
+│  │ ├── src/commands/safety_ops.rs│  │ ├── Rayon Multi-thread Pool (Lane Compaction)   │ │
+│  │ ├── src/commands/diff.rs      │  │ └── Realtime File Watcher (`notify` crate)      │ │
+│  │ ├── src/commands/repo.rs      │  └─────────────────────────────────────────────────┘ │
+│  │ ├── src/commands/explorer_and_tools.rs                                             │ │
+│  │ └── src/commands/auth.rs      │                                                    │ │
 │  └───────────────┬───────────────┘                                                      │
 │                  ▼                                                                      │
 │  ┌────────────────────────────────────────────────────────────────────────────────────┐ │

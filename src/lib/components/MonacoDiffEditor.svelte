@@ -32,19 +32,49 @@
 
   let resolvedLang = $derived(getLanguageFromPath(filePath));
 
+  let lastOriginal = '';
+  let lastModified = '';
+  let lastLang = '';
+
   function updateModels() {
     if (!monaco || !diffEditor) return;
 
-    originalModel?.dispose();
-    modifiedModel?.dispose();
+    if (
+      originalModel &&
+      modifiedModel &&
+      lastLang === resolvedLang
+    ) {
+      if (lastOriginal !== originalContent) {
+        originalModel.setValue(originalContent);
+        lastOriginal = originalContent;
+      }
+      if (lastModified !== modifiedContent) {
+        modifiedModel.setValue(modifiedContent);
+        lastModified = modifiedContent;
+      }
+      return;
+    }
 
-    originalModel = monaco.editor.createModel(originalContent, resolvedLang);
-    modifiedModel = monaco.editor.createModel(modifiedContent, resolvedLang);
+    const prevOriginal = originalModel;
+    const prevModified = modifiedModel;
 
+    const nextOriginal = monaco.editor.createModel(originalContent, resolvedLang);
+    const nextModified = monaco.editor.createModel(modifiedContent, resolvedLang);
+
+    originalModel = nextOriginal;
+    modifiedModel = nextModified;
+    lastOriginal = originalContent;
+    lastModified = modifiedContent;
+    lastLang = resolvedLang;
+
+    // Assign new models BEFORE disposing previous ones so DiffEditorWidget never holds disposed models
     diffEditor.setModel({
-      original: originalModel,
-      modified: modifiedModel,
+      original: nextOriginal,
+      modified: nextModified,
     });
+
+    prevOriginal?.dispose();
+    prevModified?.dispose();
 
     // Auto-reveal the first change so user doesn't have to scroll through unchanged lines
     setTimeout(() => {
@@ -123,9 +153,12 @@
   });
 
   onDestroy(() => {
+    diffEditor?.dispose();
+    diffEditor = null;
     originalModel?.dispose();
     modifiedModel?.dispose();
-    diffEditor?.dispose();
+    originalModel = null;
+    modifiedModel = null;
   });
 </script>
 

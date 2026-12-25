@@ -1,16 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    GitPullRequest,
-    RefreshCw,
-    Key,
-    Plus,
-    X,
-    FileText,
-    MessageSquare,
-    GitCommit,
-    PanelLeftOpen,
-  } from '@lucide/svelte';
   import type {
     AccountProfile,
     BranchInfo,
@@ -50,10 +39,8 @@
 
   // Subcomponents
   import PRListSidebar from './pr-reviewer/PRListSidebar.svelte';
-  import PRHeader from './pr-reviewer/PRHeader.svelte';
-  import PRFilesTab from './pr-reviewer/PRFilesTab.svelte';
-  import PRConversationTab from './pr-reviewer/PRConversationTab.svelte';
-  import PRCommitsTab from './pr-reviewer/PRCommitsTab.svelte';
+  import PRTopBar from './pr-reviewer/PRTopBar.svelte';
+  import PRDetailPanel from './pr-reviewer/PRDetailPanel.svelte';
   import PRLaunchpadEmpty from './pr-reviewer/PRLaunchpadEmpty.svelte';
   import PRReviewModal from './pr-reviewer/PRReviewModal.svelte';
   import PRMergeModal from './pr-reviewer/PRMergeModal.svelte';
@@ -613,99 +600,30 @@
 </script>
 
 <div class="h-full w-full flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans select-none overflow-hidden">
-  <!-- Top Bar: Repo Identity & GitHub Auth -->
-  <div class="h-12 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900/80 px-4 flex items-center justify-between gap-3 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      {#if isSidebarCollapsed && !isMobileView}
-        <button
-          onclick={() => (isSidebarCollapsed = false)}
-          class="p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer shrink-0"
-          title={localeState.t('pullRequest.reviewer.expandSidebar')}
-        >
-          <PanelLeftOpen class="w-4 h-4" />
-        </button>
-      {/if}
-      <div class="p-1.5 rounded-lg bg-violet-100 dark:bg-violet-950/60 border border-violet-300 dark:border-violet-800/40 text-violet-600 dark:text-violet-400 shrink-0">
-        <GitPullRequest class="w-4 h-4" />
-      </div>
-      <div class="flex items-center gap-2 min-w-0 truncate">
-        <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 shrink-0 hidden md:inline">{localeState.t('pullRequest.reviewer.cloudCodeReview')}</span>
-        {#if repoOwner && repoName}
-          <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono shrink-0">
-            {providerLabel}
-          </span>
-          <span class="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-cyan-700 dark:text-cyan-300 truncate">
-            {repoOwner}/{repoName}
-          </span>
-        {:else}
-          <span class="text-xs text-amber-600 dark:text-amber-400 truncate">{localeState.t('pullRequest.reviewer.unidentifiedRemote')}</span>
-        {/if}
-      </div>
-    </div>
-
-    <!-- Controls: Create PR, Token, Refresh, Close -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button
-        onclick={() => {
-          if (onOpenCreatePR) {
-            onOpenCreatePR();
-          } else {
-            showLocalCreatePRModal = true;
-          }
-        }}
-        class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-        title={localeState.t('pullRequest.reviewer.createPRTitle')}
-      >
-        <Plus class="w-3.5 h-3.5 shrink-0" />
-        <span class="hidden sm:inline">{prTerm === 'Merge Request' ? localeState.t('pullRequest.reviewer.createMR') : localeState.t('pullRequest.reviewer.createPR')}</span>
-      </button>
-
-      {#if activeAccount || activeAccountUsername}
-        <button
-          onclick={() => onOpenAuth?.()}
-          class="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-          title={localeState.t('toolbar.signedInAs', { username: activeAccount?.username || activeAccountUsername, provider: 'GitHub' })}
-        >
-          {#if activeAccount?.avatar_url}
-            <img src={activeAccount.avatar_url} alt="Avatar" class="w-4 h-4 rounded-full border border-zinc-300 dark:border-zinc-600 shrink-0" />
-          {:else}
-            <span class="w-4 h-4 rounded-full bg-cyan-600/20 text-cyan-700 dark:text-cyan-300 flex items-center justify-center text-[9px] font-bold shrink-0">
-              {(activeAccount?.username || activeAccountUsername).slice(0, 2).toUpperCase()}
-            </span>
-          {/if}
-          <span class="font-medium text-xs hidden sm:inline">@{activeAccount?.username || activeAccountUsername}</span>
-        </button>
-      {:else if onOpenAuth}
-        <button
-          onclick={onOpenAuth}
-          class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900 border border-amber-300 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-          title={localeState.t('toolbar.signInTitle')}
-        >
-          <Key class="w-3.5 h-3.5 shrink-0" />
-          <span class="hidden sm:inline">{localeState.t('toolbar.signIn')} GitHub</span>
-        </button>
-      {/if}
-
-      <button
-        onclick={() => loadPullRequests(false)}
-        disabled={isLoadingPRs}
-        class="p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-        title={localeState.t('pullRequest.reviewer.refreshTitle')}
-      >
-        <RefreshCw class="w-3.5 h-3.5 {isLoadingPRs ? 'animate-spin text-violet-600 dark:text-violet-400' : ''}" />
-      </button>
-
-      {#if onClose}
-        <button
-          onclick={onClose}
-          class="p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer shrink-0"
-          title={localeState.t('pullRequest.reviewer.closeReviewTitle')}
-        >
-          <X class="w-4 h-4" />
-        </button>
-      {/if}
-    </div>
-  </div>
+  <PRTopBar
+    {isSidebarCollapsed}
+    {isMobileView}
+    {repoOwner}
+    {repoName}
+    {providerLabel}
+    {prTerm}
+    {activeAccount}
+    {activeAccountUsername}
+    {isLoadingPRs}
+    hasOnOpenAuth={!!onOpenAuth}
+    hasOnClose={!!onClose}
+    onExpandSidebar={() => (isSidebarCollapsed = false)}
+    onCreatePR={() => {
+      if (onOpenCreatePR) {
+        onOpenCreatePR();
+      } else {
+        showLocalCreatePRModal = true;
+      }
+    }}
+    {onOpenAuth}
+    onRefresh={() => loadPullRequests(false)}
+    {onClose}
+  />
 
   <!-- Main Content Split -->
   <div class="flex-1 flex overflow-hidden relative">
@@ -737,102 +655,40 @@
         <!-- Mobile Detail View -->
         <div class="w-full h-full flex flex-col overflow-hidden bg-white dark:bg-zinc-950">
           {#if selectedPR}
-            <PRHeader
+            <PRDetailPanel
               {selectedPR}
               {commitChecks}
               canCheckout={!!onCheckoutBranch}
               {isTogglingPRState}
               isMobileView={true}
+              {isSidebarCollapsed}
+              {isLoadingDetails}
+              bind:activeTab
+              {prFiles}
+              {prComments}
+              {prCommits}
+              bind:selectedFileIndex
+              {viewedFiles}
+              bind:diffMode
+              bind:inlineCommentLine
+              bind:inlineCommentText
+              {isPostingComment}
+              bind:quickCommentText
+              {isPostingQuickComment}
               onBackToList={() => { mobilePane = 'list'; }}
               onCheckout={handleCheckoutToLocal}
               onOpenMergeModal={() => (showMergeModal = true)}
               onOpenCloseModal={() => (showCloseModal = true)}
-              onReopenPR={() => handleTogglePRState('open')}
+              onCloseWithComment={() => handleTogglePRState('closed', quickCommentText)}
+              onReopenPR={() => handleTogglePRState('open', quickCommentText)}
               onOpenReviewModal={() => {
                 if (isOwnPR) reviewEvent = 'COMMENT';
                 showReviewModal = true;
               }}
+              onPostQuickComment={handlePostQuickComment}
+              onToggleFileViewed={toggleFileViewed}
+              onPostInlineComment={handlePostInlineComment}
             />
-
-            <!-- Tab Selector -->
-            <div class="px-4 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/40 dark:bg-zinc-900/20 flex items-center gap-4 text-xs shrink-0">
-              <button
-                onclick={() => (activeTab = 'files')}
-                class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'files' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-              >
-                <FileText class="w-3.5 h-3.5" />
-                <span>{localeState.t('pullRequest.reviewer.tabFiles')}</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'files' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                  {prFiles.length}
-                </span>
-              </button>
-              <button
-                onclick={() => (activeTab = 'conversation')}
-                class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'conversation' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-              >
-                <MessageSquare class="w-3.5 h-3.5" />
-                <span>{localeState.t('pullRequest.reviewer.tabConversation')}</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'conversation' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                  {prComments.length}
-                </span>
-              </button>
-              <button
-                onclick={() => (activeTab = 'commits')}
-                class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'commits' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-              >
-                <GitCommit class="w-3.5 h-3.5" />
-                <span>{localeState.t('pullRequest.reviewer.tabCommits')}</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'commits' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                  {prCommits.length}
-                </span>
-              </button>
-            </div>
-
-            <!-- Tab Body -->
-            {#if isLoadingDetails}
-              <div class="flex-1 flex flex-col items-center justify-center text-xs text-zinc-500 gap-2">
-                <RefreshCw class="w-5 h-5 animate-spin text-violet-600 dark:text-violet-400" />
-                <span>{localeState.t('pullRequest.reviewer.loadingDetails')}</span>
-              </div>
-            {:else if activeTab === 'conversation'}
-              <PRConversationTab
-                {selectedPR}
-                {prComments}
-                bind:quickCommentText
-                {isPostingQuickComment}
-                {isTogglingPRState}
-                onOpenMergeModal={() => (showMergeModal = true)}
-                onOpenCloseModal={() => (showCloseModal = true)}
-                onCloseWithComment={() => handleTogglePRState('closed', quickCommentText)}
-                onReopenPR={() => handleTogglePRState('open', quickCommentText)}
-                onPostQuickComment={handlePostQuickComment}
-              />
-            {:else if activeTab === 'commits'}
-              <PRCommitsTab {prCommits} />
-            {:else}
-              <PRFilesTab
-                {selectedPR}
-                {prFiles}
-                {prComments}
-                bind:selectedFileIndex
-                {viewedFiles}
-                bind:diffMode
-                bind:inlineCommentLine
-                bind:inlineCommentText
-                {isPostingComment}
-                onSelectFile={(idx) => (selectedFileIndex = idx)}
-                onToggleFileViewed={toggleFileViewed}
-                onDiffModeChange={(mode) => (diffMode = mode)}
-                onOpenInlineComment={(file, line) => {
-                  inlineCommentLine = { file, line };
-                }}
-                onCloseInlineComment={() => {
-                  inlineCommentLine = null;
-                  inlineCommentText = '';
-                }}
-                onPostInlineComment={handlePostInlineComment}
-              />
-            {/if}
           {:else}
             <PRLaunchpadEmpty
               {repoOwner}
@@ -900,103 +756,40 @@
       <!-- Right Panel: PR Review Studio / Launchpad Empty -->
       {#if selectedPR}
         <div class="flex-1 flex flex-col overflow-hidden bg-white dark:bg-zinc-950 min-w-0">
-          <PRHeader
+          <PRDetailPanel
             {selectedPR}
             {commitChecks}
             canCheckout={!!onCheckoutBranch}
             {isTogglingPRState}
             isMobileView={false}
             {isSidebarCollapsed}
+            {isLoadingDetails}
+            bind:activeTab
+            {prFiles}
+            {prComments}
+            {prCommits}
+            bind:selectedFileIndex
+            {viewedFiles}
+            bind:diffMode
+            bind:inlineCommentLine
+            bind:inlineCommentText
+            {isPostingComment}
+            bind:quickCommentText
+            {isPostingQuickComment}
             onToggleSidebar={() => { isSidebarCollapsed = !isSidebarCollapsed; }}
             onCheckout={handleCheckoutToLocal}
             onOpenMergeModal={() => (showMergeModal = true)}
             onOpenCloseModal={() => (showCloseModal = true)}
-            onReopenPR={() => handleTogglePRState('open')}
+            onCloseWithComment={() => handleTogglePRState('closed', quickCommentText)}
+            onReopenPR={() => handleTogglePRState('open', quickCommentText)}
             onOpenReviewModal={() => {
               if (isOwnPR) reviewEvent = 'COMMENT';
               showReviewModal = true;
             }}
+            onPostQuickComment={handlePostQuickComment}
+            onToggleFileViewed={toggleFileViewed}
+            onPostInlineComment={handlePostInlineComment}
           />
-
-          <!-- Tab Selector: Files Changed vs Conversation vs Commits -->
-          <div class="px-4 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/40 dark:bg-zinc-900/20 flex items-center gap-4 text-xs shrink-0">
-            <button
-              onclick={() => (activeTab = 'files')}
-              class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'files' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-            >
-              <FileText class="w-3.5 h-3.5" />
-              <span>{localeState.t('pullRequest.reviewer.tabFiles')}</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'files' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                {prFiles.length}
-              </span>
-            </button>
-            <button
-              onclick={() => (activeTab = 'conversation')}
-              class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'conversation' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-            >
-              <MessageSquare class="w-3.5 h-3.5" />
-              <span>{localeState.t('pullRequest.reviewer.tabConversation')}</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'conversation' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                {prComments.length}
-              </span>
-            </button>
-            <button
-              onclick={() => (activeTab = 'commits')}
-              class="py-2.5 font-medium flex items-center gap-2 border-b-2 transition-all cursor-pointer {activeTab === 'commits' ? 'border-violet-500 text-violet-700 dark:text-violet-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-            >
-              <GitCommit class="w-3.5 h-3.5" />
-              <span>{localeState.t('pullRequest.reviewer.tabCommits')}</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {activeTab === 'commits' ? 'bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-bold' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
-                {prCommits.length}
-              </span>
-            </button>
-          </div>
-
-          <!-- Tab Body -->
-          {#if isLoadingDetails}
-            <div class="flex-1 flex flex-col items-center justify-center text-xs text-zinc-500 gap-2">
-              <RefreshCw class="w-5 h-5 animate-spin text-violet-600 dark:text-violet-400" />
-              <span>{localeState.t('pullRequest.reviewer.loadingDetails')}</span>
-            </div>
-          {:else if activeTab === 'conversation'}
-            <PRConversationTab
-              {selectedPR}
-              {prComments}
-              bind:quickCommentText
-              {isPostingQuickComment}
-              {isTogglingPRState}
-              onOpenMergeModal={() => (showMergeModal = true)}
-              onOpenCloseModal={() => (showCloseModal = true)}
-              onCloseWithComment={() => handleTogglePRState('closed', quickCommentText)}
-              onReopenPR={() => handleTogglePRState('open', quickCommentText)}
-              onPostQuickComment={handlePostQuickComment}
-            />
-          {:else if activeTab === 'commits'}
-            <PRCommitsTab {prCommits} />
-          {:else}
-            <PRFilesTab
-              {selectedPR}
-              {prFiles}
-              {prComments}
-              bind:selectedFileIndex
-              {viewedFiles}
-              bind:diffMode
-              bind:inlineCommentLine
-              bind:inlineCommentText
-              {isPostingComment}
-              onSelectFile={(idx) => (selectedFileIndex = idx)}
-              onToggleFileViewed={toggleFileViewed}
-              onDiffModeChange={(mode) => (diffMode = mode)}
-              onOpenInlineComment={(file, line) => {
-                inlineCommentLine = { file, line };
-              }}
-              onCloseInlineComment={() => {
-                inlineCommentLine = null;
-                inlineCommentText = '';
-              }}
-              onPostInlineComment={handlePostInlineComment}
-            />
-          {/if}
         </div>
       {:else}
         <PRLaunchpadEmpty

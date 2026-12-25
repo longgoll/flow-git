@@ -423,11 +423,11 @@
         <div class="flex-1 p-2.5 flex flex-col min-h-0 overflow-hidden bg-zinc-50/30 dark:bg-zinc-950/60">
         <div class="flex items-center justify-between mb-1.5 shrink-0 gap-2">
           <h4 class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            {localeState.t('graph.changedFiles', { count: commitDetail.files_changed.length })}
+            {localeState.t('graph.changedFiles', { count: commitDetail.files_changed?.length ?? 0 })}
           </h4>
 
           <!-- Compact search inside commit files -->
-          {#if commitDetail.files_changed.length > 3}
+          {#if (commitDetail.files_changed?.length ?? 0) > 3}
             <div class="relative flex-1 max-w-[120px]">
               <Search class="w-2.5 h-2.5 text-zinc-400 absolute left-1.5 top-1.5 pointer-events-none" />
               <input

@@ -7,6 +7,11 @@ window.addEventListener('error', (e) => {
 });
 
 window.addEventListener('unhandledrejection', (e) => {
+  // Ignore benign cancellation rejection emitted by Monaco DiffEditor when unmounted mid-diff
+  if (e.reason instanceof Error && e.reason.message === 'no diff result available') {
+    e.preventDefault();
+    return;
+  }
   console.error('Unhandled Promise Rejection:', e.reason);
 });
 

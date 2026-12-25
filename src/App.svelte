@@ -709,7 +709,7 @@
     filterDateTo={repo.filterDateTo}
     dirtyFilesCount={wt.workingTreeStatus?.total_dirty_count || 0}
     stagedFilesCount={wt.workingTreeStatus?.total_staged_count || 0}
-    conflictedFilesCount={safety.conflictedFiles.length}
+    conflictedFilesCount={safety.conflictedFiles?.length ?? 0}
     openPRCount={remote.openPRCount}
     {isSidebarOpen}
     workspaceTabs={tabState.tabs}

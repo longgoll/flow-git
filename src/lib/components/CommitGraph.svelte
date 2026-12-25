@@ -1,8 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { CommitNode, ConflictSimulationResult, GraphDensity, GraphEdge, GraphViewMode } from "../types";
+  import type { CommitNode, ConflictSimulationResult, GraphDensity, GraphViewMode } from "../types";
   import { simulateDragAction } from "../api";
-  import { renderCommitGraph } from "../utils/graphRenderer";
+  import { GraphRenderBridge } from "./graph/graphRendererBridge.svelte";
+  import {
+    getRowHeightForDensity,
+    filterCommitsByDatePreset,
+    findAdjacentCommitIndex,
+    findNextMilestoneIndex,
+    zoomDensity,
+  } from "./graph/graphNavigationUtils";
   import GraphHeaderControls, { type DatePreset } from "./graph/GraphHeaderControls.svelte";
   import GraphEmptyAndLoadingOverlay from "./graph/GraphEmptyAndLoadingOverlay.svelte";
   import { deriveDisplayCommits, buildCommitIndexMap, deriveGraphEdges } from "./graph/graphCapsuleUtils";
@@ -68,7 +75,7 @@
 
   let containerEl: HTMLDivElement;
   let canvasEl: HTMLCanvasElement;
-  let ctx: CanvasRenderingContext2D | null = null;
+  let renderBridge: GraphRenderBridge | null = null;
 
   let scrollTop = $state(0);
   let containerHeight = $state(600);
@@ -105,30 +112,9 @@
   let datePreset = $state<'all' | 'today' | 'week' | 'month' | 'quarter'>('all');
   let showMinimap = $state<boolean>(false);
 
-  let rowHeight = $derived.by(() => {
-    switch (density) {
-      case 'ultra':
-        return 20;
-      case 'compact':
-        return 28;
-      case 'comfortable':
-      default:
-        return 36;
-    }
-  });
+  let rowHeight = $derived(getRowHeightForDensity(density));
 
-  // Filter commits by date range preset if active
-  let dateFilteredCommits = $derived.by(() => {
-    if (datePreset === 'all') return commits;
-    const now = Math.floor(Date.now() / 1000);
-    let minTimestamp = 0;
-    if (datePreset === 'today') minTimestamp = now - 86400;
-    else if (datePreset === 'week') minTimestamp = now - 7 * 86400;
-    else if (datePreset === 'month') minTimestamp = now - 30 * 86400;
-    else if (datePreset === 'quarter') minTimestamp = now - 90 * 86400;
-
-    return commits.filter((c) => (c.timestamp || 0) >= minTimestamp);
-  });
+  let dateFilteredCommits = $derived(filterCommitsByDatePreset(commits, datePreset));
 
   // Derive displayCommits by applying Macro View filtering and Semantic Capsule collapsing
   let displayCommits = $derived(
@@ -191,10 +177,6 @@
   });
 
   let animFrameId: number | null = null;
-  let graphWorker: Worker | null = null;
-  let useWorkerRenderer = false;
-  let lastWorkerCommits: CommitNode[] | null = null;
-  let lastWorkerEdges: GraphEdge[] | null = null;
 
   function scheduleRender() {
     if (animFrameId !== null) return;
@@ -205,66 +187,17 @@
   }
 
   function render() {
-    if (!canvasEl) return;
-    const width = containerWidth;
-    const height = containerHeight;
-    const dpr = window.devicePixelRatio || 1;
-
-    if (useWorkerRenderer && graphWorker) {
-      try {
-        if (lastWorkerCommits !== displayCommits || lastWorkerEdges !== graphEdges) {
-          lastWorkerCommits = displayCommits;
-          lastWorkerEdges = graphEdges;
-          graphWorker.postMessage({
-            type: "SET_DATA",
-            commits: $state.snapshot(displayCommits),
-            edges: $state.snapshot(graphEdges),
-          });
-        }
-
-        graphWorker.postMessage({
-          type: "RENDER",
-          scrollTop,
-          containerWidth: width,
-          containerHeight: height,
-          dpr,
-          activeSelectedIds: $state.snapshot(activeSelectedIds),
-          hoveredCommitId,
-          isDraggingNode,
-          draggedCommit: draggedCommit ? $state.snapshot(draggedCommit) : null,
-          hoveredTargetCommit: hoveredTargetCommit ? $state.snapshot(hoveredTargetCommit) : null,
-          simulationResult: simulationResult ? $state.snapshot(simulationResult) : null,
-          isDark: themeState.isDark,
-          lockedLane,
-          viewMode,
-          rowHeight,
-          authorFilter,
-          ancestorPathIds: ancestorPathIds ? Array.from(ancestorPathIds) : null,
-          showMinimap,
-        });
-      } catch (err) {
-        console.error("[FlowGit] Failed to postMessage to graphWorker:", err);
-      }
-      return;
-    }
-
-    if (!ctx) return;
-    if (
-      canvasEl.width !== Math.round(width * dpr) ||
-      canvasEl.height !== Math.round(height * dpr)
-    ) {
-      canvasEl.width = Math.round(width * dpr);
-      canvasEl.height = Math.round(height * dpr);
-    }
-
-    renderCommitGraph(ctx, {
+    if (!renderBridge) return;
+    renderBridge.render({
       commits: displayCommits,
+      edges: graphEdges,
       commitIndexMap,
+      scrollTop,
+      containerWidth,
+      containerHeight,
+      dpr: window.devicePixelRatio || 1,
       activeSelectedIds,
       hoveredCommitId,
-      scrollTop,
-      containerWidth: width,
-      containerHeight: height,
       isDraggingNode,
       draggedCommit,
       hoveredTargetCommit,
@@ -272,17 +205,14 @@
       isDark: themeState.isDark,
       lockedLane,
       viewMode,
-      edges: graphEdges,
       rowHeight,
       authorFilter,
       ancestorPathIds,
       showMinimap,
-      dpr,
     });
   }
 
   $effect(() => {
-    // Track themeState.isDark synchronously so theme switches trigger canvas re-render
     const _isDark = themeState.isDark;
     void _isDark;
     scheduleRender();
@@ -294,36 +224,12 @@
     const rect = containerEl.getBoundingClientRect();
     containerWidth = rect.width > 0 ? rect.width : 800;
     containerHeight = rect.height > 0 ? rect.height : 600;
-    const dpr = window.devicePixelRatio || 1;
-
-    if (typeof canvasEl.transferControlToOffscreen === "function" && typeof Worker !== "undefined") {
-      try {
-        const offscreen = canvasEl.transferControlToOffscreen();
-        const worker = new Worker(new URL("../workers/graphWorker.ts", import.meta.url), {
-          type: "module",
-        });
-        worker.onerror = (err) => {
-          console.error("[FlowGit] graphWorker runtime error:", err);
-        };
-        worker.postMessage(
-          {
-            type: "INIT",
-            canvas: offscreen,
-            width: containerWidth,
-            height: containerHeight,
-            dpr,
-          },
-          [offscreen],
-        );
-        graphWorker = worker;
-        useWorkerRenderer = true;
-      } catch (e) {
-        console.warn("[FlowGit] OffscreenCanvas worker unavailable, falling back to main thread:", e);
-        ctx = canvasEl.getContext("2d", { alpha: true });
-      }
-    } else {
-      ctx = canvasEl.getContext("2d", { alpha: true });
-    }
+    renderBridge = new GraphRenderBridge(
+      canvasEl,
+      containerWidth,
+      containerHeight,
+      window.devicePixelRatio || 1
+    );
 
     scheduleRender();
 
@@ -349,10 +255,8 @@
       if (animFrameId !== null) {
         cancelAnimationFrame(animFrameId);
       }
-      if (graphWorker) {
-        graphWorker.terminate();
-        graphWorker = null;
-      }
+      renderBridge?.destroy();
+      renderBridge = null;
     };
   });
 
@@ -387,16 +291,7 @@
   function handleWheel(e: WheelEvent) {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
-      // Zoom density via Ctrl + Wheel
-      if (e.deltaY < 0) {
-        // Zoom in -> toward comfortable
-        if (density === 'ultra') density = 'compact';
-        else if (density === 'compact') density = 'comfortable';
-      } else if (e.deltaY > 0) {
-        // Zoom out -> toward ultra
-        if (density === 'comfortable') density = 'compact';
-        else if (density === 'compact') density = 'ultra';
-      }
+      density = zoomDensity(density, e.deltaY);
       scheduleRender();
       return;
     }
@@ -716,29 +611,15 @@
   }
 
   function jumpToNextMilestone(offset: number) {
-    if (displayCommits.length === 0) return;
-    const currentIndex = displayCommits.findIndex((c) => c.id === selectedCommitId);
-    let idx = currentIndex === -1 ? (offset > 0 ? 0 : displayCommits.length - 1) : currentIndex + offset;
-
-    while (idx >= 0 && idx < displayCommits.length) {
-      const c = displayCommits[idx];
-      const isMilestone =
-        !c.is_capsule &&
-        ((c.refs && c.refs.length > 0) ||
-          (c.parents && c.parents.length > 1) ||
-          !c.parents ||
-          c.parents.length === 0);
-      if (isMilestone) {
-        onSelectCommit(c);
-        const itemTop = idx * rowHeight;
-        scrollTop = Math.max(0, Math.min(maxScrollTop, itemTop - containerHeight / 2));
-        scheduleRender();
-        const label = c.refs?.[0]?.shorthand || c.short_id;
-        toast.info(localeState.t('graph.canvas.milestoneJumpTitle'), `${label}: ${c.summary}`);
-        return;
-      }
-      idx += offset;
-    }
+    const idx = findNextMilestoneIndex(displayCommits, selectedCommitId, offset);
+    if (idx === -1) return;
+    const c = displayCommits[idx];
+    onSelectCommit(c);
+    const itemTop = idx * rowHeight;
+    scrollTop = Math.max(0, Math.min(maxScrollTop, itemTop - containerHeight / 2));
+    scheduleRender();
+    const label = c.refs?.[0]?.shorthand || c.short_id;
+    toast.info(localeState.t('graph.canvas.milestoneJumpTitle'), `${label}: ${c.summary}`);
   }
 
   function handleContextMenu(e: MouseEvent) {
@@ -766,16 +647,8 @@
   }
 
   function selectAdjacentCommit(offset: number) {
-    if (displayCommits.length === 0) return;
-    const currentIndex = displayCommits.findIndex((c) => c.id === selectedCommitId);
-    let nextIndex = currentIndex + offset;
-    if (currentIndex === -1) {
-      nextIndex = 0;
-    }
-    while (nextIndex >= 0 && nextIndex < displayCommits.length && displayCommits[nextIndex].is_capsule) {
-      nextIndex += offset > 0 ? 1 : -1;
-    }
-    if (nextIndex >= 0 && nextIndex < displayCommits.length) {
+    const nextIndex = findAdjacentCommitIndex(displayCommits, selectedCommitId, offset);
+    if (nextIndex !== -1) {
       const targetCommit = displayCommits[nextIndex];
       onSelectCommit(targetCommit);
 

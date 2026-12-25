@@ -3,6 +3,7 @@ import type {
   CommitDetail,
   CommitNode,
   ComparisonResult,
+  DiscoveredRepo,
   FileChurnInfo,
   FileContentResponse,
   FileGrepMatch,
@@ -25,6 +26,19 @@ export async function openRepository(path: string): Promise<RepoSummary> {
     return await invoke<RepoSummary>('open_repository', { path });
   }
   return getMockRepoSummary(path);
+}
+
+export async function scanSubRepositories(
+  path: string,
+  maxDepth: number = 2
+): Promise<DiscoveredRepo[]> {
+  if (isTauri) {
+    return await invoke<DiscoveredRepo[]>('scan_sub_repositories', {
+      path,
+      maxDepth,
+    });
+  }
+  return [];
 }
 
 export async function initRepository(

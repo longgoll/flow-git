@@ -1,8 +1,17 @@
 use std::path::Path;
 use git2::{Repository, StatusOptions};
+use serde::{Deserialize, Serialize};
 use crate::error::{AppError, AppResult};
 use crate::git::cli::silent_command;
 use super::RepoSummary;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiscoveredRepo {
+    pub name: String,
+    pub path: String,
+    pub current_branch: Option<String>,
+    pub is_dirty: bool,
+}
 
 pub fn open_repository<P: AsRef<Path>>(path: P) -> AppResult<Repository> {
     let repo = Repository::discover(path.as_ref())
@@ -171,6 +180,103 @@ pub fn clone_repository(
     get_repo_summary(&repo)
 }
 
+const SKIP_SCAN_DIRS: &[&str] = &[
+    "node_modules",
+    "target",
+    "dist",
+    "build",
+    ".next",
+    ".nuxt",
+    "vendor",
+    "__pycache__",
+];
+
+/// Scan subdirectories (up to `max_depth`, clamped to 1..=3) for Git repositories.
+/// Stops descending into a directory once a `.git` folder/file is found there.
+pub fn scan_sub_repositories<P: AsRef<Path>>(root_path: P, max_depth: usize) -> AppResult<Vec<DiscoveredRepo>> {
+    let root = root_path.as_ref();
+    if !root.is_dir() {
+        return Ok(Vec::new());
+    }
+
+    let depth_limit = max_depth.clamp(1, 3);
+    let mut results = Vec::new();
+    scan_dir_recursive(root, 0, depth_limit, &mut results);
+
+    results.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    Ok(results)
+}
+
+fn scan_dir_recursive(
+    dir: &Path,
+    current_depth: usize,
+    max_depth: usize,
+    results: &mut Vec<DiscoveredRepo>,
+) {
+    if current_depth >= max_depth {
+        return;
+    }
+
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+
+    for entry in entries.flatten() {
+        let child_path = entry.path();
+        if !child_path.is_dir() {
+            continue;
+        }
+
+        let Some(name_os) = child_path.file_name() else {
+            continue;
+        };
+        let name = name_os.to_string_lossy().to_string();
+
+        // Skip hidden folders and common dependency/build directories
+        if name.starts_with('.') || SKIP_SCAN_DIRS.contains(&name.as_str()) {
+            continue;
+        }
+
+        if child_path.join(".git").exists() {
+            if let Ok(repo) = Repository::open(&child_path) {
+                let current_branch = match repo.head() {
+                    Ok(head) => {
+                        if head.is_branch() {
+                            head.shorthand().map(|s| s.to_string())
+                        } else {
+                            head.target().map(|oid| format!("{:.7}", oid))
+                        }
+                    }
+                    Err(_) => repo
+                        .find_reference("HEAD")
+                        .ok()
+                        .and_then(|r| r.symbolic_target().map(|s| s.trim_start_matches("refs/heads/").to_string())),
+                };
+
+                let mut opts = StatusOptions::new();
+                opts.include_untracked(true)
+                    .recurse_untracked_dirs(false)
+                    .exclude_submodules(true);
+                let is_dirty = repo
+                    .statuses(Some(&mut opts))
+                    .map(|s| !s.is_empty())
+                    .unwrap_or(false);
+
+                results.push(DiscoveredRepo {
+                    name,
+                    path: child_path.to_string_lossy().replace('\\', "/"),
+                    current_branch,
+                    is_dirty,
+                });
+            }
+            // Do not descend into an already-discovered repository
+            continue;
+        }
+
+        scan_dir_recursive(&child_path, current_depth + 1, max_depth, results);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -194,6 +300,24 @@ mod tests {
         let opened_repo = open_repository(&target_path).expect("Failed to reopen repository");
         let summary2 = get_repo_summary(&opened_repo).expect("Failed to get summary2");
         assert_eq!(summary2.current_branch, Some("main".to_string()));
+    }
+
+    #[test]
+    fn test_scan_sub_repositories() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let workspace = temp_dir.path().join("zapoviet");
+        std::fs::create_dir_all(&workspace).unwrap();
+        std::fs::create_dir_all(workspace.join("non_git_folder")).unwrap();
+
+        init_repository(workspace.join("zapo-common"), Some("main")).unwrap();
+        init_repository(workspace.join("zapo-vlxd"), Some("dev")).unwrap();
+
+        let found = scan_sub_repositories(&workspace, 2).unwrap();
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].name, "zapo-common");
+        assert_eq!(found[0].current_branch.as_deref(), Some("main"));
+        assert_eq!(found[1].name, "zapo-vlxd");
+        assert_eq!(found[1].current_branch.as_deref(), Some("dev"));
     }
 }
 

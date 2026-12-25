@@ -322,13 +322,13 @@ export class RepoState {
   async loadRepo(path: string, onAfterLoad?: (wtStatus: any) => void, preferredCommitId?: string | null) {
     this.isLoading = true;
     this.setStatus(localeState.t('statusBar.openingRepo', { path }));
-    if (this.currentRepoPath !== path) {
-      this.resetRepoData();
-    }
     try {
+      const summary = await openRepository(path);
+      if (this.currentRepoPath !== path) {
+        this.resetRepoData();
+      }
       this.currentRepoPath = path;
       this.loadRepoPrefs(path);
-      const summary = await openRepository(path);
       this.repoSummary = summary;
 
       const [hist, branchList, tagList, stashList, wtStatus, worktreeList] = await Promise.all([

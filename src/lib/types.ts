@@ -100,6 +100,13 @@ export interface RepoSummary {
   staged_files_count: number;
 }
 
+export interface DiscoveredRepo {
+  name: string;
+  path: string;
+  current_branch?: string | null;
+  is_dirty: boolean;
+}
+
 export interface RemoteInfo {
   name: string;
   fetch_url?: string;

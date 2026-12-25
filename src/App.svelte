@@ -24,7 +24,7 @@
   import { createGitActions } from "./lib/services/gitActionHandlers";
   import { getRemotes } from "./lib/api/remote";
   import { getCurrentRepoIdentity } from "./lib/api/identity";
-  import { getRemoteUrl, listenRepoStatus, executeRebase, stashSave, stashPop } from "./lib/api";
+  import { getRemoteUrl, listenRepoStatus, executeRebase, stashSave, stashPop, scanSubRepositories } from "./lib/api";
   import type {
     ComparisonResult,
     CurrentRepoIdentity,
@@ -250,6 +250,15 @@
         msg.includes('InvalidRepo') ||
         msg.includes('Failed to open repository')
       ) {
+        try {
+          const subRepos = await scanSubRepositories(path, 2);
+          if (subRepos.length > 0) {
+            modalState.openMultiRepoPicker(path, subRepos);
+            return;
+          }
+        } catch (scanErr) {
+          console.warn('[FlowGit] Failed to scan sub-repositories:', scanErr);
+        }
         modalState.initRepoPath = path;
         modalState.showInitRepoModal = true;
       } else {

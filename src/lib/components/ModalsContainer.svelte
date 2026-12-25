@@ -18,6 +18,7 @@
   import UserGuideModal from './UserGuideModal.svelte';
   import WelcomeScreen from './WelcomeScreen.svelte';
   import InitRepoDialog from './InitRepoDialog.svelte';
+  import MultiRepoPickerModal from './MultiRepoPickerModal.svelte';
   import PublishRepoModal from './PublishRepoModal.svelte';
   import WorktreeManager from './WorktreeManager.svelte';
   import CreateBranchModal from './CreateBranchModal.svelte';
@@ -513,6 +514,48 @@
   onCancel={() => {
     modalState.showInitRepoModal = false;
     modalState.initRepoPath = '';
+  }}
+/>
+
+<!-- Multi-Repo Picker Modal (when opening a parent folder containing multiple Git repos) -->
+<MultiRepoPickerModal
+  isOpen={modalState.showMultiRepoModal}
+  parentPath={modalState.multiRepoParentPath}
+  repos={modalState.discoveredRepos}
+  onConfirm={async (selected) => {
+    modalState.closeMultiRepoPicker();
+    if (selected.length === 0) return;
+
+    // Register remaining repos as background tabs (lazy-loaded on click)
+    for (let i = 1; i < selected.length; i++) {
+      const item = selected[i];
+      tabState.openTab(
+        {
+          path: item.path,
+          name: item.name,
+          branch: item.current_branch || undefined,
+          dirtyFilesCount: item.is_dirty ? 1 : 0,
+        },
+        false
+      );
+    }
+
+    // Load the first selected repository immediately
+    await loadRepository(selected[0].path);
+    if (selected.length > 1) {
+      toast.success(
+        localeState.t('modals.multiRepo.openedToast', { count: selected.length })
+      );
+    }
+  }}
+  onInitParent={() => {
+    const parent = modalState.multiRepoParentPath;
+    modalState.closeMultiRepoPicker();
+    modalState.initRepoPath = parent;
+    modalState.showInitRepoModal = true;
+  }}
+  onCancel={() => {
+    modalState.closeMultiRepoPicker();
   }}
 />
 

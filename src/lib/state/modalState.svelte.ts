@@ -2,6 +2,7 @@ import type {
   BranchInfo,
   CommitNode,
   ConflictSimulationResult,
+  DiscoveredRepo,
   TagInfo,
 } from '../types';
 
@@ -9,6 +10,11 @@ export class ModalState {
   // Manual Open Repo Dialog
   showOpenDialog = $state<boolean>(false);
   inputRepoPath = $state<string>('f:/Dev/product/git-tool');
+
+  // Multi-Repo Picker (when opening a parent folder containing multiple Git repos)
+  showMultiRepoModal = $state<boolean>(false);
+  multiRepoParentPath = $state<string>('');
+  discoveredRepos = $state<DiscoveredRepo[]>([]);
 
   // Drag & Drop Action Modal
   showDropActionModal = $state<boolean>(false);
@@ -242,6 +248,17 @@ export class ModalState {
   }
   closeGitHooks() {
     this.showGitHooksModal = false;
+  }
+
+  openMultiRepoPicker(parentPath: string, repos: DiscoveredRepo[]) {
+    this.multiRepoParentPath = parentPath;
+    this.discoveredRepos = repos;
+    this.showMultiRepoModal = true;
+  }
+  closeMultiRepoPicker() {
+    this.showMultiRepoModal = false;
+    this.multiRepoParentPath = '';
+    this.discoveredRepos = [];
   }
 
   closeDropAction() {

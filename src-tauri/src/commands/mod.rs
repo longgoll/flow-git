@@ -22,7 +22,8 @@ pub use repo::{
     get_paginated_commit_history, get_remote_url, get_repo_file_churn, get_signing_config, get_trash_snapshot_diff,
     get_tree_entries, get_unpushed_stacked_commits, grep_repository_content, init_repository,
     nuke_file_from_history, open_in_external_editor, open_repository, reorder_stacked_commits,
-    reveal_in_file_manager, save_file_content, search_commits_pickaxe, set_signing_config,
+    reveal_in_file_manager, save_file_content, scan_sub_repositories, search_commits_pickaxe,
+    set_signing_config,
 };
 
 pub use branch::{

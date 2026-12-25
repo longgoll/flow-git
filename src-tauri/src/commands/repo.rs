@@ -7,7 +7,7 @@ use crate::git::{
     comparison::{compare_commits as git_compare_commits, ComparisonResult},
     focus::{get_focus_branch_info as git_get_focus_branch_info, FocusBranchResult},
     history::{get_commit_detail, get_paginated_commit_history as git_get_paginated_history, get_topological_history, PaginatedCommitHistory},
-    repo::{clone_repository as git_clone_repo, get_repo_summary, init_repository as git_init_repo, open_repository as git_open_repo},
+    repo::{clone_repository as git_clone_repo, get_repo_summary, init_repository as git_init_repo, open_repository as git_open_repo, scan_sub_repositories as git_scan_sub_repos, DiscoveredRepo},
     stacked::{get_unpushed_commits as git_get_unpushed_commits, reorder_stacked_commits as git_reorder_stacked_commits, StackedCommitItem},
     tree::{
         get_file_content as git_get_file_content,
@@ -70,6 +70,17 @@ pub async fn open_repository(
     let _ = watcher.watch_repo(app, &path_clone);
 
     Ok(summary)
+}
+
+#[command]
+pub async fn scan_sub_repositories(
+    path: String,
+    max_depth: Option<usize>,
+) -> AppResult<Vec<DiscoveredRepo>> {
+    let depth = max_depth.unwrap_or(2);
+    tokio::task::spawn_blocking(move || git_scan_sub_repos(&path, depth))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
 #[command]

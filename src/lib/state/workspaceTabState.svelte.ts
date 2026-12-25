@@ -108,7 +108,7 @@ export class WorkspaceTabState {
     return this.openTab({ path: norm, branch: branchName });
   }
 
-  openTab(params: Partial<WorkspaceTab> & { path: string }): WorkspaceTab {
+  openTab(params: Partial<WorkspaceTab> & { path: string }, activate: boolean = true): WorkspaceTab {
     const norm = normalizePath(params.path);
     const existing = this.tabs.find((t) => t.id === norm);
 
@@ -126,7 +126,9 @@ export class WorkspaceTabState {
       if (params.recentPushedBranch !== undefined) existing.recentPushedBranch = params.recentPushedBranch;
       existing.lastActiveAt = Date.now();
 
-      this.activeTabId = norm;
+      if (activate) {
+        this.activeTabId = norm;
+      }
       this.saveToStorage();
       return existing;
     }
@@ -151,7 +153,9 @@ export class WorkspaceTabState {
     };
 
     this.tabs = [...this.tabs, newTab];
-    this.activeTabId = norm;
+    if (activate || !this.activeTabId) {
+      this.activeTabId = norm;
+    }
     this.saveToStorage();
     return newTab;
   }

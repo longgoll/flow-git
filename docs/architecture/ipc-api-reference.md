@@ -25,6 +25,7 @@ All IPC calls between Frontend (Svelte 5) and Backend (Rust) follow the standard
 | Command Name | Parameters (Payload) | Return Type | Description |
 | :--- | :--- | :--- | :--- |
 | `open_repository` | `path: String` | `RepoSummary` | Opens local repository, verifies validity, and returns high-level metrics (HEAD, branch, dirty file count). |
+| `scan_sub_repositories` | `path: String, max_depth: Option<usize>` | `Vec<DiscoveredRepo>` | Scans subdirectories (up to 3 levels) for Git repositories when opening a parent workspace folder. |
 | `init_repository` | `path: String, bare: bool` | `RepoSummary` | Initializes new repository at target path (supports bare repos). |
 | `clone_repository` | `url: String, target_path: String` | `RepoSummary` | Clones a remote repository to local disk. |
 | `get_commit_history` | `path: String, max_count: usize` | `Vec<CommitNode>` | Fetches commit history with parallel topological lane allocation. |
@@ -261,6 +262,7 @@ Tất cả các hàm giao tiếp IPC giữa Frontend (Svelte 5) và Backend (Rus
 | Tên Command | Tham số đầu vào (Payload) | Kiểu dữ liệu trả về | Mô tả chi tiết |
 | :--- | :--- | :--- | :--- |
 | `open_repository` | `path: String` | `RepoSummary` | Mở kho lưu trữ cục bộ, kiểm tra tính hợp lệ và trả về thống kê tổng quan (HEAD, branch, số file bẩn). |
+| `scan_sub_repositories` | `path: String, max_depth: Option<usize>` | `Vec<DiscoveredRepo>` | Quét các thư mục con (tối đa 3 cấp) để tìm các Git repository khi người dùng mở thư mục cha chứa nhiều dự án. |
 | `init_repository` | `path: String, bare: bool` | `RepoSummary` | Khởi tạo kho lưu trữ Git mới tại đường dẫn chỉ định (hỗ trợ cả chuẩn Bare repository). |
 | `clone_repository` | `url: String, target_path: String` | `RepoSummary` | Clone kho mã nguồn từ remote về thư mục máy tính. |
 | `get_commit_history` | `path: String, max_count: usize` | `Vec<CommitNode>` | Lấy danh sách commit mới nhất kèm tính toán Lane và phân nhánh tự động. |

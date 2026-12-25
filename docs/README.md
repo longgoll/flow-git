@@ -58,7 +58,8 @@ docs/
 │   ├── remote-providers-and-signing.md # Multi-Cloud Remote Adapters (GitLab/Bitbucket) & Commit Signing
 │   ├── sparse-checkout-and-lfs.md      # Sparse Checkout Studio (Monorepo) & Git LFS Deep Awareness
 │   ├── semantic-diff-and-ast-merge.md  # Semantic Diff (AST), Move Detection & 3-Way Auto-Merge
-│   └── ai-assistant.md                 # Local AI Assistant: Conventional Commits & Conflict Solver
+│   ├── ai-assistant.md                 # Local AI Assistant: Conventional Commits & Conflict Solver
+│   └── multi-repo-workspace-discovery.md # Multi-Repo Workspace Discovery & Batch Tab Picker
 │
 ├── playbook/                           # PRACTICAL PLAYBOOK
 │   └── real-world-recipes.md           # Emergency rescues & battle-tested team workflows
@@ -146,6 +147,7 @@ docs/
 - 🚨 [features/edge-cases-and-guards.md](./features/edge-cases-and-guards.md): Index Lock, Heavy Files & Windows File Locks.
 - 📖 [features/onboarding-and-playbook.md](./features/onboarding-and-playbook.md): Interactive User Guide (F1), Git Playbook & Pre-Commit Guard.
 - 🤖 [features/ai-assistant.md](./features/ai-assistant.md): Local AI Assistant for commit messages and conflict diagnosis.
+- 📂 [features/multi-repo-workspace-discovery.md](./features/multi-repo-workspace-discovery.md): Auto-scan parent workspace folders for multiple Git repositories.
 - 🚑 [playbook/real-world-recipes.md](./playbook/real-world-recipes.md): Emergency rescue scenarios & team best practices.
 - ⌨️ [guides/user-manual.md](./guides/user-manual.md): User manual & comprehensive keyboard shortcut cheat sheet.
 - 🛠️ [guides/development.md](./guides/development.md): Environment setup, building, and packaging guide.
@@ -199,7 +201,8 @@ docs/
 │   ├── patch-file-manager.md           # Trình Quản Lý & Áp Dụng Tệp Patch Ngoại Vi
 │   ├── remote-providers-and-signing.md # Tích Hợp Đa Nền Tảng (GitHub, GitLab, Bitbucket) & Ký Commit Bảo Mật
 │   ├── semantic-diff-and-ast-merge.md  # So Sánh Ngữ Nghĩa (Tree-sitter AST), Nhận Diện Di Chuyển & Tự Động Gộp
-│   └── ai-assistant.md                 # Trợ lý AI Cục bộ (Ollama/Local LLM): Conventional Commits & Conflict Solver
+│   ├── ai-assistant.md                 # Trợ lý AI Cục bộ (Ollama/Local LLM): Conventional Commits & Conflict Solver
+│   └── multi-repo-workspace-discovery.md # Tự động quét & mở nhiều dự án từ thư mục cha
 │
 ├── playbook/                           # SỔ TAY THỰC CHIẾN
 │   └── real-world-recipes.md           # Các kịch bản cứu hộ khẩn cấp & quy trình làm việc chuẩn trong team
@@ -287,6 +290,7 @@ docs/
 - 🚨 [features/edge-cases-and-guards.md](./features/edge-cases-and-guards.md): Index Lock, Heavy Files & Windows File Locks.
 - 📖 [features/onboarding-and-playbook.md](./features/onboarding-and-playbook.md): Interactive User Guide (F1), Git Playbook & Pre-Commit Guard.
 - 🤖 [features/ai-assistant.md](./features/ai-assistant.md): Trợ lý AI Cục bộ sinh Commit Message & giải thích Conflict.
+- 📂 [features/multi-repo-workspace-discovery.md](./features/multi-repo-workspace-discovery.md): Tự động quét thư mục cha chứa nhiều dự án Git & mở hàng loạt tab.
 - 🚑 [playbook/real-world-recipes.md](./playbook/real-world-recipes.md): Sổ tay giải cứu các tình huống thực chiến.
 - ⌨️ [guides/user-manual.md](./guides/user-manual.md): Sổ tay người dùng và phím tắt toàn tập.
 - 🛠️ [guides/development.md](./guides/development.md): Hướng dẫn thiết lập môi trường, Build và Đóng gói.

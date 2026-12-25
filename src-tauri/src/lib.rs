@@ -36,6 +36,7 @@ pub fn run() {
             // Repo & History
             open_repository,
             init_repository,
+            scan_sub_repositories,
             clone_repository,
             get_commit_history,
             get_paginated_commit_history,

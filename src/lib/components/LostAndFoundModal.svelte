@@ -222,7 +222,7 @@
           </div>
         {:else}
           {#each filteredEntries as entry (entry.commit_id + entry.index)}
-            {@const badgeClass = getActionBadgeStyle(entry.action)}
+            {const badgeClass = $derived(getActionBadgeStyle(entry.action))}
             <div
               class="p-3.5 rounded-xl border transition-all {entry.is_orphaned ? 'bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50 hover:border-amber-300 dark:hover:border-amber-700/60' : 'bg-zinc-50/80 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}"
             >

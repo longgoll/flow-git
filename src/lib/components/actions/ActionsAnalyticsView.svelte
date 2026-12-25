@@ -243,10 +243,10 @@
           No run history available to plot.
         </div>
       {:else}
-        {@const maxSec = Math.max(...metrics.recentRunsTrend.map((t) => t.durationSec), 60)}
+        {const maxSec = $derived(Math.max(...metrics.recentRunsTrend.map((t) => t.durationSec), 60))}
         <div class="h-44 flex items-end gap-2 pt-6 pb-2 border-b border-zinc-100 dark:border-zinc-800">
           {#each metrics.recentRunsTrend as point}
-            {@const heightPercent = Math.max(12, Math.round((point.durationSec / maxSec) * 100))}
+            {const heightPercent = $derived(Math.max(12, Math.round((point.durationSec / maxSec) * 100)))}
             <div
               class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group relative cursor-pointer"
             >

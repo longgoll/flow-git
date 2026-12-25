@@ -360,7 +360,7 @@
             {:else}
               <div class="border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden divide-y divide-neutral-200 dark:divide-neutral-800/50">
                 {#each lfsData.files as file}
-                  {@const isPulling = actionLoading === `pull_${file.path}`}
+                  {const isPulling = $derived(actionLoading === `pull_${file.path}`)}
                   <div class="px-3.5 py-2.5 text-xs flex items-center justify-between bg-white dark:bg-neutral-950/20 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition-colors">
                     <div class="flex items-center gap-2 truncate pr-2">
                       {#if file.is_pointer}

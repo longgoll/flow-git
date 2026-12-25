@@ -356,7 +356,7 @@
           </div>
         {:else}
           {#each profiles as profile (profile.id)}
-            {@const isCurrent = currentRepoIdentity?.email === profile.email}
+            {const isCurrent = $derived(currentRepoIdentity?.email === profile.email)}
             <div
               class="p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 {isCurrent ? 'bg-teal-50/50 dark:bg-teal-950/20 border-teal-300 dark:border-teal-700/60 shadow-xs' : 'bg-white dark:bg-zinc-950/70 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}"
             >

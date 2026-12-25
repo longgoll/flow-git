@@ -107,8 +107,8 @@
     </div>
     <div class="mt-1 space-y-0.5 pl-1">
       {#each repo.pinnedBranches as shorthand (shorthand)}
-        {@const branch = branches.find((b) => b.shorthand === shorthand) || { shorthand, name: shorthand, is_remote: false, is_head: repo.repoSummary?.current_branch === shorthand, target_commit_id: '', ahead_count: 0, behind_count: 0 }}
-        {@const isHidden = repo.isBranchHidden(shorthand)}
+        {const branch = $derived(branches.find((b) => b.shorthand === shorthand) || { shorthand, name: shorthand, is_remote: false, is_head: repo.repoSummary?.current_branch === shorthand, target_commit_id: '', ahead_count: 0, behind_count: 0 })}
+        {const isHidden = $derived(repo.isBranchHidden(shorthand))}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           oncontextmenu={(e) => {
@@ -320,8 +320,8 @@
 
             <!-- Pinned & Hidden Indicators (only shown when actually active) -->
             {#if repo}
-              {@const isPinned = repo.isBranchPinned(branch.shorthand)}
-              {@const isHidden = repo.isBranchHidden(branch.shorthand)}
+              {const isPinned = $derived(repo.isBranchPinned(branch.shorthand))}
+              {const isHidden = $derived(repo.isBranchHidden(branch.shorthand))}
               {#if isPinned}
                 <button
                   onclick={(e) => { e.stopPropagation(); repo?.togglePinBranch(branch.shorthand); }}
@@ -421,8 +421,8 @@
           <div class="flex items-center gap-1 shrink-0 ml-1">
             <!-- Pinned & Hidden Indicators (only shown when actually active) -->
             {#if repo}
-              {@const isPinned = repo.isBranchPinned(branch.shorthand)}
-              {@const isHidden = repo.isBranchHidden(branch.shorthand)}
+              {const isPinned = $derived(repo.isBranchPinned(branch.shorthand))}
+              {const isHidden = $derived(repo.isBranchHidden(branch.shorthand))}
               {#if isPinned}
                 <button
                   onclick={(e) => { e.stopPropagation(); repo?.togglePinBranch(branch.shorthand); }}

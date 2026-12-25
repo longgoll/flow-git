@@ -156,7 +156,7 @@
           <!-- Left List (Items) -->
           <aside class="w-80 border-r border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-950/60 flex flex-col shrink-0 overflow-y-auto p-3 space-y-1.5">
             {#each filteredItems as item}
-              {@const Icon = item.icon}
+              {const Icon = $derived(item.icon)}
               <button
                 onclick={() => (selectedItemId = item.id)}
                 class="w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 {selectedItemId === item.id ? 'bg-cyan-50 dark:bg-cyan-950/30 border-cyan-300 dark:border-cyan-600/50 shadow-sm' : 'bg-white dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800/60 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700'}"
@@ -186,7 +186,7 @@
           <!-- Right Detail Panel -->
           <main class="flex-1 p-6 md:p-8 overflow-y-auto space-y-6 bg-white dark:bg-zinc-950">
             {#if selectedItem}
-              {@const MainIcon = selectedItem.icon}
+              {const MainIcon = $derived(selectedItem.icon)}
               <!-- Header of Selected Item -->
               <div class="space-y-2 border-b border-zinc-200 dark:border-zinc-800 pb-5">
                 <div class="flex items-center gap-2">

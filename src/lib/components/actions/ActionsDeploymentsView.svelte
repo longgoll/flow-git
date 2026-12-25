@@ -127,8 +127,8 @@
           </thead>
           <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/50">
             {#each deployments as dep (dep.id)}
-              {@const status = dep.latest_status?.state || 'pending'}
-              {@const envUrl = dep.latest_status?.environment_url}
+              {const status = $derived(dep.latest_status?.state || 'pending')}
+              {const envUrl = $derived(dep.latest_status?.environment_url)}
               <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 transition-colors">
                 <td class="py-3 px-4">
                   <span class="px-2.5 py-1 rounded-full text-xs font-semibold font-mono border {getEnvBadgeClass(dep.environment)}">

@@ -248,7 +248,7 @@
               </div>
             {:else}
               {#each filteredReleases as release (release.id)}
-                {@const isSelected = selectedRelease?.id === release.id}
+                {const isSelected = $derived(selectedRelease?.id === release.id)}
                 <button
                   type="button"
                   onclick={() => (selectedReleaseId = release.id)}

@@ -775,15 +775,15 @@
             </div>
           {:else}
             {#snippet renderTree(dirPath: string, depth: number)}
-              {@const entries = directoryEntries[dirPath] || []}
-              {@const filtered = treeSearchQuery.trim()
+              {const entries = $derived(directoryEntries[dirPath] || [])}
+              {const filtered = $derived(treeSearchQuery.trim()
                 ? entries.filter((e) => e.name.toLowerCase().includes(treeSearchQuery.toLowerCase()) || e.is_dir)
-                : entries}
+                : entries)}
 
               {#each filtered as item (item.path)}
                 {#if item.is_dir}
-                  {@const isExpanded = expandedDirs.has(item.path)}
-                  {@const hasDirtyChild = dirtyFolders.has(item.path)}
+                  {const isExpanded = $derived(expandedDirs.has(item.path))}
+                  {const hasDirtyChild = $derived(dirtyFolders.has(item.path))}
                   <div>
                     <button
                       onclick={() => toggleDirectory(item.path)}
@@ -817,9 +817,9 @@
                     {/if}
                   </div>
                 {:else}
-                  {@const isSelected = selectedFilePath === item.path}
-                  {@const IconComponent = getFileIcon(item.name)}
-                  {@const gitStatus = gitStatusMap.get(item.path)}
+                  {const isSelected = $derived(selectedFilePath === item.path)}
+                  {const IconComponent = $derived(getFileIcon(item.name))}
+                  {const gitStatus = $derived(gitStatusMap.get(item.path))}
                   <button
                     onclick={() => selectFile(item.path, undefined, false)}
                     data-tree-path={item.path}
@@ -1553,7 +1553,7 @@
     </div>
 
     {#if gitStatusMap.get(contextMenu.path)}
-      {@const itemStatus = gitStatusMap.get(contextMenu.path)!}
+      {const itemStatus = $derived(gitStatusMap.get(contextMenu.path)!)}
       <div class="py-1">
         {#if itemStatus.isStaged}
           <button

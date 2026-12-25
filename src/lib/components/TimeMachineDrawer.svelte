@@ -112,7 +112,7 @@
           </div>
         {:else}
           {#each actions as action}
-            {@const badge = getSeverityBadge(action.severity)}
+            {const badge = $derived(getSeverityBadge(action.severity))}
             <div class="p-3 rounded-xl border transition-all {action.is_undone ? 'bg-zinc-100/50 dark:bg-zinc-950/40 border-zinc-200 dark:border-zinc-800/60 opacity-60' : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-1.5">

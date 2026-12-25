@@ -492,8 +492,8 @@
           {:else}
             <div class="space-y-1.5 font-mono">
               {#each filteredTodosWithIndex as { item, originalIndex } (item.commit_id)}
-                {@const isBeingDragged = draggedIndex === originalIndex}
-                {@const isDragTarget = dragOverIndex === originalIndex}
+                {const isBeingDragged = $derived(draggedIndex === originalIndex)}
+                {const isDragTarget = $derived(dragOverIndex === originalIndex)}
 
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
                 <div

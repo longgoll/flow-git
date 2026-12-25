@@ -470,8 +470,10 @@
   <div class="flex-1 overflow-auto relative">
     {#if diffDetail && !diffDetail.is_binary && (diffDetail.original_content != null || diffDetail.modified_content != null)}
       <div
-        class="w-full h-full"
-        class:hidden={isLoading || contentMode !== 'diff' || diffDetail.hunks.length === 0 || diffEngine !== 'monaco'}
+        class={[
+          'w-full h-full',
+          (isLoading || contentMode !== 'diff' || diffDetail.hunks.length === 0 || diffEngine !== 'monaco') && 'hidden'
+        ]}
       >
         <MonacoDiffEditor
           originalContent={diffDetail.original_content ?? ''}

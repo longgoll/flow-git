@@ -282,7 +282,7 @@
     {#if showTags || standalone}
       <div class="space-y-0.5 {standalone ? 'flex-1 overflow-y-auto pr-0.5' : 'mt-1 pl-1'}">
         {#each tags as tag (tag.name)}
-          {@const isSelected = selectedCommitId === tag.target_commit_id}
+          {const isSelected = $derived(selectedCommitId === tag.target_commit_id)}
           <div
             role="button"
             tabindex="0"

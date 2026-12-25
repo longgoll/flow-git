@@ -411,7 +411,7 @@
                               {repoPath.split(/[\/\\]/).filter(Boolean).pop() || repoPath}
                             </span>
                             {#if repoBindingState.getTagForRepo(repoPath)}
-                              {@const tag = repoBindingState.getTagForRepo(repoPath)}
+                              {const tag = $derived(repoBindingState.getTagForRepo(repoPath))}
                               <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-medium shrink-0 {tag === 'work' ? 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60' : tag === 'personal' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'}">
                                 {tag === 'work' ? localeState.t('assistant.welcome.tagWork') : tag === 'personal' ? localeState.t('assistant.welcome.tagPersonal') : tag === 'client' ? localeState.t('assistant.welcome.tagClient') : localeState.t('assistant.welcome.tagOpenSource')}
                               </span>

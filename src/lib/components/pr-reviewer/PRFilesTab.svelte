@@ -98,12 +98,12 @@
     </div>
 
     {#each prFiles as file, idx (file.filename)}
-      {@const isSelected = selectedFileIndex === idx}
-      {@const badge = getFileStatusBadge(file)}
-      {@const parts = file.filename.split('/')}
-      {@const basename = parts.pop() || file.filename}
-      {@const dirname = parts.join('/')}
-      {@const isViewed = isFileViewed(selectedPR.number, file.filename)}
+      {const isSelected = $derived(selectedFileIndex === idx)}
+      {const badge = $derived(getFileStatusBadge(file))}
+      {const parts = $derived(file.filename.split('/'))}
+      {const basename = $derived(parts.pop() || file.filename)}
+      {const dirname = $derived(parts.join('/'))}
+      {const isViewed = $derived(isFileViewed(selectedPR.number, file.filename))}
       <div class="flex items-center w-full transition-colors {isSelected ? 'bg-violet-50 dark:bg-violet-950/50 border-l-3 border-violet-600 shadow-xs' : 'hover:bg-zinc-100 dark:hover:bg-zinc-900/40 border-l-3 border-transparent'} {isViewed ? 'opacity-60' : ''}">
         <button
           type="button"
@@ -167,10 +167,10 @@
   <!-- Diff Content & Inline Commenting -->
   <div class="flex-1 overflow-y-auto p-4 font-mono text-xs select-text">
     {#if prFiles[selectedFileIndex]}
-      {@const activeFile = prFiles[selectedFileIndex]}
-      {@const parsedLines = activeFile.patch ? parsePatchLines(activeFile.patch) : []}
-      {@const splitRows = activeFile.patch ? parseSplitDiffRows(activeFile.patch) : []}
-      {@const activeViewed = isFileViewed(selectedPR.number, activeFile.filename)}
+      {const activeFile = $derived(prFiles[selectedFileIndex])}
+      {const parsedLines = $derived(activeFile.patch ? parsePatchLines(activeFile.patch) : [])}
+      {const splitRows = $derived(activeFile.patch ? parseSplitDiffRows(activeFile.patch) : [])}
+      {const activeViewed = $derived(isFileViewed(selectedPR.number, activeFile.filename))}
       <div class="mb-3 flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800 gap-3 flex-wrap">
         <div class="flex items-center gap-2 min-w-0">
           <FileText class="w-4 h-4 text-violet-500 shrink-0" />
@@ -265,11 +265,11 @@
           <!-- Unified Diff View -->
           <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-xs">
             {#each parsedLines as line, lIdx (lIdx)}
-              {@const isAdd = line.type === 'add'}
-              {@const isDel = line.type === 'del'}
-              {@const isHeader = line.type === 'header'}
-              {@const commentTargetLine = line.newLineNumber || line.oldLineNumber || 0}
-              {@const lineComments = commentTargetLine > 0 ? getLineComments(activeFile.filename, commentTargetLine) : []}
+              {const isAdd = $derived(line.type === 'add')}
+              {const isDel = $derived(line.type === 'del')}
+              {const isHeader = $derived(line.type === 'header')}
+              {const commentTargetLine = $derived(line.newLineNumber || line.oldLineNumber || 0)}
+              {const lineComments = $derived(commentTargetLine > 0 ? getLineComments(activeFile.filename, commentTargetLine) : [])}
 
               {#if isHeader}
                 <div class="px-3 py-1.5 bg-zinc-100/90 dark:bg-zinc-900/90 border-y border-zinc-200 dark:border-zinc-800 text-cyan-800 dark:text-cyan-400 text-[11px] font-mono font-medium flex items-center gap-2 select-none">

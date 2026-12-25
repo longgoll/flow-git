@@ -803,9 +803,9 @@
                   </div>
                 {:else}
                   {#each selectedJob.steps as step (step.number)}
-                    {@const isExpanded = expandedStepNumbers.has(step.number)}
-                    {@const stepLines = stepLogsMap.get(step.number) || []}
-                    {@const displayLines = searchLogsQuery.trim() ? stepLines.filter((l) => l.text.toLowerCase().includes(searchLogsQuery.toLowerCase().trim())) : stepLines}
+                    {const isExpanded = $derived(expandedStepNumbers.has(step.number))}
+                    {const stepLines = $derived(stepLogsMap.get(step.number) || [])}
+                    {const displayLines = $derived(searchLogsQuery.trim() ? stepLines.filter((l) => l.text.toLowerCase().includes(searchLogsQuery.toLowerCase().trim())) : stepLines)}
 
                     <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-[#161b22] transition-colors shadow-2xs">
                       <!-- Step Header Toggle -->

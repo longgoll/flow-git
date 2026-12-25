@@ -118,9 +118,9 @@
       </div>
     {:else}
       {#each filteredPRs as pr (pr.id)}
-        {@const badge = getPRStatusBadge(pr)}
-        {@const BadgeIcon = badge.icon}
-        {@const isSelected = selectedPR?.id === pr.id}
+        {const badge = $derived(getPRStatusBadge(pr))}
+        {const BadgeIcon = $derived(badge.icon)}
+        {const isSelected = $derived(selectedPR?.id === pr.id)}
         <button
           type="button"
           onclick={() => onSelectPR(pr)}

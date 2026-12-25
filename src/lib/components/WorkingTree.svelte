@@ -549,7 +549,7 @@
             {#if showConflictedSection}
               <div class="space-y-0.5 pl-1">
                 {#each filteredConflicted as item (item.path)}
-                  {@const badge = getStatusBadge(item)}
+                  {const badge = $derived(getStatusBadge(item))}
                   <div
                     class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path ? 'bg-rose-100 dark:bg-rose-900/50 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 shadow-xs font-semibold' : 'hover:bg-rose-100/60 dark:hover:bg-rose-950/60 text-zinc-800 dark:text-zinc-200'}"
                     onclick={() => handleSelectFileWithResponsive(item, false)}
@@ -616,7 +616,7 @@
           {#if showStagedSection}
             <div class="mt-1 space-y-0.5 pl-1">
               {#each filteredStaged as item (item.path)}
-                {@const badge = getStatusBadge(item)}
+                {const badge = $derived(getStatusBadge(item))}
                 <div
                   class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
                   onclick={() => handleSelectFileWithResponsive(item, true)}
@@ -697,7 +697,7 @@
           {#if showUnstagedSection}
             <div class="mt-1 space-y-0.5 pl-1">
               {#each filteredUnstaged as item (item.path)}
-                {@const badge = getStatusBadge(item)}
+                {const badge = $derived(getStatusBadge(item))}
                 <div
                   class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && !selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
                   onclick={() => handleSelectFileWithResponsive(item, false)}
@@ -765,7 +765,7 @@
             {#if showUntrackedSection}
               <div class="mt-1 space-y-0.5 pl-1">
                 {#each visibleUntracked as item (item.path)}
-                  {@const badge = getStatusBadge(item)}
+                  {const badge = $derived(getStatusBadge(item))}
                   <div
                     class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && !selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
                     onclick={() => handleSelectFileWithResponsive(item, false)}

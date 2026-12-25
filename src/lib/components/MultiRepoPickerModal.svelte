@@ -173,7 +173,7 @@
           </div>
         {:else}
           {#each filteredRepos as item (item.path)}
-            {@const checked = selectedPaths.has(item.path)}
+            {const checked = $derived(selectedPaths.has(item.path))}
             <button
               type="button"
               onclick={() => toggleRepo(item.path)}

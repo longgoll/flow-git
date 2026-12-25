@@ -113,7 +113,7 @@
 
     <!-- Project Tag Badge (if configured) -->
     {#if activeTab?.path && repoBindingState.getTagForRepo(activeTab.path)}
-      {@const pTag = repoBindingState.getTagForRepo(activeTab.path)}
+      {const pTag = $derived(repoBindingState.getTagForRepo(activeTab.path))}
       <span class="text-[10px] shrink-0 select-none">
         {pTag === 'work' ? '🏢' : pTag === 'personal' ? '👤' : pTag === 'client' ? '💼' : '🚀'}
       </span>
@@ -209,7 +209,7 @@
           </div>
         {:else}
           {#each filteredTabs as t (t.id)}
-            {@const isActive = t.id === activeTabId}
+            {const isActive = $derived(t.id === activeTabId)}
             <div
               role="menuitem"
               tabindex="0"

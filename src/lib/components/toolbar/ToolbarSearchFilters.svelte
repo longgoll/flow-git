@@ -415,7 +415,7 @@
 
           <!-- Individual authors -->
           {#each filteredAuthors as a}
-            {@const isSelected = filterAuthor === a.email || filterAuthor === a.name}
+            {const isSelected = $derived(filterAuthor === a.email || filterAuthor === a.name)}
             <button
               onclick={() => {
                 onSelectAuthor?.(a.email || a.name);

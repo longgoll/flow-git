@@ -255,7 +255,7 @@ exit 0
         {:else}
           <div class="flex-1 overflow-y-auto p-2 space-y-1">
             {#each hooks as hook}
-              {@const isSelected = selectedHookName === hook.name}
+              {const isSelected = $derived(selectedHookName === hook.name)}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <div
@@ -325,7 +325,7 @@ exit 0
             <div class="flex items-center gap-2 shrink-0">
               <!-- Templates dropdown / quick insert -->
               {#if TEMPLATES[selectedHook.name]}
-                {@const tpl = TEMPLATES[selectedHook.name]}
+                {const tpl = $derived(TEMPLATES[selectedHook.name])}
                 <button
                   onclick={() => handleApplyTemplate(tpl.script)}
                   class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-amber-500 text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 bg-white dark:bg-zinc-800 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"

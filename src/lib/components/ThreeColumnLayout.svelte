@@ -247,7 +247,7 @@
 
         <div class="flex-1 overflow-y-auto p-1.5 space-y-0.5">
           {#each renderedFiles as file}
-            {@const isSelected = selectedFilePath === file.path}
+            {const isSelected = $derived(selectedFilePath === file.path)}
             <button
               onclick={() => (selectedFilePath = file.path)}
               class="w-full text-left px-2 py-1.5 rounded flex items-center justify-between text-xs font-mono transition-all cursor-pointer group {isSelected ? 'bg-cyan-100 dark:bg-cyan-600/20 border border-cyan-300 dark:border-cyan-500/40 text-cyan-900 dark:text-cyan-200 font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-transparent'}"

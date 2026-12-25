@@ -287,7 +287,7 @@
                 </div>
               {:else}
                 {#each filteredDirs as dir}
-                  {@const isSelected = selectedDirs.includes(dir)}
+                  {const isSelected = $derived(selectedDirs.includes(dir))}
                   <button
                     type="button"
                     onclick={() => toggleDir(dir)}

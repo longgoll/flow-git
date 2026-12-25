@@ -440,9 +440,9 @@
 
         <div class="space-y-1 overflow-y-auto flex-1 pr-1">
           {#each filteredFiles as file}
-            {@const isSelected = selectedFilePath === file.path}
-            {@const total = (file.additions || 0) + (file.deletions || 0)}
-            {@const addPct = total > 0 ? ((file.additions || 0) / total) * 100 : 50}
+            {const isSelected = $derived(selectedFilePath === file.path)}
+            {const total = $derived((file.additions || 0) + (file.deletions || 0))}
+            {const addPct = $derived(total > 0 ? ((file.additions || 0) / total) * 100 : 50)}
             <button
               onclick={() => handleFileClick(file.path)}
               class="w-full flex items-center justify-between p-1.5 rounded-md text-xs font-mono group transition-colors text-left cursor-pointer border {isSelected ? 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-300 dark:border-cyan-800/80 text-cyan-900 dark:text-cyan-200 shadow-xs' : 'hover:bg-zinc-200/70 dark:hover:bg-zinc-900/80 border-transparent hover:border-zinc-300 dark:hover:border-zinc-800 text-zinc-700 dark:text-zinc-300'}"

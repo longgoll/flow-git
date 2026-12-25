@@ -42,7 +42,7 @@
 
 <!-- 1-Click Smart Sync -->
 {#if onSmartSync}
-  {@const isBehind = (currentBranch?.behind_count ?? 0) > 0}
+  {const isBehind = $derived((currentBranch?.behind_count ?? 0) > 0)}
   <button
     onclick={onSmartSync}
     disabled={isSyncing}

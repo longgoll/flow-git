@@ -202,8 +202,8 @@
         <!-- Visual Stack Spine Container -->
         <div class="relative pl-6 sm:pl-8 border-l-2 border-indigo-300 dark:border-indigo-800/70 ml-3 sm:ml-4 space-y-4">
           {#each commits as commit, idx}
-            {@const isTarget = dropTargetIndex === idx}
-            {@const isDragging = draggedIndex === idx}
+            {const isTarget = $derived(dropTargetIndex === idx)}
+            {const isDragging = $derived(draggedIndex === idx)}
             <div class="relative">
               <!-- Node Indicator on Spine -->
               <div class="absolute -left-[31px] sm:-left-[39px] top-4 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-950 border-2 {idx === 0 ? 'border-emerald-500 ring-4 ring-emerald-500/20' : 'border-indigo-500'} flex items-center justify-center z-10">

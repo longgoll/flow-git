@@ -189,7 +189,7 @@
           </div>
         {:else}
           {#if extraOption && (!searchQuery.trim() || extraOption.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))}
-            {@const isSelected = value === extraOption.value}
+            {const isSelected = $derived(value === extraOption.value)}
             <button
               type="button"
               onclick={() => chooseOption(extraOption.value)}
@@ -209,8 +209,8 @@
               </div>
             {/if}
             {#each localList as branch (branch.name)}
-              {@const isSelected = value === branch.shorthand}
-              {@const optionIdx = flatOptions.findIndex((o) => o.value === branch.shorthand && o.branch?.name === branch.name)}
+              {const isSelected = $derived(value === branch.shorthand)}
+              {const optionIdx = $derived(flatOptions.findIndex((o) => o.value === branch.shorthand && o.branch?.name === branch.name))}
               <button
                 type="button"
                 onclick={() => chooseOption(branch.shorthand, branch)}
@@ -245,8 +245,8 @@
               {localeState.t('sidebar.remoteBranches')}
             </div>
             {#each remoteList as branch (branch.name)}
-              {@const isSelected = value === branch.shorthand}
-              {@const optionIdx = flatOptions.findIndex((o) => o.value === branch.shorthand && o.branch?.name === branch.name)}
+              {const isSelected = $derived(value === branch.shorthand)}
+              {const optionIdx = $derived(flatOptions.findIndex((o) => o.value === branch.shorthand && o.branch?.name === branch.name))}
               <button
                 type="button"
                 onclick={() => chooseOption(branch.shorthand, branch)}

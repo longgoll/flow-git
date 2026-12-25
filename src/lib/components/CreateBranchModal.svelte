@@ -228,9 +228,4 @@
       transform: translateY(0) scale(1);
     }
   }
-
-  select option {
-    background-color: #18181b;
-    color: #e4e4e7;
-  }
 </style>

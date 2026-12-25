@@ -726,7 +726,7 @@
                   </span>
                   <div class="flex-1 flex items-center gap-1">
                     {#each Array(24) as _, hour}
-                      {@const count = punchCard.matrix[dayIdx][hour]}
+                      {const count = $derived(punchCard.matrix[dayIdx][hour])}
                       <div
                         class="flex-1 h-5 rounded-xs flex items-center justify-center text-[9px] font-mono transition-all hover:scale-115 cursor-pointer {getPunchCardCellColor(count, punchCard.maxCount)}"
                         title={localeState.t('common.modals.insightsCellTitle', { day: dayName, hour, count })}

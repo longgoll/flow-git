@@ -50,14 +50,14 @@
 
 <div class="fixed bottom-10 right-6 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-full font-sans select-none">
   {#each toast.items as item (item.id)}
-    {@const cfg = getToastConfig(item.type)}
+    {const cfg = $derived(getToastConfig(item.type))}
     <div
       class="pointer-events-auto w-full p-3.5 rounded-xl bg-white/95 dark:bg-zinc-900/95 border {cfg.borderColor} {cfg.bgColor} backdrop-blur-md shadow-xl {cfg.glow} flex items-start gap-3 transition-all duration-200 animate-in slide-in-from-bottom-3 fade-in-80"
       role="alert"
     >
       <!-- Icon -->
       <div class="shrink-0 mt-0.5">
-        <svelte:component this={cfg.icon} class="w-4 h-4 {cfg.iconColor}" />
+        <cfg.icon class="w-4 h-4 {cfg.iconColor}" />
       </div>
 
       <!-- Content -->

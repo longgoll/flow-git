@@ -431,10 +431,10 @@
           </div>
         {:else}
           {#each filteredFiles as file}
-            {@const isSelected = selectedFile === file}
-            {@const parts = file.split('/')}
-            {@const fileName = parts.pop() || file}
-            {@const dirPath = parts.join('/')}
+            {const isSelected = $derived(selectedFile === file)}
+            {const parts = $derived(file.split('/'))}
+            {const fileName = $derived(parts.pop() || file)}
+            {const dirPath = $derived(parts.join('/'))}
             <button
               onclick={() => onSelectFile(file)}
               class="w-full text-left p-2.5 rounded-xl text-xs flex items-start justify-between gap-2 transition-all cursor-pointer border {isSelected ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-500/40 shadow-xs' : 'bg-white/60 dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300 border-zinc-200/70 dark:border-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-900'}"
@@ -596,8 +596,8 @@
               </div>
 
               {#each conflictChunks as chunk, idx}
-                {@const currentChoice = chunkChoices[chunk.chunk_index]}
-                {@const chunkAnalysis = semanticAnalysis?.chunks.find((c) => c.chunk_index === chunk.chunk_index)}
+                {const currentChoice = $derived(chunkChoices[chunk.chunk_index])}
+                {const chunkAnalysis = $derived(semanticAnalysis?.chunks.find((c) => c.chunk_index === chunk.chunk_index))}
                 <div class="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl overflow-hidden shadow-xs">
                   <!-- Chunk Header -->
                   <div class="px-3 py-2 bg-zinc-100/80 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">

@@ -174,7 +174,7 @@
             <div class="py-8 text-center text-xs text-zinc-400">{localeState.t('explorer.refPicker.noBranchesFound')}</div>
           {:else}
             {#each filteredBranches as branch}
-              {@const isSelected = selectedCommitOid === branch.target_commit_id}
+              {const isSelected = $derived(selectedCommitOid === branch.target_commit_id)}
               <button
                 onclick={() => handleSelectBranch(branch)}
                 class="w-full px-3 py-2 rounded-lg text-left flex items-center justify-between hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer {isSelected ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-900 dark:text-cyan-300 font-semibold' : 'text-zinc-700 dark:text-zinc-300'}"
@@ -204,7 +204,7 @@
             <div class="py-8 text-center text-xs text-zinc-400">{localeState.t('explorer.refPicker.noTagsFound')}</div>
           {:else}
             {#each filteredTags as tag}
-              {@const isSelected = selectedCommitOid === tag.target_commit_id}
+              {const isSelected = $derived(selectedCommitOid === tag.target_commit_id)}
               <button
                 onclick={() => handleSelectTag(tag)}
                 class="w-full px-3 py-2 rounded-lg text-left flex items-center justify-between hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer {isSelected ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 font-semibold' : 'text-zinc-700 dark:text-zinc-300'}"
@@ -228,7 +228,7 @@
             <div class="py-8 text-center text-xs text-zinc-400">{localeState.t('explorer.refPicker.noCommitsFound')}</div>
           {:else}
             {#each filteredCommits as commit}
-              {@const isSelected = selectedCommitOid === commit.id}
+              {const isSelected = $derived(selectedCommitOid === commit.id)}
               <button
                 onclick={() => handleSelectCommit(commit)}
                 class="w-full px-3 py-2 rounded-lg text-left flex items-center justify-between hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer {isSelected ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-900 dark:text-purple-300 font-semibold' : 'text-zinc-700 dark:text-zinc-300'}"

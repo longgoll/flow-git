@@ -61,7 +61,7 @@
     try {
       exportPatchContent = await exportCommitPatch(repoPath, selectedCommitId);
     } catch (e: any) {
-      toast.error(`Không thể tạo file patch: ${e?.message || e}`);
+      toast.error(localeState.t('common.modals.patchCreateError', { error: e?.message || e }));
       exportPatchContent = '';
     } finally {
       isGeneratingExport = false;
@@ -79,7 +79,7 @@
         isCopied = false;
       }, 2000);
     } catch (e) {
-      toast.error('Không thể sao chép vào bộ nhớ tạm');
+      toast.error(localeState.t('common.modals.patchCopyError'));
     }
   }
 
@@ -99,7 +99,7 @@
       URL.revokeObjectURL(url);
       toast.success(localeState.t('patch.savedSuccess'));
     } catch (e: any) {
-      toast.error(`Lỗi khi lưu file: ${e?.message || e}`);
+      toast.error(localeState.t('common.modals.patchSaveError', { error: e?.message || e }));
     }
   }
 

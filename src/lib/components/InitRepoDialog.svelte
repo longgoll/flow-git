@@ -20,7 +20,7 @@
 
   // Lấy tên thư mục cuối cùng từ path
   let folderName = $derived(() => {
-    if (!folderPath) return 'Dự án';
+    if (!folderPath) return localeState.t('common.modals.defaultProjectName');
     const clean = folderPath.replace(/\\/g, '/').replace(/\/$/, '');
     const parts = clean.split('/');
     return parts[parts.length - 1] || folderPath;

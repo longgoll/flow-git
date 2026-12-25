@@ -294,11 +294,11 @@ where
 {
     let script = script.trim();
     if script.is_empty() {
-        return Err(AppError::InvalidRepo("Lệnh kiểm thử không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Test command cannot be empty.".into()));
     }
 
     let workdir = repo.workdir().ok_or_else(|| {
-        AppError::InvalidRepo("Repository không có working directory hợp lệ.".into())
+        AppError::InvalidRepo("Repository does not have a valid working directory.".into())
     })?;
 
     let mut logs = Vec::new();
@@ -313,7 +313,7 @@ where
                 status,
                 logs,
                 completed: false,
-                message: "Đã vượt quá số bước bisect tối đa (40 bước). Đã tạm dừng.".to_string(),
+                message: "Exceeded maximum bisect steps (40 steps). Paused.".to_string(),
             });
         }
 
@@ -323,7 +323,7 @@ where
                 status: current_status,
                 logs,
                 completed: true,
-                message: "Bisect không còn active.".to_string(),
+                message: "Bisect is no longer active.".to_string(),
             });
         }
 
@@ -332,7 +332,7 @@ where
                 status: current_status,
                 logs,
                 completed: true,
-                message: "Đã tìm ra commit gây lỗi.".to_string(),
+                message: "Found the culprit commit.".to_string(),
             });
         }
 
@@ -368,7 +368,7 @@ where
                 let stderr_snip = stderr.lines().rev().take(8).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n");
                 (code, stdout_snip, stderr_snip)
             }
-            Err(e) => (-1, String::new(), format!("Không thể thực thi lệnh: {e}")),
+            Err(e) => (-1, String::new(), format!("Failed to execute command: {e}")),
         };
 
         let is_good = exit_code == 0;
@@ -394,7 +394,7 @@ where
                 status: next_status,
                 logs,
                 completed: true,
-                message: "Đã hoàn thành auto-bisect và cô lập được commit lỗi!".to_string(),
+                message: "Auto-bisect completed and isolated the culprit commit!".to_string(),
             });
         }
     }
@@ -404,7 +404,7 @@ where
         status: final_status,
         logs,
         completed: true,
-        message: "Kết thúc auto-bisect.".to_string(),
+        message: "Auto-bisect finished.".to_string(),
     })
 }
 

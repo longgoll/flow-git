@@ -163,14 +163,14 @@
     if (count > 0) {
       toast.success(
         localeState.t('workflows.rebase.toastSuccess'),
-        `Đã đánh dấu Drop cho ${count} commit merge.`
+        localeState.t('common.modals.rebaseMarkedDrop', { count })
       );
     }
   }
 
   function restoreAll() {
     todos = todos.map((item) => ({ ...item, action: 'pick' }));
-    toast.info(localeState.t('workflows.rebase.restoreAll'), 'Đã đặt lại tất cả commit về pick.');
+    toast.info(localeState.t('workflows.rebase.restoreAll'), localeState.t('common.modals.rebaseRestoredAll'));
   }
 
   $effect(() => {

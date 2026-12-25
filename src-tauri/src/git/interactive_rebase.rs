@@ -71,7 +71,7 @@ pub fn execute_interactive_rebase(
     let workdir = repo.workdir().ok_or_else(|| AppError::InvalidRepo("Bare repository".into()))?;
 
     if todos.is_empty() {
-        return Err(AppError::InvalidRepo("Danh sách commits để rebase không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Commit list for rebase cannot be empty.".into()));
     }
 
     // Check dirty working tree
@@ -85,7 +85,7 @@ pub fn execute_interactive_rebase(
 
     if dirty_count > 0 {
         return Err(AppError::InvalidRepo(
-            "Thư mục làm việc chứa thay đổi chưa commit. Vui lòng commit hoặc stash trước khi Rebase.".into()
+            "Working directory contains uncommitted changes. Please commit or stash before rebasing.".into()
         ));
     }
 
@@ -110,7 +110,7 @@ pub fn execute_interactive_rebase(
     let pid = std::process::id();
     let todo_file_path = temp_dir.join(format!("flowgit_rebase_todo_{}.txt", pid));
     fs::write(&todo_file_path, todo_content)
-        .map_err(|e| AppError::Internal(format!("Không thể tạo tệp todo tạm thời: {e}")))?;
+        .map_err(|e| AppError::Internal(format!("Failed to create temporary todo file: {e}")))?;
 
     // Convert path to forward slashes for Git's POSIX shell (MSYS2 / Git Bash on Windows)
     let todo_posix = todo_file_path.to_string_lossy().replace('\\', "/");
@@ -130,13 +130,13 @@ pub fn execute_interactive_rebase(
     // Clean up temporary file
     let _ = fs::remove_file(&todo_file_path);
 
-    let output = output_res.map_err(|e| AppError::Internal(format!("Lỗi thực thi git rebase -i: {e}")))?;
+    let output = output_res.map_err(|e| AppError::Internal(format!("Failed to execute git rebase -i: {e}")))?;
 
     if output.status.success() {
         let new_head = repo.head().ok().and_then(|h| h.target()).map(|t| t.to_string());
         return Ok(RebaseExecutionResult {
             status: "completed".to_string(),
-            message: format!("Interactive Rebase lên '{}' hoàn tất thành công.", onto_commit_id),
+            message: format!("Interactive Rebase onto '{}' completed successfully.", onto_commit_id),
             head_commit_id: new_head,
             conflicted_files: vec![],
         });
@@ -148,7 +148,7 @@ pub fn execute_interactive_rebase(
         return Ok(RebaseExecutionResult {
             status: "conflict".to_string(),
             message: format!(
-                "Rebase tạm dừng do xuất hiện xung đột tại {} tệp. Vui lòng giải quyết xung đột để tiếp tục.",
+                "Rebase paused due to conflicts in {} file(s). Please resolve conflicts to continue.",
                 conflicted.len()
             ),
             head_commit_id: None,
@@ -159,5 +159,5 @@ pub fn execute_interactive_rebase(
     let stderr = String::from_utf8_lossy(&output.stderr);
     let stdout = String::from_utf8_lossy(&output.stdout);
     let combined = format!("{}\n{}", stdout, stderr).trim().to_string();
-    Err(AppError::GitMessage(format!("Interactive rebase thất bại: {combined}")))
+    Err(AppError::GitMessage(format!("Interactive rebase failed: {combined}")))
 }

@@ -259,14 +259,14 @@
               {#if isLoadingDiff}
                 <div class="h-full flex flex-col items-center justify-center gap-2 text-zinc-400 text-xs font-mono">
                   <Loader2 class="w-6 h-6 animate-spin text-cyan-500" />
-                  <span>Đang tải nội dung snapshot...</span>
+                  <span>{localeState.t('common.modals.trashLoadingSnapshot')}</span>
                 </div>
               {:else if snapshotDiffData && !snapshotDiffData.is_oversized}
                 <div class="h-full w-full flex flex-col">
                   <!-- Labels for Left (Current) vs Right (Trash) -->
                   <div class="h-6 px-3 bg-zinc-100 dark:bg-zinc-900/90 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] font-mono text-zinc-500 select-none">
-                    <span class="text-amber-600 dark:text-amber-400 font-semibold">Working Tree (Hiện tại)</span>
-                    <span class="text-cyan-600 dark:text-cyan-400 font-semibold">Trash Snapshot (Bản lưu phục hồi)</span>
+                    <span class="text-amber-600 dark:text-amber-400 font-semibold">{localeState.t('common.modals.trashWorkingTreeCurrent')}</span>
+                    <span class="text-cyan-600 dark:text-cyan-400 font-semibold">{localeState.t('common.modals.trashSnapshotSaved')}</span>
                   </div>
                   <div class="flex-1 min-h-0">
                     <MonacoDiffEditor

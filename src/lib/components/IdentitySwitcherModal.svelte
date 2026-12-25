@@ -110,14 +110,14 @@
         profiles = [
           {
             id: 'work',
-            label: 'Công ty (Work)',
-            name: current?.name || 'Tên Công Việc',
+            label: localeState.t('common.modals.identityWorkLabel'),
+            name: current?.name || localeState.t('common.modals.identityWorkNameFallback'),
             email: current?.email || 'user@company.com',
           },
           {
             id: 'personal',
-            label: 'Cá nhân (Personal)',
-            name: current?.name || 'Tên Cá Nhân',
+            label: localeState.t('common.modals.identityPersonalLabel'),
+            name: current?.name || localeState.t('common.modals.identityPersonalNameFallback'),
             email: 'user@gmail.com',
           },
         ];
@@ -203,8 +203,8 @@
 
   function getAvatarColor(label: string): string {
     const l = label.toLowerCase();
-    if (l.includes('work') || l.includes('công')) return 'bg-blue-600 text-white';
-    if (l.includes('per') || l.includes('cá nhân')) return 'bg-emerald-600 text-white';
+    if (l.includes('work') || l.includes('c\u00f4ng')) return 'bg-blue-600 text-white';
+    if (l.includes('per') || l.includes('c\u00e1 nh\u00e2n')) return 'bg-emerald-600 text-white';
     return 'bg-purple-600 text-white';
   }
 </script>
@@ -515,14 +515,14 @@
                 <input
                   type="text"
                   bind:value={signingKey}
-                  placeholder="~/.ssh/id_ed25519.pub hoặc ssh-ed25519 AAAAC3NzaC1..."
+                  placeholder={localeState.t('common.modals.sshKeyPlaceholder')}
                   class="w-full px-3 py-2 text-xs font-mono rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-teal-500 text-zinc-800 dark:text-zinc-200"
                 />
               {:else}
                 <input
                   type="text"
                   bind:value={signingKey}
-                  placeholder="Ví dụ: 3AA5C34371567BD2 hoặc email@example.com"
+                  placeholder={localeState.t('common.modals.gpgKeyPlaceholder')}
                   class="w-full px-3 py-2 text-xs font-mono rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-teal-500 text-zinc-800 dark:text-zinc-200"
                 />
               {/if}

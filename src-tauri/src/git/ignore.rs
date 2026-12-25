@@ -16,7 +16,7 @@ pub fn add_pattern_to_gitignore(repo_path: &str, pattern: &str) -> AppResult<()>
     let mut existing_lines: Vec<String> = Vec::new();
     if gitignore_path.exists() {
         let content = fs::read_to_string(&gitignore_path).map_err(|e| {
-            AppError::Internal(format!("Không thể đọc .gitignore: {}", e))
+            AppError::Internal(format!("Failed to read .gitignore: {}", e))
         })?;
         existing_lines = content.lines().map(|s| s.trim().to_string()).collect();
     }
@@ -32,7 +32,7 @@ pub fn add_pattern_to_gitignore(repo_path: &str, pattern: &str) -> AppResult<()>
             .create(true)
             .append(true)
             .open(&gitignore_path)
-            .map_err(|e| AppError::Internal(format!("Không thể mở/tạo .gitignore: {}", e)))?;
+            .map_err(|e| AppError::Internal(format!("Failed to open/create .gitignore: {}", e)))?;
 
         // Nếu file có nội dung và không kết thúc bằng newline, thêm newline trước
         if gitignore_path.metadata().map(|m| m.len() > 0).unwrap_or(false) {
@@ -43,7 +43,7 @@ pub fn add_pattern_to_gitignore(repo_path: &str, pattern: &str) -> AppResult<()>
         }
 
         writeln!(file, "{}", pattern).map_err(|e| {
-            AppError::Internal(format!("Không thể ghi vào .gitignore: {}", e))
+            AppError::Internal(format!("Failed to write to .gitignore: {}", e))
         })?;
     }
 
@@ -113,7 +113,7 @@ pub fn generate_smart_gitignore(repo_path: &str) -> AppResult<Vec<String>> {
         .create(true)
         .append(true)
         .open(&gitignore_path)
-        .map_err(|e| AppError::Internal(format!("Không thể mở .gitignore: {}", e)))?;
+        .map_err(|e| AppError::Internal(format!("Failed to open .gitignore: {}", e)))?;
 
     if !existing_content.is_empty() && !existing_content.ends_with('\n') {
         writeln!(file).ok();
@@ -128,7 +128,7 @@ pub fn generate_smart_gitignore(repo_path: &str) -> AppResult<Vec<String>> {
             let with_slash = format!("{}/", clean);
             if !existing_lines.contains(&clean) && !existing_lines.contains(&with_slash.as_str()) {
                 writeln!(file, "{}", pattern).map_err(|e| {
-                    AppError::Internal(format!("Không thể ghi rule {}: {}", pattern, e))
+                    AppError::Internal(format!("Failed to write rule {}: {}", pattern, e))
                 })?;
                 appended_rules.push(pattern);
             }

@@ -162,13 +162,13 @@
       <!-- Footer -->
       <div class="px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 flex items-center justify-between">
         <span class="text-[11px] text-zinc-500 font-mono">
-          Hiển thị {history.length} commits gần nhất tác động tới tệp.
+          {localeState.t('common.modals.fileHistoryCount', { count: history.length })}
         </span>
         <button
           onclick={onClose}
           class="px-4 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-medium cursor-pointer transition-colors border border-zinc-200 dark:border-transparent"
         >
-          Đóng
+          {localeState.t('common.close')}
         </button>
       </div>
     </div>

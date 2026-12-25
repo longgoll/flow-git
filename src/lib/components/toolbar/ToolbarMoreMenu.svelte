@@ -228,7 +228,7 @@
         >
           <div class="flex items-center gap-2">
             <Upload class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>{currentBranch && !currentBranch.upstream_name ? `Publish nhánh ${currentBranch.shorthand}` : 'Push to Remote'}</span>
+            <span>{currentBranch && !currentBranch.upstream_name ? localeState.t('common.ui.publishBranch', { branch: currentBranch.shorthand }) : localeState.t('common.ui.pushToRemote')}</span>
           </div>
           {#if currentBranch && currentBranch.ahead_count > 0}
             <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">+{currentBranch.ahead_count}</span>

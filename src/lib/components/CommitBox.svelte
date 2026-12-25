@@ -155,17 +155,17 @@
       const p = f.path.toLowerCase();
       // Secret patterns
       if (p.endsWith('.env') || p.includes('.env.') || p.startsWith('.env.')) {
-        list.push({ path: f.path, type: 'secret', reason: 'Tệp chứa biến môi trường nhạy cảm (.env)' });
+        list.push({ path: f.path, type: 'secret', reason: localeState.t('common.ui.secretEnv') });
       } else if (p.includes('id_rsa') || p.includes('id_ed25519') || p.includes('id_ecdsa')) {
-        list.push({ path: f.path, type: 'secret', reason: 'SSH Private Key bí mật' });
+        list.push({ path: f.path, type: 'secret', reason: localeState.t('common.ui.secretSsh') });
       } else if (p.endsWith('.pem') || p.endsWith('.key') || p.endsWith('.pfx') || p.endsWith('.p12') || p.endsWith('.keystore')) {
-        list.push({ path: f.path, type: 'secret', reason: 'Chứng chỉ / Khóa bảo mật riêng tư' });
+        list.push({ path: f.path, type: 'secret', reason: localeState.t('common.ui.secretCert') });
       } else if (p.endsWith('credentials.json') || p.endsWith('client_secret.json')) {
-        list.push({ path: f.path, type: 'secret', reason: 'Tệp định danh OAuth / Credentials bí mật' });
+        list.push({ path: f.path, type: 'secret', reason: localeState.t('common.ui.secretOauth') });
       }
       // Large binary patterns
       else if (/\.(zip|tar|gz|7z|rar|iso|exe|dll|so|dylib|bin|weights|onnx|h5|pt|parquet)$/i.test(p)) {
-        list.push({ path: f.path, type: 'large_binary', reason: 'Tệp nén / nhị phân lớn (khuyên dùng Git LFS)' });
+        list.push({ path: f.path, type: 'large_binary', reason: localeState.t('common.ui.largeBinaryWarning') });
       }
     }
     return list;

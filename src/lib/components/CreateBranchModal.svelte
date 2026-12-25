@@ -156,7 +156,7 @@
             {/each}
           </select>
           <p class="text-[10px] text-zinc-500 pl-0.5">
-            Nhánh mới sẽ bắt đầu tại commit mới nhất của <span class="text-zinc-700 dark:text-zinc-400 font-mono">{fromRef}</span>
+            {localeState.t('common.modals.createBranchStartsAt')} <span class="text-zinc-700 dark:text-zinc-400 font-mono">{fromRef}</span>
           </p>
         </div>
 
@@ -177,7 +177,7 @@
           </div>
           <div>
             <p class="text-[12px] font-medium text-zinc-800 dark:text-zinc-200">{localeState.t('modals.createBranch.checkoutCheckbox')}</p>
-            <p class="text-[10px] text-zinc-500">Checkout và đặt HEAD vào nhánh sau khi tạo</p>
+            <p class="text-[10px] text-zinc-500">{localeState.t('common.modals.createBranchCheckoutHint')}</p>
           </div>
         </label>
 

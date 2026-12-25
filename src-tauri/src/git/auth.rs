@@ -67,7 +67,7 @@ pub fn verify_and_fetch_account(
 
         if let Some(msg) = val.get("message").and_then(|m| m.as_str()) {
             if msg.to_lowercase().contains("bad credentials") || msg.to_lowercase().contains("requires authentication") {
-                return Err(AppError::GitMessage("Token không hợp lệ hoặc đã hết hạn trên GitHub.".into()));
+                return Err(AppError::GitMessage("Token is invalid or expired on GitHub.".into()));
             }
         }
 
@@ -215,7 +215,7 @@ pub fn poll_github_device_token(
                     status: "expired".to_string(),
                     token: None,
                     profile: None,
-                    error_message: Some("Mã xác thực đã hết hạn, vui lòng tạo mã mới.".to_string()),
+                    error_message: Some("Verification code has expired, please generate a new code.".to_string()),
                 });
             }
             _ => {

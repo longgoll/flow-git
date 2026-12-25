@@ -145,7 +145,7 @@
               <div class="space-y-1">
                 <p class="font-medium text-amber-700 dark:text-amber-300">{localeState.t('modals.deleteBranch.cannotDeleteHeadTitle')}</p>
                 <p class="text-[11px] text-amber-800/80 dark:text-amber-200/80 leading-relaxed">
-                  Nhánh <code class="font-mono font-semibold bg-amber-100 dark:bg-amber-950/60 px-1 py-0.5 rounded text-amber-800 dark:text-amber-300">{branch.shorthand}</code> 
+                  {localeState.t('common.modals.branchPrefix')} <code class="font-mono font-semibold bg-amber-100 dark:bg-amber-950/60 px-1 py-0.5 rounded text-amber-800 dark:text-amber-300">{branch.shorthand}</code> 
                   {localeState.t('modals.deleteBranch.cannotDeleteHeadDesc')}
                 </p>
                 <p class="text-[11px] text-amber-900/90 dark:text-amber-200/90 font-medium pt-1">
@@ -162,7 +162,7 @@
               <div class="space-y-1">
                 <p class="font-bold text-rose-700 dark:text-rose-300 text-xs">{localeState.t('modals.deleteBranch.protectedWarningTitle')}</p>
                 <p class="text-[11px] text-rose-800/85 dark:text-rose-300/85 leading-relaxed">
-                  Nhánh <strong class="font-mono font-bold text-rose-900 dark:text-rose-200">{branch.shorthand}</strong> {localeState.t('modals.deleteBranch.protectedWarningDesc')} 
+                  {localeState.t('common.modals.branchPrefix')} <strong class="font-mono font-bold text-rose-900 dark:text-rose-200">{branch.shorthand}</strong> {localeState.t('modals.deleteBranch.protectedWarningDesc')} 
                   {#if branch.ahead_count > 0}
                     {localeState.t('modals.deleteBranch.unpushedCommitsWarning', { count: branch.ahead_count })}
                   {/if}

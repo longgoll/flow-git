@@ -175,7 +175,7 @@ pub fn get_working_tree_status(repo: &Repository) -> AppResult<WorkingTreeStatus
         Err(e) => {
             let err_msg = e.message().to_lowercase();
             if err_msg.contains("path too long") || err_msg.contains("filesystem") || err_msg.contains("exceed") {
-                eprintln!("[FlowGit] Bỏ qua lỗi path quá dài trong working tree: {}", e);
+                eprintln!("[FlowGit] Skipping path-too-long error in working tree: {}", e);
                 return Ok(WorkingTreeStatus {
                     staged: Vec::new(),
                     unstaged: Vec::new(),

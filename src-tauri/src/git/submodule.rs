@@ -115,7 +115,7 @@ pub struct SubmoduleDiffResult {
 pub fn get_submodule_diff(repo: &Repository, name: &str) -> AppResult<SubmoduleDiffResult> {
     let sm = repo.find_submodule(name)?;
     let sm_path = sm.path().to_string_lossy().to_string();
-    let workdir = repo.workdir().ok_or_else(|| AppError::InvalidRepo("Không có working directory".into()))?;
+    let workdir = repo.workdir().ok_or_else(|| AppError::InvalidRepo("Repository has no working directory".into()))?;
     let full_path = workdir.join(&sm_path).to_string_lossy().to_string();
 
     let sm_repo = match sm.open() {
@@ -125,7 +125,7 @@ pub fn get_submodule_diff(repo: &Repository, name: &str) -> AppResult<SubmoduleD
                 name: name.to_string(),
                 path: sm_path,
                 full_path,
-                diff: format!("(Submodule chưa được clone/khởi tạo: {e})"),
+                diff: format!("(Submodule not yet cloned/initialized: {e})"),
                 modified_files: Vec::new(),
             });
         }
@@ -155,7 +155,7 @@ pub fn get_submodule_diff(repo: &Repository, name: &str) -> AppResult<SubmoduleD
     });
 
     if diff_output.is_empty() {
-        diff_output = "(Không có thay đổi trong submodule)".to_string();
+        diff_output = "(No changes in submodule)".to_string();
     }
 
     Ok(SubmoduleDiffResult {

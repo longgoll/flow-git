@@ -110,7 +110,7 @@
       },
       {
         id: 'help-playbook',
-        title: 'Open FlowGit Playbook & Real-World Recipes (Sổ tay Thực chiến)',
+        title: localeState.t('common.ui.playbookCommandTitle'),
         category: 'Help',
         icon: BookOpen,
         shortcut: 'F1',

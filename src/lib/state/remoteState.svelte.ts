@@ -118,8 +118,8 @@ export class RemoteState {
         return {
           success: false,
           message: is403
-            ? 'Lỗi quyền (403): GitHub yêu cầu Personal Access Token có quyền "repo".'
-            : 'Xác thực Remote: Vui lòng nhập Personal Token hoặc đăng nhập GitHub.',
+            ? 'Permission error (403): GitHub requires a Personal Access Token with "repo" scope.'
+            : 'Remote authentication required: Please enter a Personal Access Token or sign in to GitHub.',
         };
       }
       return { success: false, message: `Smart Sync error: ${errStr}` };

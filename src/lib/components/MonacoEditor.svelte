@@ -3,6 +3,7 @@
   import type * as MonacoType from 'monaco-editor';
   import { ensureMonacoInitialized, getLanguageFromPath } from '../monacoEnv';
   import { themeState } from '../state/themeState.svelte';
+  import { localeState } from '../state/localeState.svelte';
   import type { BlameHunkItem } from '../types';
 
   interface Props {
@@ -46,12 +47,12 @@
     if (!timestamp) return '';
     const now = Math.floor(Date.now() / 1000);
     const diff = now - timestamp;
-    if (diff < 60) return 'vừa xong';
-    if (diff < 3600) return `${Math.floor(diff / 60)}p trước`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h trước`;
-    if (diff < 2592000) return `${Math.floor(diff / 86400)}d trước`;
-    if (diff < 31536000) return `${Math.floor(diff / 2592000)}mo trước`;
-    return `${Math.floor(diff / 31536000)}y trước`;
+    if (diff < 60) return localeState.t('common.time.justNow');
+    if (diff < 3600) return localeState.t('common.time.shortMinutesAgo', { count: Math.floor(diff / 60) });
+    if (diff < 86400) return localeState.t('common.time.shortHoursAgo', { count: Math.floor(diff / 3600) });
+    if (diff < 2592000) return localeState.t('common.time.shortDaysAgo', { count: Math.floor(diff / 86400) });
+    if (diff < 31536000) return localeState.t('common.time.shortMonthsAgo', { count: Math.floor(diff / 2592000) });
+    return localeState.t('common.time.shortYearsAgo', { count: Math.floor(diff / 31536000) });
   }
 
   function updateInlineBlame(lineNumber: number) {
@@ -114,8 +115,8 @@
           contents: [
             { value: `**Commit \`${hunk.final_short_id}\`** — *${formatRelativeDate(hunk.timestamp)}*` },
             { value: `👤 **${hunk.author_name}** \`<${hunk.author_email}>\`` },
-            { value: `> ${hunk.summary || '(không có commit message)'}` },
-            { value: `*Dòng ${hunk.final_start_line} – ${hunk.final_start_line + hunk.lines_in_hunk - 1}*` },
+            { value: `> ${hunk.summary || localeState.t('common.ui.noCommitMessage')}` },
+            { value: `*${localeState.t('common.ui.linesRange', { start: hunk.final_start_line, end: hunk.final_start_line + hunk.lines_in_hunk - 1 })}*` },
           ],
         };
       },

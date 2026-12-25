@@ -44,7 +44,7 @@ pub fn search_commits_pickaxe(
     }
 
     let regex_matcher = if is_regex {
-        Some(regex::Regex::new(query).map_err(|e| AppError::InvalidRepo(format!("Biểu thức regex không hợp lệ: {e}")))?)
+        Some(regex::Regex::new(query).map_err(|e| AppError::InvalidRepo(format!("Invalid regex pattern: {e}")))?)
     } else {
         None
     };

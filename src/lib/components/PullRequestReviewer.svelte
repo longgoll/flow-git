@@ -891,7 +891,7 @@
           tabindex="-1"
           onmousedown={startResize}
           class="w-1.5 h-full bg-zinc-200/80 dark:bg-zinc-800/80 hover:bg-violet-500 active:bg-violet-600 cursor-col-resize transition-colors flex items-center justify-center shrink-0 group relative z-10 select-none {isDraggingSidebar ? 'bg-violet-500!' : ''}"
-          title="Kéo chuột để điều chỉnh độ rộng danh sách PR"
+          title={localeState.t('common.modals.dragResizePrList')}
         >
           <div class="w-0.5 h-10 rounded-full bg-zinc-400 dark:bg-zinc-600 group-hover:bg-white transition-colors"></div>
         </div>

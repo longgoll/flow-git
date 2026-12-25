@@ -202,7 +202,7 @@
             onclick={onCloseWithComment}
             disabled={isTogglingPRState}
             class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-rose-300 dark:hover:border-rose-800 bg-white dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-zinc-700 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-            title="Đóng Pull Request này kèm bình luận"
+            title={localeState.t('common.ui.closePRWithComment')}
           >
             <XCircle class="w-3.5 h-3.5 text-rose-500/80" />
             <span>{quickCommentText.trim() ? localeState.t('pullRequest.reviewer.conversation.closeWithComment') : localeState.t('pullRequest.reviewer.conversation.closePR')}</span>
@@ -213,7 +213,7 @@
             onclick={onReopenPR}
             disabled={isTogglingPRState}
             class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-800 bg-white dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-            title="Mở lại Pull Request này kèm bình luận"
+            title={localeState.t('common.ui.reopenPRWithComment')}
           >
             <RotateCcw class="w-3.5 h-3.5 text-emerald-500" />
             <span>{quickCommentText.trim() ? localeState.t('pullRequest.reviewer.conversation.reopenWithComment') : localeState.t('pullRequest.reviewer.conversation.reopenPR')}</span>

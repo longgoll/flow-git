@@ -38,7 +38,7 @@ export class UpdateState {
 
   private currentUpdate: Update | null = null;
   private periodicCheckInterval: ReturnType<typeof setInterval> | null = null;
-  private readonly PERIODIC_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 giờ
+  private readonly PERIODIC_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
   async checkForUpdates(manual: boolean = false): Promise<boolean> {
     if (!this.isSupportedPlatform) return false;
@@ -186,7 +186,7 @@ export class UpdateState {
    */
   startPeriodicCheck(): void {
     if (!this.isSupportedPlatform) return;
-    this.stopPeriodicCheck(); // clear interval cũ nếu có
+    this.stopPeriodicCheck(); // clear existing interval if any
     this.periodicCheckInterval = setInterval(() => {
       this.checkForUpdates(false).catch(() => {});
     }, this.PERIODIC_INTERVAL_MS);

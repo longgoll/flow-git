@@ -42,7 +42,7 @@ pub fn get_stash_detail(repo: &mut Repository, target_index: usize) -> AppResult
     })?;
 
     let oid = found_oid.ok_or_else(|| {
-        AppError::InvalidRepo(format!("Không tìm thấy bản Stash tại vị trí {}", target_index))
+        AppError::InvalidRepo(format!("Stash not found at index {}", target_index))
     })?;
 
     let stash_commit = repo.find_commit(oid)?;
@@ -206,7 +206,7 @@ pub fn get_stash_file_diff(
     })?;
 
     let oid = found_oid.ok_or_else(|| {
-        AppError::InvalidRepo(format!("Không tìm thấy bản Stash tại vị trí {}", target_index))
+        AppError::InvalidRepo(format!("Stash not found at index {}", target_index))
     })?;
 
     let stash_commit = repo.find_commit(oid)?;
@@ -275,7 +275,7 @@ pub fn get_stash_file_diff(
 
         parse_git_diff(&diff, file_path, false, orig, modif)
     } else {
-        Err(AppError::InvalidRepo("Bản stash không có commit gốc.".to_string()))
+        Err(AppError::InvalidRepo("Stash entry has no parent commit.".to_string()))
     }
 }
 
@@ -283,7 +283,7 @@ pub fn get_stash_file_diff(
 pub fn stash_branch(repo: &mut Repository, target_index: usize, branch_name: &str) -> AppResult<BranchInfo> {
     let branch_name = branch_name.trim();
     if branch_name.is_empty() {
-        return Err(AppError::Internal("Tên nhánh không được để trống.".to_string()));
+        return Err(AppError::Internal("Branch name cannot be empty.".to_string()));
     }
 
     let mut found_oid: Option<git2::Oid> = None;
@@ -297,13 +297,13 @@ pub fn stash_branch(repo: &mut Repository, target_index: usize, branch_name: &st
     })?;
 
     let oid = found_oid.ok_or_else(|| {
-        AppError::InvalidRepo(format!("Không tìm thấy bản Stash tại vị trí {}", target_index))
+        AppError::InvalidRepo(format!("Stash not found at index {}", target_index))
     })?;
 
     let base_commit_id = {
         let stash_commit = repo.find_commit(oid)?;
         if stash_commit.parent_count() == 0 {
-            return Err(AppError::InvalidRepo("Bản stash không có commit gốc để tạo nhánh.".to_string()));
+            return Err(AppError::InvalidRepo("Stash entry has no parent commit to create a branch from.".to_string()));
         }
         stash_commit.parent_id(0)?
     };

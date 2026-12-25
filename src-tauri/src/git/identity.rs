@@ -5,7 +5,7 @@ use crate::error::{AppError, AppResult};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GitIdentity {
     pub id: String,
-    pub label: String, // e.g. "Work (Công ty)", "Personal (Cá nhân)"
+    pub label: String, // e.g. "Work", "Personal"
     pub name: String,
     pub email: String,
     pub signing_key: Option<String>,
@@ -51,10 +51,10 @@ pub fn set_repo_identity(
     let email = email.trim();
 
     if name.is_empty() {
-        return Err(AppError::InvalidRepo("Tên tác giả không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Author name cannot be empty.".into()));
     }
     if email.is_empty() {
-        return Err(AppError::InvalidRepo("Email tác giả không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Author email cannot be empty.".into()));
     }
 
     if is_global {

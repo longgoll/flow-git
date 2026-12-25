@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "tauri": "tauri",
     "bump": "node scripts/bump-version.mjs",
     "shots": "node scripts/capture_marketing_shots.mjs",

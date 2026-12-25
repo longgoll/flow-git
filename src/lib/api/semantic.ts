@@ -68,7 +68,7 @@ export async function analyzeSemanticConflicts(
         chunk_index: 0,
         kind: 'ast_solvable_independent_addition',
         can_auto_resolve: true,
-        explanation: 'Hai nhánh cùng thêm các hàm độc lập không trùng tên',
+        explanation: 'Both branches added independent functions without name conflicts',
       },
     ],
     full_auto_resolvable: true,

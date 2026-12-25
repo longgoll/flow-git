@@ -337,7 +337,7 @@ export class RepoState {
         getTags(path),
         getStashes(path),
         getWorkingTreeStatus(path).catch((e) => {
-          console.warn('[FlowGit] Bỏ qua lỗi working tree:', e);
+          console.warn('[FlowGit] Ignoring working tree error:', e);
           return {
             staged: [],
             unstaged: [],

@@ -336,7 +336,7 @@ pub async fn get_trash_snapshot_diff(
 
         let full_path = std::path::Path::new(&repo_path).join(&file_path);
         let current_content = if full_path.exists() {
-            std::fs::read_to_string(&full_path).unwrap_or_else(|_| "(Không thể đọc nội dung file hiện tại hoặc file nhị phân)".to_string())
+            std::fs::read_to_string(&full_path).unwrap_or_else(|_| "(Cannot read current file content or binary file)".to_string())
         } else {
             String::new()
         };

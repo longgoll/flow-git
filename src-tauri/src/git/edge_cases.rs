@@ -29,7 +29,7 @@ pub fn clear_index_lock(repo: &Repository) -> AppResult<bool> {
     let lock_file = repo.path().join("index.lock");
     if lock_file.exists() {
         fs::remove_file(&lock_file)
-            .map_err(|e| AppError::Internal(format!("Không thể xóa .git/index.lock: {e}")))?;
+            .map_err(|e| AppError::Internal(format!("Failed to remove .git/index.lock: {e}")))?;
         Ok(true)
     } else {
         Ok(false)

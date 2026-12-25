@@ -46,7 +46,7 @@
 
     const token = githubToken.trim() || activeAccount?.token || getStoredGitHubToken();
     if (!token) {
-      errorMessage = 'Vui lòng nhập GitHub Personal Access Token (hoặc đăng nhập tài khoản GitHub).';
+      errorMessage = localeState.t('common.modals.publishTokenRequired');
       return;
     }
 
@@ -81,8 +81,11 @@
       }
 
       toast.success(
-        'Xuất bản thành công!',
-        `Repository ${githubRepo.full_name} (${isPrivate ? 'Riêng tư' : 'Công khai'}) đã sẵn sàng trên GitHub.`
+        localeState.t('common.modals.publishSuccessTitle'),
+        localeState.t('common.modals.publishSuccessDesc', {
+          name: githubRepo.full_name,
+          visibility: isPrivate ? localeState.t('common.modals.visibilityPrivate') : localeState.t('common.modals.visibilityPublic'),
+        })
       );
 
       onSuccess();

@@ -114,7 +114,7 @@ fn analyze_single_chunk(chunk: &ConflictChunk, lang: SupportedLanguage) -> Seman
             chunk_index: chunk.chunk_index,
             kind: SemanticConflictChunkKind::AstSolvableImports,
             can_auto_resolve: true,
-            explanation: "Tự động gộp và sắp xếp các câu lệnh imports không trùng lặp".to_string(),
+            explanation: "Automatically merged and sorted non-overlapping import statements".to_string(),
             proposed_content: Some(proposed),
         };
     }
@@ -136,7 +136,7 @@ fn analyze_single_chunk(chunk: &ConflictChunk, lang: SupportedLanguage) -> Seman
                     kind: SemanticConflictChunkKind::AstSolvableIndependentAddition,
                     can_auto_resolve: true,
                     explanation: format!(
-                        "Hai nhánh thêm các hàm/lớp độc lập ({:?} và {:?})",
+                        "Both branches added independent functions/classes ({:?} and {:?})",
                         ours_names.into_iter().collect::<Vec<_>>(),
                         theirs_names.into_iter().collect::<Vec<_>>()
                     ),
@@ -151,7 +151,7 @@ fn analyze_single_chunk(chunk: &ConflictChunk, lang: SupportedLanguage) -> Seman
         chunk_index: chunk.chunk_index,
         kind: SemanticConflictChunkKind::AstCollidingModification,
         can_auto_resolve: false,
-        explanation: "Cả 2 nhánh cùng chỉnh sửa thực thể cú pháp trùng nhau".to_string(),
+        explanation: "Both branches modified the same syntax entity".to_string(),
         proposed_content: None,
     }
 }
@@ -169,7 +169,7 @@ pub fn auto_resolve_file_ast(
                 resolved_content: None,
                 applied_chunks: 0,
                 syntax_valid: false,
-                error_message: Some("Ngôn ngữ tệp tin không hỗ trợ giải quyết tự động bằng AST".to_string()),
+                error_message: Some("File language does not support automatic AST resolution".to_string()),
             }
         }
     };
@@ -212,7 +212,7 @@ pub fn auto_resolve_file_ast(
             resolved_content: None,
             applied_chunks: 0,
             syntax_valid: false,
-            error_message: Some("Cây AST sau khi gộp phát hiện lỗi cú pháp, đã tự động hủy để đảm bảo an toàn".to_string()),
+            error_message: Some("Syntax errors detected in merged AST; automatically reverted for safety".to_string()),
         };
     }
 

@@ -249,7 +249,7 @@
           type="button"
           onclick={handleCopyScopes}
           class="px-2 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer flex items-center gap-1 bg-white/80 dark:bg-neutral-900/80 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-          title="Sao chép tên các quyền cần chọn"
+          title={localeState.t('common.ui.copyScopesTooltip')}
         >
           {#if hasCopiedScopes}
             <span class="text-emerald-600 dark:text-emerald-400 font-semibold">{localeState.t('auth.token.copiedScopes')}</span>
@@ -471,7 +471,7 @@
             type="button"
             onclick={() => (httpsToken = '')}
             class="p-1 rounded text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 text-xs cursor-pointer"
-            title="Xóa"
+            title={localeState.t('common.delete')}
           >
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 6 6 18M6 6l12 12"/>

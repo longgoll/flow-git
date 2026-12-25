@@ -29,8 +29,8 @@ export async function listIdentityProfiles(): Promise<GitIdentity[]> {
     return await invoke<GitIdentity[]>('list_identity_profiles');
   }
   return [
-    { id: 'default-work', label: 'Công việc (Work)', name: 'Lưu Hồ', email: 'luuho@company.com' },
-    { id: 'default-personal', label: 'Cá nhân (Personal)', name: 'Luu Ho', email: 'luuho@gmail.com' },
+    { id: 'default-work', label: 'Work', name: 'Luu Ho', email: 'luuho@company.com' },
+    { id: 'default-personal', label: 'Personal', name: 'Luu Ho', email: 'luuho@gmail.com' },
   ];
 }
 

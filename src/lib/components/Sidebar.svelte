@@ -450,7 +450,7 @@
               <button
                 onclick={() => onOpenStashShelf?.(0)}
                 class="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-amber-600 dark:text-amber-400 transition-colors cursor-pointer"
-                title="Mở Visual Stash Shelf"
+                title={localeState.t('common.ui.openStashShelf')}
               >
                 <Archive class="w-3.5 h-3.5" />
               </button>
@@ -556,7 +556,7 @@
     <div
       onmousedown={handleResizeStart}
       class="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-cyan-500/50 active:bg-cyan-500 transition-colors z-30 select-none {isDragging ? 'bg-cyan-500' : ''}"
-      title="Kéo để thay đổi độ rộng Sidebar"
+      title={localeState.t('common.ui.dragResizeSidebar')}
     ></div>
   {/if}
 </aside>

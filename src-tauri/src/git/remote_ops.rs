@@ -39,10 +39,10 @@ pub fn add_remote(repo: &Repository, name: &str, url: &str) -> AppResult<RemoteI
     let url = url.trim();
 
     if name.is_empty() {
-        return Err(AppError::InvalidRepo("Tên remote không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Remote name cannot be empty.".into()));
     }
     if url.is_empty() {
-        return Err(AppError::InvalidRepo("URL remote không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Remote URL cannot be empty.".into()));
     }
 
     let remote = repo.remote(name, url)?;
@@ -66,7 +66,7 @@ pub fn remove_remote(repo: &Repository, name: &str) -> AppResult<()> {
 pub fn set_remote_url(repo: &Repository, name: &str, new_url: &str) -> AppResult<()> {
     let new_url = new_url.trim();
     if new_url.is_empty() {
-        return Err(AppError::InvalidRepo("URL remote không được để trống.".into()));
+        return Err(AppError::InvalidRepo("Remote URL cannot be empty.".into()));
     }
     repo.remote_set_url(name, new_url)?;
     Ok(())

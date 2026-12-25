@@ -230,7 +230,7 @@
                     <button
                       onclick={() => toggleSubmoduleDiff(sub.name)}
                       class="px-2.5 py-1 text-xs rounded-md bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium transition-colors flex items-center gap-1 border border-neutral-300 dark:border-transparent cursor-pointer shadow-xs"
-                      title="Xem chi tiết thay đổi trong submodule"
+                      title={localeState.t('common.ui.viewSubmoduleChanges')}
                     >
                       <FileText class="w-3 h-3 text-cyan-500" />
                       <span>{localeState.t('submodules.viewDiff')}</span>
@@ -245,7 +245,7 @@
                       <button
                         onclick={() => handleOpenSubmodule(sub)}
                         class="px-2.5 py-1 text-xs rounded-md bg-white dark:bg-neutral-800 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 font-medium transition-colors flex items-center gap-1 border border-neutral-300 dark:border-neutral-700 cursor-pointer shadow-xs"
-                        title="Mở submodule này thành Workspace độc lập trong FlowGit"
+                        title={localeState.t('common.ui.openSubmoduleWorkspace')}
                       >
                         <ExternalLink class="w-3 h-3 text-cyan-500" />
                         <span>{localeState.t('submodules.openRepo')}</span>

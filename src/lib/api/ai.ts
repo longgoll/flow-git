@@ -1,4 +1,5 @@
 import type { AISettings, ConflictChunk } from '../types';
+import { localeState } from '../state/localeState.svelte';
 
 const AI_TIMEOUT_MS = 30000;
 
@@ -96,11 +97,11 @@ Files:
 ${filesChanged.slice(0, 15).join('\n')}
 
 Generate a professional Pull Request description in markdown with:
-## 📝 Tóm tắt thay đổi
+${localeState.t('common.ai.prSummaryHeading')}
 (Bullet points of main additions and modifications)
-## 🔍 Kiểm tra & Đảm bảo chất lượng
+${localeState.t('common.ai.prChecksHeading')}
 (Checklist items)
-## ⚠️ Lưu ý (nếu có)`;
+${localeState.t('common.ai.prNotesHeading')}`;
 
       const response = await fetch(`${settings.endpoint}/api/generate`, {
         method: 'POST',
@@ -127,15 +128,15 @@ Generate a professional Pull Request description in markdown with:
   // Smart Heuristic Markdown description
   const bullets = commitSummaries.length > 0
     ? commitSummaries.slice(0, 5).map((c) => `- ${c}`).join('\n')
-    : `- Tích hợp và đồng bộ các thay đổi từ nhánh \`${sourceBranch}\` vào \`${targetBranch}\`.`;
+    : localeState.t('common.ai.prFallbackBullet', { source: sourceBranch, target: targetBranch });
 
   const filesSummary = filesChanged.length > 0
-    ? `\n\n### 📁 Các tệp trọng tâm (${filesChanged.length} files)\n` +
+    ? `\n\n${localeState.t('common.ai.prKeyFilesHeading', { count: filesChanged.length })}\n` +
       filesChanged.slice(0, 6).map((f) => `- \`${f}\``).join('\n') +
-      (filesChanged.length > 6 ? `\n- *và ${filesChanged.length - 6} tệp khác...*` : '')
+      (filesChanged.length > 6 ? `\n${localeState.t('common.ai.prMoreFiles', { count: filesChanged.length - 6 })}` : '')
     : '';
 
-  const markdown = `## 📝 Tóm tắt thay đổi\n${bullets}${filesSummary}\n\n## 🔍 Kiểm tra & Đảm bảo chất lượng\n- [x] Đã kiểm tra build và chạy thử nghiệm cục bộ.\n- [x] Không gây ảnh hưởng ngược đến các chức năng nhánh \`${targetBranch}\`.\n- [x] Mã nguồn sạch sẽ, tuân thủ quy chuẩn dự án.`;
+  const markdown = `${localeState.t('common.ai.prSummaryHeading')}\n${bullets}${filesSummary}\n\n${localeState.t('common.ai.prChecksHeading')}\n${localeState.t('common.ai.prChecklistBody', { target: targetBranch })}`;
 
   return {
     title: prTitle,
@@ -165,10 +166,10 @@ export async function generateAIPRReview(
 Here are the diff snippets:
 ${summaryContext.slice(0, 4000)}
 
-Provide a concise, constructive code review in Vietnamese with:
-1. 💡 Tổng quan đánh giá (Điểm sáng)
-2. ⚠️ Rủi ro tiềm ẩn hoặc gợi ý tối ưu
-3. ✅ Kết luận: Khuyến nghị Approve hay Cần chỉnh sửa thêm?`,
+Provide a concise, constructive code review in ${localeState.t('common.ai.reviewLangInstruction')} with:
+${localeState.t('common.ai.reviewSection1')}
+${localeState.t('common.ai.reviewSection2')}
+${localeState.t('common.ai.reviewSection3')}`,
           stream: false,
         }),
       });
@@ -187,20 +188,20 @@ Provide a concise, constructive code review in Vietnamese with:
   const hasTests = filesChanged.some((f) => f.filename.toLowerCase().includes('test'));
   const hasDocs = filesChanged.some((f) => f.filename.endsWith('.md'));
 
-  return `### 🤖 FlowGit AI Code Review
+  return `${localeState.t('common.ai.reviewTitle')}
 
-#### 💡 Tổng quan đánh giá:
-- PR gồm **${filesChanged.length} tệp thay đổi** với **+${totalAdd} / -${totalDel} dòng code**.
-- Cấu trúc thay đổi tập trung và bám sát mục tiêu của PR: *"${prTitle}"*.
-${hasTests ? '- ✅ Đã có tệp kiểm thử kèm theo trong PR.' : '- ℹ️ Chưa phát hiện tệp kiểm thử mới (nếu là feature lớn, khuyến nghị bổ sung unit tests).'}
-${hasDocs ? '- 📚 Có tài liệu / hướng dẫn cập nhật đi kèm.' : ''}
+${localeState.t('common.ai.reviewOverviewHeading')}
+${localeState.t('common.ai.reviewStatsBullet', { files: filesChanged.length, add: totalAdd, del: totalDel })}
+${localeState.t('common.ai.reviewFocusBullet', { title: prTitle })}
+${hasTests ? localeState.t('common.ai.reviewHasTests') : localeState.t('common.ai.reviewNoTests')}
+${hasDocs ? localeState.t('common.ai.reviewHasDocs') : ''}
 
-#### ⚠️ Gợi ý tối ưu & An toàn:
-- Kiểm tra tính tương thích ngược với nhánh đích trước khi merge.
-- Đảm bảo tất cả các luồng xử lý lỗi (error handling) không bị nuốt ngoại lệ âm thầm.
+${localeState.t('common.ai.reviewSuggestionsHeading')}
+${localeState.t('common.ai.reviewSuggestion1')}
+${localeState.t('common.ai.reviewSuggestion2')}
 
-#### ✅ Khuyến nghị:
-- Code đạt tiêu chuẩn sạch sẽ. **Sẵn sàng để Merge** sau khi chạy kiểm thử hoàn tất!`;
+${localeState.t('common.ai.reviewRecHeading')}
+${localeState.t('common.ai.reviewRecBullet')}`;
 }
 
 export async function resolveConflictChunkAI(

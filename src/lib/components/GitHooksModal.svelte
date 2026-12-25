@@ -43,7 +43,7 @@
       labelKey: 'gitHooks.templates.conventionalCommits',
       script: `#!/bin/sh
 # FlowGit Commit Message Hook
-# Kiểm tra định dạng commit message theo chuẩn Conventional Commits
+# Validate commit message format against Conventional Commits
 
 commit_msg_file="$1"
 commit_msg=$(cat "$commit_msg_file")
@@ -51,8 +51,8 @@ commit_msg=$(cat "$commit_msg_file")
 pattern="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\(.+\\))?: .{1,100}"
 
 if ! echo "$commit_msg" | grep -Eq "$pattern"; then
-  echo "❌ Lỗi: Commit message không đúng chuẩn Conventional Commits!"
-  echo "Ví dụ hợp lệ: feat(auth): add login with GitHub"
+  echo "❌ Error: Commit message does not follow Conventional Commits!"
+  echo "Valid example: feat(auth): add login with GitHub"
   exit 1
 fi
 
@@ -63,13 +63,13 @@ exit 0
       labelKey: 'gitHooks.templates.eslintPrettier',
       script: `#!/bin/sh
 # FlowGit Pre-Commit Hook
-# Chạy linter hoặc test trước khi hoàn tất commit
+# Run linter or tests before completing the commit
 
-echo "🔍 Đang kiểm tra code trước khi commit..."
+echo "🔍 Checking code before commit..."
 
-# Ví dụ kiểm tra với npm:
-# npm run lint || { echo "❌ Linting thất bại!"; exit 1; }
-# npm test || { echo "❌ Unit test thất bại!"; exit 1; }
+# Example check with npm:
+# npm run lint || { echo "❌ Linting failed!"; exit 1; }
+# npm test || { echo "❌ Unit tests failed!"; exit 1; }
 
 exit 0
 `,
@@ -78,13 +78,13 @@ exit 0
       labelKey: 'gitHooks.templates.preventPushMain',
       script: `#!/bin/sh
 # FlowGit Pre-Push Hook
-# Ngăn chặn push trực tiếp lên nhánh được bảo vệ (main / master)
+# Prevent direct push to protected branches (main / master)
 
 current_branch=$(git symbolic-ref --short HEAD 2>/dev/null)
 
 if [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
-  echo "⛔ CẢNH BÁO: Không được phép push trực tiếp lên nhánh '$current_branch'!"
-  echo "Vui lòng tạo nhánh tính năng và mở Pull Request."
+  echo "⛔ WARNING: Direct push to '$current_branch' is not allowed!"
+  echo "Please create a feature branch and open a Pull Request."
   exit 1
 fi
 
@@ -95,12 +95,12 @@ exit 0
       labelKey: 'gitHooks.templates.autoNpmInstall',
       script: `#!/bin/sh
 # FlowGit Post-Merge Hook
-# Tự động cập nhật dependencies sau khi merge hoặc pull
+# Automatically update dependencies after merge or pull
 
-echo "📦 Đang kiểm tra thay đổi package.json..."
+echo "📦 Checking package.json changes..."
 
 if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD | grep -E "package(-lock)?\\.json"; then
-  echo "🔄 Phát hiện dependencies thay đổi. Đang chạy npm install..."
+  echo "🔄 Dependencies changed. Running npm install..."
   npm install
 fi
 

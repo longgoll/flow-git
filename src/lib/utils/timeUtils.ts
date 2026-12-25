@@ -1,3 +1,5 @@
+import { localeState } from '../state/localeState.svelte';
+
 export function formatRelativeTime(dateInput: string | number | Date): string {
   if (!dateInput) return '';
 
@@ -12,35 +14,35 @@ export function formatRelativeTime(dateInput: string | number | Date): string {
   const diffSec = Math.floor(diffMs / 1000);
 
   if (diffSec < 45) {
-    return 'vừa xong';
+    return localeState.t('common.time.justNow');
   }
   if (diffSec < 90) {
-    return '1 phút trước';
+    return localeState.t('common.time.oneMinuteAgo');
   }
 
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) {
-    return `${diffMin} phút trước`;
+    return localeState.t('common.time.minutesAgo', { count: diffMin });
   }
 
   const diffHours = Math.floor(diffMin / 60);
   if (diffHours < 24) {
-    return `${diffHours} giờ trước`;
+    return localeState.t('common.time.hoursAgo', { count: diffHours });
   }
 
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays === 1) {
-    return 'hôm qua';
+    return localeState.t('common.time.yesterday');
   }
   if (diffDays < 30) {
-    return `${diffDays} ngày trước`;
+    return localeState.t('common.time.daysAgo', { count: diffDays });
   }
 
   const diffMonths = Math.floor(diffDays / 30);
   if (diffMonths < 12) {
-    return `${diffMonths} tháng trước`;
+    return localeState.t('common.time.monthsAgo', { count: diffMonths });
   }
 
   const diffYears = Math.floor(diffDays / 365);
-  return `${diffYears} năm trước`;
+  return localeState.t('common.time.yearsAgo', { count: diffYears });
 }

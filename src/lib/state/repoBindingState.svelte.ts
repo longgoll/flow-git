@@ -69,8 +69,8 @@ export class RepoBindingState {
     if (!targetIdentityId && identities && identities.length > 0) {
       const match = identities.find((i) => {
         const idLower = (i.id + ' ' + i.label).toLowerCase();
-        if (projectType === 'work') return idLower.includes('work') || idLower.includes('công ty');
-        if (projectType === 'personal') return idLower.includes('personal') || idLower.includes('cá nhân');
+        if (projectType === 'work') return idLower.includes('work') || idLower.includes('c\u00f4ng ty');
+        if (projectType === 'personal') return idLower.includes('personal') || idLower.includes('c\u00e1 nh\u00e2n');
         return false;
       });
       if (match) {

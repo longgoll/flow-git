@@ -110,13 +110,13 @@ pub fn get_working_tree_file_diff(
                     header: "@@ Directory @@".into(),
                     lines: vec![DiffLine {
                         line_type: LineChangeType::Addition,
-                        content: format!("Thư mục chưa theo dõi: {}", file_path),
+                        content: format!("Untracked directory: {}", file_path),
                         old_lineno: None,
                         new_lineno: Some(1),
                     }],
                 }],
                 original_content: Some(String::new()),
-                modified_content: Some(format!("Thư mục chưa theo dõi: {}", file_path)),
+                modified_content: Some(format!("Untracked directory: {}", file_path)),
             });
         }
 

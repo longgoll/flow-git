@@ -21,7 +21,7 @@ pub fn run_pre_commit_hook(repo: &git2::Repository) -> AppResult<()> {
                 let stdout = String::from_utf8_lossy(&output.stdout);
                 let combined = format!("{}\n{}", stdout, stderr).trim().to_string();
                 return Err(AppError::GitMessage(format!(
-                    "Git hook 'pre-commit' thất bại:\n{}",
+                    "Git hook 'pre-commit' failed:\n{}",
                     combined
                 )));
             }
@@ -297,7 +297,7 @@ pub fn nuke_file_from_history(repo_path: &str, file_path: &str) -> AppResult<Str
         .args(["gc", "--prune=now"])
         .output();
 
-    Ok(format!("Đã xóa vĩnh viễn '{}' khỏi toàn bộ lịch sử Git.", clean_path))
+    Ok(format!("Permanently removed '{}' from the entire Git history.", clean_path))
 }
 
 

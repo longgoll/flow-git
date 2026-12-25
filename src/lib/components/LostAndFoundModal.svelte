@@ -200,7 +200,7 @@
         {#if isLoading}
           <div class="py-16 text-center text-xs text-zinc-500 space-y-3">
             <div class="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto"></div>
-            <p>Đang quét Git Reflog...</p>
+            <p>{localeState.t('common.modals.scanningReflog')}</p>
           </div>
         {:else if filteredEntries.length === 0}
           <div class="py-16 text-center text-xs text-zinc-500 space-y-3">
@@ -214,7 +214,7 @@
                 onclick={() => (activeTab = 'all')}
                 class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer transition-colors"
               >
-                Xem toàn bộ lịch sử Reflog
+                {localeState.t('common.modals.viewFullReflog')}
               </button>
             {:else}
               <p>{localeState.t('safety.lostAndFound.noReflog')}</p>
@@ -346,7 +346,7 @@
 
       <!-- Modal Footer -->
       <div class="px-6 py-3.5 bg-zinc-50 dark:bg-zinc-900/60 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500">
-        <span>Tổng cộng: {reflogEntries.length} bản ghi Reflog</span>
+        <span>{localeState.t('common.modals.totalReflogEntries', { count: reflogEntries.length })}</span>
         <button
           type="button"
           onclick={onClose}

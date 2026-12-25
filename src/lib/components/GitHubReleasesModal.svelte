@@ -393,7 +393,7 @@
                 />
               {:else}
                 <p class="text-xs text-zinc-400 italic">
-                  Không có ghi chú phát hành nào cho phiên bản này.
+                  {localeState.t('common.modals.noReleaseNotes')}
                 </p>
               {/if}
             </div>

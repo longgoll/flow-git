@@ -176,7 +176,7 @@
     }
 
     if (!description.trim() && src) {
-      description = `## 📝 Tóm tắt thay đổi\n- Tích hợp và hợp nhất các thay đổi từ nhánh \`${src}\` vào \`${tgt}\`.\n\n## 🔍 Kiểm tra\n- [x] Đã kiểm tra hoạt động ổn định trên môi trường cục bộ.`;
+      description = localeState.t('common.modals.createPrDescTemplate', { src, tgt });
     }
   }
 

@@ -362,10 +362,10 @@
     const newest = Math.max(...timestamps);
     const diffSec = newest - oldest;
     const days = Math.floor(diffSec / 86400);
-    if (days < 30) return `${days} ngày`;
-    if (days < 365) return `${Math.floor(days / 30)} tháng`;
+    if (days < 30) return localeState.t('common.modals.insightsDays', { count: days });
+    if (days < 365) return localeState.t('common.modals.insightsMonths', { count: Math.floor(days / 30) });
     const years = (days / 365).toFixed(1);
-    return `${years} năm`;
+    return localeState.t('common.modals.insightsYears', { count: years });
   });
 
   // 8. File Churn & Hotspots
@@ -519,7 +519,7 @@
               {totalCommits.toLocaleString()}
             </div>
             <div class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {selectedAuthorFilter ? `Lọc theo tác giả: ${selectedAuthorFilter}` : localeState.t('insights.totalCommitsDesc')}
+              {selectedAuthorFilter ? localeState.t('common.modals.insightsFilterByAuthor', { author: selectedAuthorFilter }) : localeState.t('insights.totalCommitsDesc')}
             </div>
           </div>
 
@@ -710,7 +710,7 @@
               <div class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 text-[11px] text-amber-800 dark:text-amber-300 font-mono flex items-center gap-1.5">
                 <Flame class="w-3.5 h-3.5 text-amber-500" />
                 <span>{localeState.t('insights.peakHour')}</span>
-                <strong class="font-bold">{DAY_NAMES[punchCard.peakDay]} lúc {punchCard.peakHour}:00 ({punchCard.peakCount} commits)</strong>
+                <strong class="font-bold">{localeState.t('common.modals.insightsPeakSummary', { day: DAY_NAMES[punchCard.peakDay], hour: punchCard.peakHour, count: punchCard.peakCount })}</strong>
               </div>
             {/if}
           </div>
@@ -738,7 +738,7 @@
                       {@const count = punchCard.matrix[dayIdx][hour]}
                       <div
                         class="flex-1 h-5 rounded-xs flex items-center justify-center text-[9px] font-mono transition-all hover:scale-115 cursor-pointer {getPunchCardCellColor(count, punchCard.maxCount)}"
-                        title={`${dayName} lúc ${hour}:00 — ${count} commits`}
+                        title={localeState.t('common.modals.insightsCellTitle', { day: dayName, hour, count })}
                       >
                         {count > 0 && count >= punchCard.maxCount * 0.4 ? count : ''}
                       </div>
@@ -813,7 +813,7 @@
                 {localeState.t('insights.workdaysVsWeekend.title')}
               </h4>
               <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-                So sánh nhịp độ làm việc giữa ngày thường và 2 ngày cuối tuần
+                {localeState.t('common.modals.insightsWeekendDesc')}
               </p>
             </div>
 
@@ -863,7 +863,7 @@
                 onclick={() => (selectedAuthorFilter = null)}
                 class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <span>Đang lọc: <strong>{selectedAuthorFilter}</strong></span>
+                <span>{localeState.t('common.modals.insightsFilteringLabel')} <strong>{selectedAuthorFilter}</strong></span>
                 <X class="w-3 h-3" />
               </button>
             {/if}
@@ -958,7 +958,7 @@
                 <input
                   type="text"
                   bind:value={hotspotSearchQuery}
-                  placeholder="Lọc tệp tin..."
+                  placeholder={localeState.t('common.modals.insightsFilterFilesPlaceholder')}
                   class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:outline-hidden focus:border-cyan-500 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400"
                 />
               </div>
@@ -967,7 +967,7 @@
                 onclick={loadFileHotspots}
                 disabled={isLoadingHotspots}
                 class="p-2 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer disabled:opacity-50"
-                title="Quét lại file churn"
+                title={localeState.t('common.modals.insightsRescanChurn')}
               >
                 <RefreshCw class="w-3.5 h-3.5 {isLoadingHotspots ? 'animate-spin text-cyan-500' : ''}" />
               </button>
@@ -1017,7 +1017,7 @@
                         {hotspot.changes_count}
                       </span>
                       <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        lần sửa
+                        {localeState.t('common.modals.insightsTimesModified')}
                       </span>
                     </div>
                     <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -1038,7 +1038,7 @@
     <!-- Footer -->
     <div class="px-6 py-3 border-t border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
       <span class="text-[11px] font-mono text-zinc-500">
-        Dữ liệu thống kê dựa trên {totalCommits.toLocaleString()} commits
+        {localeState.t('common.modals.insightsFooterStats', { count: totalCommits.toLocaleString() })}
       </span>
 
       <button

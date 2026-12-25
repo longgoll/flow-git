@@ -126,7 +126,7 @@
           {#if worktrees.length === 0 && standalone}
             <div class="p-4 text-center text-zinc-500 dark:text-zinc-400 flex flex-col items-center gap-2">
               <FolderGit2 class="w-8 h-8 text-zinc-400 opacity-60" />
-              <div class="text-xs">{localeState.t('sidebar.worktrees')} trống</div>
+              <div class="text-xs">{localeState.t('sidebar.worktrees')} {localeState.t('common.ui.emptySuffix')}</div>
               {#if onOpenWorktrees}
                 <button
                   onclick={onOpenWorktrees}
@@ -394,7 +394,7 @@
             <button
               onclick={() => onOpenStashShelf?.(0)}
               class="opacity-0 group-hover:opacity-100 p-0.5 rounded text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all cursor-pointer"
-              title="Mở Visual Stash Shelf"
+              title={localeState.t('common.ui.openStashShelf')}
             >
               <Archive class="w-3 h-3" />
             </button>
@@ -419,7 +419,7 @@
           <button
             onclick={() => onOpenStashShelf?.(stash.index)}
             class="w-full text-left flex items-center justify-between px-2 py-2 rounded-md text-xs text-zinc-600 dark:text-zinc-400 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300 font-mono text-[11px] transition-colors cursor-pointer group"
-            title="Nhấn để xem chi tiết diff và thao tác với Stash này"
+            title={localeState.t('common.ui.clickViewStashDiff')}
           >
             <div class="flex items-center gap-2 truncate pr-1">
               <span class="text-amber-600 dark:text-amber-400 font-semibold shrink-0">stash@{`{${stash.index}}`}</span>

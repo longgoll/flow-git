@@ -409,7 +409,7 @@
       try {
         await stashSave(
           repo.currentRepoPath,
-          `FlowGit Auto-Stash: Trước khi cập nhật từ ${repo.currentBranch?.upstream_name || 'remote'}`,
+          localeState.t('common.autoStashUpdateMsg', { upstream: repo.currentBranch?.upstream_name || 'remote' }),
           true
         );
         didStash = true;
@@ -433,7 +433,7 @@
           await stashPop(repo.currentRepoPath, 0);
           toast.success(localeState.t('banners.autoStashRestored'));
         } catch {
-          toast.warning("Code dở dang đã được giữ trong Stash Shelf an toàn.");
+          toast.warning(localeState.t('common.autoStashKeptWarning'));
         }
         await loadRepository(repo.currentRepoPath);
       }
@@ -452,7 +452,7 @@
       try {
         await stashSave(
           repo.currentRepoPath,
-          `FlowGit Auto-Stash: Trước khi rebase lên ${upstream}`,
+          localeState.t('common.autoStashRebaseMsg', { upstream }),
           true
         );
         didStash = true;
@@ -472,7 +472,7 @@
             await stashPop(repo.currentRepoPath, 0);
             toast.success(localeState.t('banners.autoStashRestored'));
           } catch {
-            toast.warning("Code dở dang đã được giữ trong Stash Shelf an toàn.");
+            toast.warning(localeState.t('common.autoStashKeptWarning'));
           }
         }
         await loadRepository(repo.currentRepoPath);
@@ -646,7 +646,7 @@
         onOpenRemoteManager={() => (modalState.showRemoteManagerModal = true)}
         onFetchRemote={async (name) => {
           if (!repo.currentRepoPath) return;
-          repo.statusMessage = `Đang fetch remote '${name}'...`;
+          repo.statusMessage = localeState.t('common.fetchingRemote', { name });
           try {
             await remote.executeRemote(
               repo.currentRepoPath,
@@ -658,7 +658,7 @@
             );
             await loadRemotesList(repo.currentRepoPath);
           } catch (e: any) {
-            toast.error(`Fetch '${name}' thất bại`, e?.message || e);
+            toast.error(localeState.t('common.fetchRemoteFailed', { name }), e?.message || e);
           }
         }}
         onPublishRepo={() => (modalState.showPublishModal = true)}

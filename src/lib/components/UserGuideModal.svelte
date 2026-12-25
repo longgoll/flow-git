@@ -11,7 +11,7 @@
     CheckCircle2,
     ShieldCheck,
   } from 'lucide-svelte';
-  import { guideItems, shortcuts } from '../data/guideData';
+  import { getGuideItems, getShortcuts } from '../data/guideData';
   import { localeState } from '../state/localeState.svelte';
 
   interface Props {
@@ -24,6 +24,9 @@
   let searchQuery = $state<string>('');
   let activeTab = $state<'recipes' | 'features' | 'shortcuts'>('recipes');
   let selectedItemId = $state<string>('rebase-behind-main');
+
+  let guideItems = $derived(getGuideItems(localeState.locale));
+  let shortcuts = $derived(getShortcuts(localeState.locale));
 
   // Filtering
   let filteredItems = $derived.by(() => {
@@ -94,7 +97,7 @@
           <button
             onclick={onClose}
             class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
-            title="Đóng (Esc)"
+            title={localeState.t('common.ui.closeEsc')}
           >
             <X class="w-4 h-4" />
           </button>
@@ -134,8 +137,8 @@
           <!-- Shortcuts Full View -->
           <div class="flex-1 p-6 overflow-y-auto space-y-6">
             <div>
-              <h3 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1">Bảng phím tắt toàn hệ thống</h3>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">Tăng tốc độ thao tác Git tối đa mà không cần rời tay khỏi bàn phím.</p>
+              <h3 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1">{localeState.t('common.modals.guideShortcutsTitle')}</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">{localeState.t('common.modals.guideShortcutsDesc')}</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -264,7 +267,7 @@
                 <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div class="flex items-center gap-2 text-xs font-bold text-cyan-800 dark:text-cyan-300">
                     <ShieldCheck class="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                    <span>Mẹo an toàn (No-Fear Git Tips)</span>
+                    <span>{localeState.t('common.modals.guideSafetyTipsHeading')}</span>
                   </div>
                   <ul class="space-y-1.5 pl-6 list-disc text-xs text-zinc-700 dark:text-zinc-300">
                     {#each selectedItem.proTips as tip}

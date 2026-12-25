@@ -50,7 +50,7 @@
     if (e) e.preventDefault();
     const cleanName = hotfixBranchName.trim();
     if (!cleanName) {
-      errorMsg = 'Vui lòng nhập tên nhánh hotfix';
+      errorMsg = localeState.t('common.modals.hotfixBranchRequired');
       return;
     }
 

@@ -215,7 +215,7 @@
             <button
               onclick={() => appendTemplate(tpl.name, tpl.rules)}
               class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700/80 shadow-2xs flex items-center gap-1 cursor-pointer transition-all hover:border-cyan-500/50"
-              title={`Thêm quy tắc ${tpl.name}`}
+              title={localeState.t('common.modals.addRuleTitle', { name: tpl.name })}
             >
               <Plus class="w-2.5 h-2.5 text-cyan-500" />
               <span>{tpl.name}</span>
@@ -239,7 +239,7 @@
       {#if isLoading}
         <div class="h-full flex items-center justify-center gap-2 text-xs text-zinc-400">
           <div class="w-4 h-4 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
-          <span>Đang tải file .gitignore...</span>
+          <span>{localeState.t('common.modals.loadingGitignore')}</span>
         </div>
       {:else}
         <MonacoEditor
@@ -259,9 +259,9 @@
     <div class="px-6 py-3 border-t border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
       <div class="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
         {#if content !== initialContent}
-          <span class="text-amber-600 dark:text-amber-400">● Có thay đổi chưa lưu (Ctrl + S để lưu)</span>
+          <span class="text-amber-600 dark:text-amber-400">{localeState.t('common.modals.unsavedChangesHint')}</span>
         {:else}
-          <span>Mẹo: Dùng ký tự # cho dòng chú thích</span>
+          <span>{localeState.t('common.modals.gitignoreCommentTip')}</span>
         {/if}
       </div>
 

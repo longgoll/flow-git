@@ -410,12 +410,12 @@
     if (!timestamp) return '';
     const now = Math.floor(Date.now() / 1000);
     const diff = now - timestamp;
-    if (diff < 60) return 'vừa xong';
-    if (diff < 3600) return `${Math.floor(diff / 60)}p trước`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h trước`;
-    if (diff < 2592000) return `${Math.floor(diff / 86400)}d trước`;
-    if (diff < 31536000) return `${Math.floor(diff / 2592000)}mo trước`;
-    return `${Math.floor(diff / 31536000)}y trước`;
+    if (diff < 60) return localeState.t('common.time.justNow');
+    if (diff < 3600) return localeState.t('common.time.shortMinutesAgo', { count: Math.floor(diff / 60) });
+    if (diff < 86400) return localeState.t('common.time.shortHoursAgo', { count: Math.floor(diff / 3600) });
+    if (diff < 2592000) return localeState.t('common.time.shortDaysAgo', { count: Math.floor(diff / 86400) });
+    if (diff < 31536000) return localeState.t('common.time.shortMonthsAgo', { count: Math.floor(diff / 2592000) });
+    return localeState.t('common.time.shortYearsAgo', { count: Math.floor(diff / 31536000) });
   }
 
   async function refreshTree(preserveExpanded: boolean = true) {
@@ -802,7 +802,7 @@
                         <span class="truncate font-medium text-[11px]">{item.name}</span>
                       </div>
                       {#if hasDirtyChild}
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mr-1" title="Có tệp thay đổi bên trong"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mr-1" title={localeState.t('common.ui.folderHasChanges')}></span>
                       {/if}
                     </button>
 
@@ -1365,7 +1365,14 @@
                       <div
                         class="px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900/80 transition-colors cursor-pointer group"
                         onclick={() => onSelectCommit?.(hunk.final_commit_id)}
-                        title={`Commit: ${hunk.final_commit_id}\nTác giả: ${hunk.author_name} <${hunk.author_email}>\nDòng ${hunk.final_start_line} - ${hunk.final_start_line + hunk.lines_in_hunk - 1}\n\n${hunk.summary}`}
+                        title={localeState.t('common.ui.blameTitle', {
+                          id: hunk.final_commit_id,
+                          author: hunk.author_name,
+                          email: hunk.author_email,
+                          start: hunk.final_start_line,
+                          end: hunk.final_start_line + hunk.lines_in_hunk - 1,
+                          summary: hunk.summary,
+                        })}
                       >
                         <div class="flex items-center justify-between text-[11px]">
                           <span class="text-purple-700 dark:text-purple-400 font-bold group-hover:underline">

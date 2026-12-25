@@ -96,7 +96,7 @@
     bind:this={triggerEl}
     onclick={handleToggleDropdown}
     class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 transition-all cursor-pointer select-none max-w-[200px] sm:max-w-[240px] md:max-w-[280px] shadow-xs group text-xs shrink-0"
-    title={activeTab ? `${activeTab.isWorktree ? 'Worktree' : 'Repo'}: ${activeTab.name} (${activeTab.branch || 'HEAD'})` : 'Chọn kho lưu trữ'}
+    title={activeTab ? `${activeTab.isWorktree ? 'Worktree' : 'Repo'}: ${activeTab.name} (${activeTab.branch || 'HEAD'})` : localeState.t('common.ui.selectRepository')}
   >
     <!-- Icon: Worktree vs Main Repo -->
     {#if activeTab?.isWorktree}
@@ -120,7 +120,7 @@
 
     <!-- Tab Name -->
     <span class="truncate font-mono text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 min-w-0">
-      {activeTab?.name || 'Chọn repo...'}
+      {activeTab?.name || localeState.t('common.ui.selectRepoPlaceholder')}
     </span>
 
     <!-- Branch Shorthand -->

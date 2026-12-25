@@ -811,7 +811,7 @@
                 {#if hasMoreUntracked}
                   <div class="p-2 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800/80 flex flex-col gap-1.5 items-center justify-center text-center mt-2 shadow-xs">
                     <div class="text-[11px] text-zinc-600 dark:text-zinc-400">
-                      Đang hiển thị <span class="text-zinc-900 dark:text-zinc-200 font-mono font-semibold">{visibleUntracked.length}</span> / <span class="text-purple-600 dark:text-purple-400 font-mono font-semibold">{totalUntracked.toLocaleString()}</span> tệp
+                      {localeState.t('common.ui.showingFilesOf')} <span class="text-zinc-900 dark:text-zinc-200 font-mono font-semibold">{visibleUntracked.length}</span> / <span class="text-purple-600 dark:text-purple-400 font-mono font-semibold">{totalUntracked.toLocaleString()}</span> {localeState.t('common.ui.filesUnit')}
                     </div>
                     <div class="flex items-center gap-2">
                       <button
@@ -819,14 +819,14 @@
                         onclick={() => (untrackedLimit += 200)}
                         class="px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[10px] font-mono font-medium cursor-pointer transition-colors"
                       >
-                        + Tải thêm 200
+                        {localeState.t('common.ui.loadMore200')}
                       </button>
                       <button
                         type="button"
                         onclick={() => (untrackedLimit = totalUntracked)}
                         class="px-2.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/40 hover:bg-purple-200 dark:hover:bg-purple-900/60 border border-purple-300 dark:border-purple-800/50 text-purple-800 dark:text-purple-300 text-[10px] font-mono font-medium cursor-pointer transition-colors"
                       >
-                        Hiện tất cả ({totalUntracked})
+                        {localeState.t('common.ui.showAllCount', { count: totalUntracked })}
                       </button>
                     </div>
                   </div>
@@ -866,7 +866,7 @@
         tabindex="-1"
         onmousedown={handleStartResizeWidth}
         class="w-1.5 h-full bg-zinc-200/80 dark:bg-zinc-800/80 hover:bg-cyan-500 active:bg-cyan-600 cursor-col-resize transition-colors flex items-center justify-center shrink-0 group relative z-10 select-none {isResizingWidth ? 'bg-cyan-500!' : ''}"
-        title="Kéo chuột để điều chỉnh độ rộng danh sách tệp"
+        title={localeState.t('common.ui.dragResizeFileList')}
       >
         <div class="w-0.5 h-10 rounded-full bg-zinc-400 dark:bg-zinc-600 group-hover:bg-white transition-colors"></div>
       </div>

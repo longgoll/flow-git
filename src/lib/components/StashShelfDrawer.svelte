@@ -96,7 +96,7 @@
         fileDiff = null;
       }
     } catch (err: any) {
-      toast.error('Không thể tải chi tiết Stash', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashLoadDetailError'), err?.message || String(err));
       stashDetail = null;
     } finally {
       isLoadingDetail = false;
@@ -111,7 +111,7 @@
       const diff = await getStashFileDiff(repoPath, selectedIndex, filePath, ignoreWhitespace);
       fileDiff = diff;
     } catch (err: any) {
-      toast.error('Không thể tải diff tệp', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashLoadDiffError'), err?.message || String(err));
       fileDiff = null;
     } finally {
       isLoadingDiff = false;
@@ -131,7 +131,7 @@
       toast.success(localeState.t('stash.shelf.applySuccess', { index: selectedIndex }));
       await onRefresh();
     } catch (err: any) {
-      toast.error('Apply Stash thất bại', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashApplyError'), err?.message || String(err));
     } finally {
       isOperating = false;
     }
@@ -151,7 +151,7 @@
         await loadDetail(selectedIndex);
       }
     } catch (err: any) {
-      toast.error('Pop Stash thất bại', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashPopError'), err?.message || String(err));
     } finally {
       isOperating = false;
     }
@@ -172,7 +172,7 @@
         await loadDetail(selectedIndex);
       }
     } catch (err: any) {
-      toast.error('Drop Stash thất bại', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashDropError'), err?.message || String(err));
     } finally {
       isOperating = false;
     }
@@ -189,7 +189,7 @@
       await onRefresh();
       onClose();
     } catch (err: any) {
-      toast.error('Tạo nhánh từ Stash thất bại', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashCreateBranchError'), err?.message || String(err));
     } finally {
       isOperating = false;
     }
@@ -207,7 +207,7 @@
       selectedIndex = 0;
       await loadDetail(0);
     } catch (err: any) {
-      toast.error('Lưu Stash thất bại', err?.message || String(err));
+      toast.error(localeState.t('common.modals.stashSaveError'), err?.message || String(err));
     } finally {
       isOperating = false;
     }
@@ -293,7 +293,7 @@
           <button
             onclick={onClose}
             class="p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-            title="Đóng (Esc)"
+            title={localeState.t('common.ui.closeEsc')}
           >
             <X class="w-4 h-4" />
           </button>
@@ -359,7 +359,7 @@
               <input
                 type="text"
                 bind:value={fileSearchQuery}
-                placeholder="Lọc tệp..."
+                placeholder={localeState.t('common.modals.stashFilterFilesPlaceholder')}
                 class="w-full pl-8 pr-2.5 py-1 text-xs rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-hidden focus:border-cyan-500 text-zinc-800 dark:text-zinc-200"
               />
             </div>
@@ -580,14 +580,14 @@
           onclick={() => (showDropConfirm = false)}
           class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
-          Hủy bỏ
+          {localeState.t('common.cancel')}
         </button>
         <button
           onclick={handleConfirmDrop}
           disabled={isOperating}
           class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
         >
-          {isOperating ? 'Đang xóa...' : 'Xác nhận xóa'}
+          {isOperating ? localeState.t('common.modals.stashDeleting') : localeState.t('common.modals.stashConfirmDelete')}
         </button>
       </div>
     </div>
@@ -609,7 +609,7 @@
 
       <div class="space-y-1.5">
         <label for="stash-branch-input" class="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
-          Tên nhánh mới
+          {localeState.t('common.modals.stashNewBranchLabel')}
         </label>
         <input
           id="stash-branch-input"
@@ -625,14 +625,14 @@
           onclick={() => (showBranchDialog = false)}
           class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
-          Hủy bỏ
+          {localeState.t('common.cancel')}
         </button>
         <button
           onclick={handleConfirmBranch}
           disabled={isOperating || !branchNameInput.trim()}
           class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
         >
-          {isOperating ? 'Đang tạo...' : localeState.t('stash.shelf.createBranchConfirm')}
+          {isOperating ? localeState.t('common.modals.stashCreating') : localeState.t('stash.shelf.createBranchConfirm')}
         </button>
       </div>
     </div>
@@ -655,7 +655,7 @@
       <div class="space-y-3">
         <div class="space-y-1.5">
           <label for="new-stash-msg-input" class="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
-            Ghi chú Stash
+            {localeState.t('common.modals.stashNoteLabel')}
           </label>
           <input
             id="new-stash-msg-input"
@@ -681,14 +681,14 @@
           onclick={() => (showCreateModal = false)}
           class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
-          Hủy bỏ
+          {localeState.t('common.cancel')}
         </button>
         <button
           onclick={handleConfirmCreateStash}
           disabled={isOperating}
           class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
         >
-          {isOperating ? 'Đang lưu...' : localeState.t('stash.shelf.createConfirm')}
+          {isOperating ? localeState.t('common.modals.stashSaving') : localeState.t('stash.shelf.createConfirm')}
         </button>
       </div>
     </div>

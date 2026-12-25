@@ -327,7 +327,7 @@ export async function updateGitHubPullRequestState(
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    let msg = errorData.message || `Cập nhật trạng thái PR thất bại (${res.status})`;
+    let msg = errorData.message || `Failed to update PR state (${res.status})`;
     throw new Error(msg);
   }
   return await res.json();

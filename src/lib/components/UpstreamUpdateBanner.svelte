@@ -193,13 +193,13 @@
       <div class="w-full bg-amber-50/90 dark:bg-zinc-950/80 border-t border-amber-200/80 dark:border-amber-800/40 px-4 py-2.5 max-h-56 overflow-y-auto space-y-1 animate-in slide-in-from-top-1 duration-150">
         <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-amber-800/80 dark:text-amber-300/70 mb-1.5">
           <span>{localeState.t('banners.incomingCommitsTitle', { upstream: currentBranch.upstream_name || 'origin' })}</span>
-          <span class="font-mono text-[9px] text-zinc-400">Click để chọn commit</span>
+          <span class="font-mono text-[9px] text-zinc-400">{localeState.t('common.ui.clickToSelectCommit')}</span>
         </div>
 
         {#if isLoadingPreview}
           <div class="flex items-center justify-center py-4 text-xs text-amber-700 dark:text-amber-300 gap-2">
             <CloudDownload class="w-4 h-4 animate-bounce" />
-            <span>Đang tải danh sách commit...</span>
+            <span>{localeState.t('common.ui.loadingCommits')}</span>
           </div>
         {:else if displayedCommits.length === 0}
           <div class="text-xs text-zinc-400 dark:text-zinc-500 py-2 italic text-center">

@@ -270,6 +270,15 @@
   }
 
   async function selectFile(filePath: string, jumpToLine?: number, autoReveal: boolean = true) {
+    if (
+      hasUnsavedChanges &&
+      selectedFilePath &&
+      selectedFilePath !== filePath &&
+      !window.confirm(localeState.t('explorer.repository.unsavedConfirm', { path: selectedFilePath }))
+    ) {
+      return;
+    }
+
     selectedFilePath = filePath;
     targetLine = jumpToLine ?? null;
     isContentLoading = true;

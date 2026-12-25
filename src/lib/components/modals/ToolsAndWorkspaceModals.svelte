@@ -1,5 +1,6 @@
 <script lang="ts">
   import AuthCredentialModal from '../AuthCredentialModal.svelte';
+  import AIAssistantModal from '../AIAssistantModal.svelte';
   import CommandPalette from '../CommandPalette.svelte';
   import GitHubReleasesModal from '../GitHubReleasesModal.svelte';
   import LfsManager from '../LfsManager.svelte';
@@ -22,7 +23,7 @@
   import type { GitSafetyState } from '../../state/gitSafetyState.svelte';
   import type { RemoteState } from '../../state/remoteState.svelte';
   import type { WorkspaceTabState } from '../../state/workspaceTabState.svelte';
-  import type { ViewMode, WorktreeInfo } from '../../types';
+  import type { BranchInfo, TagInfo, ViewMode, WorktreeInfo } from '../../types';
 
   interface Props {
     modalState: ModalState;
@@ -38,6 +39,9 @@
     handleUndo: () => Promise<void>;
     handleRedo: () => Promise<void>;
     handlePushCurrentBranch: () => Promise<void>;
+    handleSelectBranch?: (branch: BranchInfo) => Promise<void>;
+    handleSelectTag?: (tag: TagInfo) => Promise<void>;
+    handleSmartSync?: () => Promise<void>;
     handleCreateWorktree: (name: string, targetPath: string, branchName?: string) => Promise<void>;
     handleDeleteWorktree: (name: string) => Promise<void>;
     handleSelectWorktree: (wtItem: WorktreeInfo) => Promise<void>;
@@ -59,6 +63,9 @@
     handleUndo,
     handleRedo,
     handlePushCurrentBranch,
+    handleSelectBranch,
+    handleSelectTag,
+    handleSmartSync,
     handleCreateWorktree,
     handleDeleteWorktree,
     handleSelectWorktree,
@@ -93,7 +100,8 @@
   isOpen={modalState.showCommandPalette}
   branches={repo.branches}
   tags={repo.tags}
-  onSelectBranch={(b) => repo.handleSelectBranch(b)}
+  onSelectBranch={(b) => (handleSelectBranch ? handleSelectBranch(b) : repo.handleSelectBranch(b))}
+  onSelectTag={(t) => (handleSelectTag ? handleSelectTag(t) : repo.handleSelectTag(t))}
   onChangeViewMode={(mode: ViewMode) => onChangeViewMode(mode)}
   onOpenTrash={() => safety.openTrash(repo.currentRepoPath)}
   onOpenWorktrees={handleOpenWorktreesModal}
@@ -102,6 +110,10 @@
   onOpenLostAndFound={() => safety.openLostAndFound(repo.currentRepoPath)}
   onOpenStashShelf={() => modalState.openStashShelf(0)}
   onSmartSync={async () => {
+    if (handleSmartSync) {
+      await handleSmartSync();
+      return;
+    }
     const res = await remote.runSmartSync(
       repo.currentRepoPath,
       undefined,
@@ -264,6 +276,18 @@
 
 <!-- FlowGit Auto-Updater Modal -->
 <UpdateModal />
+
+<!-- Local AI Assistant Modal -->
+<AIAssistantModal
+  isOpen={modalState.showAIModal}
+  diffContext={modalState.aiDiffContext}
+  conflictDetail={safety.conflictFileDetail}
+  onApplyCommitMessage={(msg) => {
+    modalState.aiAppliedCommitMessage = msg;
+    modalState.showAIModal = false;
+  }}
+  onClose={() => (modalState.showAIModal = false)}
+/>
 
 <!-- Repository Pulse & Insights Modal -->
 {#if modalState.showInsightsModal}

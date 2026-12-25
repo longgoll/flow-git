@@ -40,11 +40,25 @@ describe('WorkingTreeState', () => {
     expect(wt.isDiffLoading).toBe(false);
   });
 
-  it('updates staged state and invokes refresh callback when staging a file', async () => {
-    const refresh = vi.fn(async () => {});
-    await wt.stageFile('/repo', 'src/app.ts', refresh);
-    expect(refresh).toHaveBeenCalledOnce();
+  it('updates staged state before invoking refresh callback when staging or unstaging selected file', async () => {
+    await wt.selectFile('/repo', { path: 'src/app.ts', status: 'modified', is_staged: false, is_conflicted: false }, false);
+    let stagedDuringRefresh: boolean | null = null;
+    const refreshStage = vi.fn(async () => {
+      stagedDuringRefresh = wt.selectedFileIsStaged;
+    });
+    await wt.stageFile('/repo', 'src/app.ts', refreshStage);
+    expect(refreshStage).toHaveBeenCalledOnce();
+    expect(stagedDuringRefresh).toBe(true);
     expect(wt.selectedFileIsStaged).toBe(true);
+
+    let unstagedDuringRefresh: boolean | null = null;
+    const refreshUnstage = vi.fn(async () => {
+      unstagedDuringRefresh = wt.selectedFileIsStaged;
+    });
+    await wt.unstageFile('/repo', 'src/app.ts', refreshUnstage);
+    expect(refreshUnstage).toHaveBeenCalledOnce();
+    expect(unstagedDuringRefresh).toBe(false);
+    expect(wt.selectedFileIsStaged).toBe(false);
   });
 
   it('toggles ignoreWhitespace and reloads selected file diff', async () => {

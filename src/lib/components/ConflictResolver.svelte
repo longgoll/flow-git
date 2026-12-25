@@ -284,7 +284,7 @@
 
     <!-- Center: View Mode Switcher -->
     {#if conflictDetail}
-      <div class="hidden md:flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700/60 text-xs min-w-0 shrink overflow-x-auto no-scrollbar">
+      <div class="flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700/60 text-xs min-w-0 shrink overflow-x-auto no-scrollbar">
         <button
           onclick={() => (layoutMode = '2way')}
           class="flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer {layoutMode === '2way' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-xs' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'}"

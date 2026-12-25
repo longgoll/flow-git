@@ -13,6 +13,7 @@
     X,
     CheckCircle2,
     GitGraph,
+    Split,
   } from '@lucide/svelte';
   import { localeState } from '../../state/localeState.svelte';
 
@@ -48,6 +49,7 @@
     onAddToGitignore?: (pattern: string) => Promise<void>;
     onGenerateGitignore?: () => Promise<void>;
     onGoToGraph?: () => void;
+    onOpenConflictResolver?: () => void;
   }
 
   let {
@@ -76,6 +78,7 @@
     onAddToGitignore,
     onGenerateGitignore,
     onGoToGraph,
+    onOpenConflictResolver,
   }: Props = $props();
 
   let showConflictedSection = $state(true);
@@ -160,6 +163,18 @@
             {filteredConflicted.length}
           </span>
         </button>
+
+        {#if onOpenConflictResolver}
+          <button
+            type="button"
+            onclick={onOpenConflictResolver}
+            class="px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-semibold flex items-center gap-1 shadow-xs cursor-pointer transition-colors"
+            title={localeState.t('workingTree.resolveConflictsTooltip')}
+          >
+            <Split class="w-2.5 h-2.5" />
+            <span>{localeState.t('workingTree.resolveConflictsBtn')}</span>
+          </button>
+        {/if}
       </div>
 
       {#if showConflictedSection}

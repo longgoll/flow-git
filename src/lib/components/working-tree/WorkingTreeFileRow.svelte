@@ -49,7 +49,7 @@
     <span class="font-mono text-[11px] truncate">{item.path}</span>
   </div>
 
-  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+  <div class="flex items-center gap-1 {isSelected ? 'opacity-90' : 'opacity-0 group-hover:opacity-100'} transition-opacity shrink-0">
     {#if mode === 'staged'}
       <button
         type="button"

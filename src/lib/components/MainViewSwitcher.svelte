@@ -62,6 +62,7 @@
       simulation: ConflictSimulationResult | null,
       position: { x: number; y: number }
     ) => void;
+    handleOpenAI?: () => void;
   }
 
   let {
@@ -91,6 +92,7 @@
     handleUndo,
     handleOpenCreatePR,
     handleOpenDropAction,
+    handleOpenAI,
   }: Props = $props();
 
   // Commit Detail Resizable Splitter state
@@ -298,8 +300,16 @@
     isDiffLoading={wt.isDiffLoading}
     isCommitLoading={wt.isCommitLoading}
     ignoreWhitespace={wt.ignoreWhitespace}
+    headCommitSummary={repo.rawCommits[0]?.summary || ''}
     onToggleIgnoreWhitespace={() => wt.toggleIgnoreWhitespace(repo.currentRepoPath)}
     onGoToGraph={() => onChangeViewMode('graph')}
+    onOpenConflictResolver={async () => {
+      if (repo.currentRepoPath) {
+        await safety.loadConflictFiles(repo.currentRepoPath);
+      }
+      onChangeViewMode('conflict');
+    }}
+    onOpenAI={handleOpenAI}
     onCreateBranch={(base) => modalState.openCreateBranch(base)}
     onSelectFile={(f, isStaged) => wt.selectFile(repo.currentRepoPath, f, isStaged)}
     onStageFile={(f) => wt.stageFile(repo.currentRepoPath, f, refreshWorkingTreeAndDiff)}

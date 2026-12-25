@@ -960,6 +960,7 @@
         handleUndo={actions.undo}
         handleOpenCreatePR={actions.openCreatePR}
         handleOpenDropAction={actions.openDropAction}
+        handleOpenAI={actions.openAI}
       />
     </main>
   </div>
@@ -1005,6 +1006,9 @@
     handleUndo={actions.undo}
     handleRedo={actions.redo}
     handlePushCurrentBranch={actions.pushCurrentBranch}
+    handleSelectBranch={actions.checkoutBranch}
+    handleSelectTag={actions.selectTag}
+    handleSmartSync={handleSafeSmartSync}
     handleConfirmDeleteBranch={actions.confirmDeleteBranch}
     handleConfirmCreateBranch={actions.confirmCreateBranch}
     handleConfirmCreateTag={actions.confirmCreateTag}

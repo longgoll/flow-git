@@ -5,7 +5,7 @@ export const diff = {
   vsCodeEngine: "VS Code",
   vsCodeTooltip: "Monaco VS Code Rich Diff (Syntax highlighting & Minimap)",
   hunksEngine: "Hunks",
-  hunksTooltip: "Hunk Staging Mode (Interactive staging)",
+  hunksTooltip: "Chế độ Hunks: Stage/Unstage từng đoạn code (tương tác)",
   unifiedMode: "Unified",
   unifiedTooltip: "Unified View",
   splitMode: "Split",

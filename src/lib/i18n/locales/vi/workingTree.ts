@@ -24,6 +24,8 @@ export const workingTree = {
   unstageFile: "Unstage tệp này",
   discardFile: "Hủy thay đổi (Lưu thùng rác 48h)",
   markResolved: "Đánh dấu đã giải quyết (Mark Resolved / Stage)",
+  resolveConflictsBtn: "Giải quyết",
+  resolveConflictsTooltip: "Mở Trình giải quyết Xung đột 3 chiều (Conflict Resolver)",
   smartGitignoreTitle: "Trợ lý Gitignore Thông Minh",
   untrackedFilesDetected: "{count} tệp untracked",
   heavyFoldersDetected: "Phát hiện thư mục nặng chưa được ignore:",

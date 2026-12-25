@@ -65,29 +65,33 @@ export class WorkingTreeState {
   async stageFile(repoPath: string, filePath: string, onRefresh: () => Promise<void>) {
     if (!repoPath) return;
     await stageFile(repoPath, filePath);
+    if (this.selectedFilePath === filePath) {
+      this.selectedFileIsStaged = true;
+    }
     await onRefresh();
-    this.selectedFileIsStaged = true;
   }
 
   async unstageFile(repoPath: string, filePath: string, onRefresh: () => Promise<void>) {
     if (!repoPath) return;
     await unstageFile(repoPath, filePath);
+    if (this.selectedFilePath === filePath) {
+      this.selectedFileIsStaged = false;
+    }
     await onRefresh();
-    this.selectedFileIsStaged = false;
   }
 
   async stageAll(repoPath: string, onRefresh: () => Promise<void>) {
     if (!repoPath) return;
     await stageAll(repoPath);
-    await onRefresh();
     this.selectedFileIsStaged = true;
+    await onRefresh();
   }
 
   async unstageAll(repoPath: string, onRefresh: () => Promise<void>) {
     if (!repoPath) return;
     await unstageAll(repoPath);
-    await onRefresh();
     this.selectedFileIsStaged = false;
+    await onRefresh();
   }
 
   async stageHunk(repoPath: string, hunkIndex: number, onRefresh: () => Promise<void>) {

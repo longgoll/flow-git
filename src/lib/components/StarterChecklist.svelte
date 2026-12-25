@@ -71,7 +71,7 @@
 </script>
 
 {#if !onboardingState.dismissed}
-  <div class="fixed bottom-9 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 shadow-2xl backdrop-blur-xl overflow-hidden font-sans text-xs select-none animate-in fade-in slide-in-from-bottom-2 duration-200">
+  <div class="fixed bottom-20 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 shadow-2xl backdrop-blur-xl overflow-hidden font-sans text-xs select-none animate-in fade-in slide-in-from-bottom-2 duration-200">
     <!-- Header -->
     <div class="px-3.5 py-2.5 bg-gradient-to-r from-cyan-50 via-indigo-50/70 to-violet-50/60 dark:from-cyan-950/40 dark:via-indigo-950/30 dark:to-violet-950/20 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">

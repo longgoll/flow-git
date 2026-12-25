@@ -7,7 +7,7 @@ export const diff: typeof viDiff = {
   vsCodeEngine: "VS Code",
   vsCodeTooltip: "Monaco VS Code Rich Diff (Syntax highlighting & Minimap)",
   hunksEngine: "Hunks",
-  hunksTooltip: "Hunk Staging Mode (Interactive staging)",
+  hunksTooltip: "Hunk Staging Mode: Stage or unstage individual code hunks",
   unifiedMode: "Unified",
   unifiedTooltip: "Unified View",
   splitMode: "Split",

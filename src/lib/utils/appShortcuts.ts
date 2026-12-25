@@ -16,7 +16,17 @@ export interface ShortcutHandlers {
 }
 
 export function handleAppKeydown(e: KeyboardEvent, handlers: ShortcutHandlers) {
-  const isInputActive = ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName);
+  const target = e.target as HTMLElement | null;
+  const tagName = target?.tagName ?? '';
+  const isMonaco = Boolean(target?.closest?.('.monaco-editor'));
+  const isInputActive =
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName) ||
+    Boolean(target?.isContentEditable) ||
+    isMonaco;
+  const isInteractiveControl =
+    isInputActive ||
+    ['BUTTON', 'A'].includes(tagName) ||
+    Boolean(target?.closest?.('button, a, [role="button"], [role="menuitem"], [role="tab"]'));
 
   // Command Palette: Ctrl+K / Cmd+K
   if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
@@ -57,7 +67,7 @@ export function handleAppKeydown(e: KeyboardEvent, handlers: ShortcutHandlers) {
     return;
   }
 
-  // Switch ViewModes: Ctrl+1 (Graph), Ctrl+2 (Changes)
+  // Switch ViewModes: Ctrl+1 (Graph), Ctrl+2 (Changes), Ctrl+3 (PRs)
   if ((e.ctrlKey || e.metaKey) && e.key === '1') {
     e.preventDefault();
     handlers.onChangeViewMode('graph');
@@ -66,6 +76,11 @@ export function handleAppKeydown(e: KeyboardEvent, handlers: ShortcutHandlers) {
   if ((e.ctrlKey || e.metaKey) && e.key === '2') {
     e.preventDefault();
     handlers.onChangeViewMode('changes');
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === '3') {
+    e.preventDefault();
+    handlers.onChangeViewMode('pr');
     return;
   }
 
@@ -105,7 +120,7 @@ export function handleAppKeydown(e: KeyboardEvent, handlers: ShortcutHandlers) {
   }
 
   // Space to Stage/Unstage selected file in Working Tree
-  if (e.key === ' ' && !isInputActive) {
+  if (e.key === ' ' && !isInteractiveControl) {
     if (handlers.viewMode() === 'changes' && handlers.onStageOrUnstageSelected) {
       e.preventDefault();
       handlers.onStageOrUnstageSelected();

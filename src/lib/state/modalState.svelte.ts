@@ -42,6 +42,7 @@ export class ModalState {
   // AI Assistant Modal
   showAIModal = $state<boolean>(false);
   aiDiffContext = $state<string>('');
+  aiAppliedCommitMessage = $state<string | null>(null);
 
   // Submodules, LFS, Sparse Checkout & Git Hooks
   showSubmoduleModal = $state<boolean>(false);

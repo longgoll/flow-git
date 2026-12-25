@@ -26,6 +26,8 @@ export const workingTree: typeof viWorkingTree = {
   unstageFile: "Unstage this file",
   discardFile: "Discard changes (Move to 48h Trash)",
   markResolved: "Mark Resolved / Stage",
+  resolveConflictsBtn: "Resolve",
+  resolveConflictsTooltip: "Open 3-Way Conflict Resolver",
   smartGitignoreTitle: "Smart Gitignore Assistant",
   untrackedFilesDetected: "{count} untracked files",
   heavyFoldersDetected: "Detected heavy folders not ignored yet:",

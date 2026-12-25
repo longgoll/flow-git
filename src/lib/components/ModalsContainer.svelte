@@ -32,6 +32,9 @@
     handleUndo: () => Promise<void>;
     handleRedo: () => Promise<void>;
     handlePushCurrentBranch: () => Promise<void>;
+    handleSelectBranch?: (branch: BranchInfo) => Promise<void>;
+    handleSelectTag?: (tag: TagInfo) => Promise<void>;
+    handleSmartSync?: () => Promise<void>;
     handleConfirmDeleteBranch: (branch: BranchInfo, deleteOnRemoteServer?: boolean) => Promise<void>;
     handleConfirmCreateBranch: (name: string, targetRef: string, checkout: boolean) => Promise<void>;
     handleConfirmCreateTag: (tagName: string, message?: string) => Promise<void>;
@@ -66,6 +69,9 @@
     handleUndo,
     handleRedo,
     handlePushCurrentBranch,
+    handleSelectBranch,
+    handleSelectTag,
+    handleSmartSync,
     handleConfirmDeleteBranch,
     handleConfirmCreateBranch,
     handleConfirmCreateTag,
@@ -137,6 +143,9 @@
   {handleUndo}
   {handleRedo}
   {handlePushCurrentBranch}
+  {handleSelectBranch}
+  {handleSelectTag}
+  {handleSmartSync}
   {handleCreateWorktree}
   {handleDeleteWorktree}
   {handleSelectWorktree}

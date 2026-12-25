@@ -42,6 +42,7 @@
     branches: BranchInfo[];
     tags: TagInfo[];
     onSelectBranch: (branch: BranchInfo) => void;
+    onSelectTag?: (tag: TagInfo) => void;
     onChangeViewMode: (mode: ViewMode) => void;
     onOpenTrash: () => void;
     onOpenWorktrees: () => void;
@@ -69,6 +70,7 @@
     branches = [],
     tags = [],
     onSelectBranch,
+    onSelectTag,
     onChangeViewMode,
     onOpenTrash,
     onOpenWorktrees,
@@ -99,7 +101,7 @@
       // Views
       {
         id: 'view-graph',
-        title: 'Go to Living Commit Graph View',
+        title: localeState.t('assistant.commandPalette.items.viewGraph'),
         category: 'View',
         icon: GitCommit,
         shortcut: 'Ctrl + 1',
@@ -120,7 +122,7 @@
         },
       },{
         id: 'view-changes',
-        title: 'Go to Working Tree & Staging View',
+        title: localeState.t('assistant.commandPalette.items.viewChanges'),
         category: 'View',
         icon: FileDiff,
         shortcut: 'Ctrl + 2',
@@ -128,28 +130,28 @@
       },
       {
         id: 'view-conflict',
-        title: 'Open 3-Way Merge Conflict Resolver',
+        title: localeState.t('assistant.commandPalette.items.viewConflict'),
         category: 'View',
         icon: Split,
         action: () => { onChangeViewMode('conflict'); onClose(); },
       },
       {
         id: 'view-actions',
-        title: 'Open GitHub Actions & CI/CD Workflow Runs',
+        title: localeState.t('assistant.commandPalette.items.viewActions'),
         category: 'View',
         icon: Workflow,
         action: () => { onChangeViewMode('actions'); onClose(); },
       },
       {
         id: 'open-bisect',
-        title: 'Open Visual Git Bisect Bug Hunter',
+        title: localeState.t('assistant.commandPalette.items.openBisect'),
         category: 'View',
         icon: Bug,
         action: () => { onOpenBisect(); onClose(); },
       },
       {
         id: 'open-timemachine',
-        title: 'Open Safe-Flight Time Machine Drawer',
+        title: localeState.t('assistant.commandPalette.items.openTimeMachine'),
         category: 'View',
         icon: History,
         shortcut: 'Ctrl + Z',
@@ -157,21 +159,21 @@
       },
       {
         id: 'open-lost-and-found',
-        title: 'Open Lost & Found (Git Reflog Explorer - Rescue Commits)',
+        title: localeState.t('assistant.commandPalette.items.openLostAndFound'),
         category: 'View',
         icon: LifeBuoy,
         action: () => { onOpenLostAndFound?.(); onClose(); },
       },
       {
         id: 'open-trash',
-        title: 'Open Safe Discard 48h Trash Inspector',
+        title: localeState.t('assistant.commandPalette.items.openTrash'),
         category: 'View',
         icon: ShieldCheck,
         action: () => { onOpenTrash(); onClose(); },
       },
       {
         id: 'open-worktrees',
-        title: 'Open Git Worktree Multi-Folder Manager',
+        title: localeState.t('assistant.commandPalette.items.openWorktrees'),
         category: 'View',
         icon: FolderGit2,
         action: () => { onOpenWorktrees(); onClose(); },
@@ -188,7 +190,7 @@
       },
       {
         id: 'open-git-hooks',
-        title: `${localeState.t('gitHooks.title')} (pre-commit, commit-msg, pre-push, post-merge)`,
+        title: `${localeState.t('gitHooks.title')} ${localeState.t('assistant.commandPalette.items.openGitHooksSuffix')}`,
         category: 'Tools',
         icon: Anchor,
         action: () => {
@@ -212,49 +214,49 @@
       // Actions
       {
         id: 'smart-sync',
-        title: 'Smart Sync with Remote Upstream',
+        title: localeState.t('assistant.commandPalette.items.smartSync'),
         category: 'Action',
         icon: CloudDownload,
         action: () => { onSmartSync(); onClose(); },
       },
       {
         id: 'git-push',
-        title: 'Git Push / Publish (Push current branch to remote)',
+        title: localeState.t('assistant.commandPalette.items.gitPush'),
         category: 'Action',
         icon: Upload,
         action: () => { onPush?.(); onClose(); },
       },
       {
         id: 'git-pull',
-        title: 'Git Pull (Pull latest changes from remote)',
+        title: localeState.t('assistant.commandPalette.items.gitPull'),
         category: 'Action',
         icon: RefreshCw,
         action: () => { onPull?.(); onClose(); },
       },
       {
         id: 'git-fetch',
-        title: 'Git Fetch (Prune & fetch remote branches)',
+        title: localeState.t('assistant.commandPalette.items.gitFetch'),
         category: 'Action',
         icon: RefreshCw,
         action: () => { onFetch?.(); onClose(); },
       },
       {
         id: 'stage-all',
-        title: 'Stage All Working Tree Changes',
+        title: localeState.t('assistant.commandPalette.items.stageAll'),
         category: 'Action',
         icon: PlusCircle,
         action: () => { onStageAll(); onClose(); },
       },
       {
         id: 'unstage-all',
-        title: 'Unstage All Staged Files',
+        title: localeState.t('assistant.commandPalette.items.unstageAll'),
         category: 'Action',
         icon: Layers,
         action: () => { onUnstageAll(); onClose(); },
       },
       {
         id: 'undo-action',
-        title: 'Time Machine: Undo Last Action',
+        title: localeState.t('assistant.commandPalette.items.undoAction'),
         category: 'Action',
         icon: Undo2,
         shortcut: 'Ctrl + Z',
@@ -262,7 +264,7 @@
       },
       {
         id: 'redo-action',
-        title: 'Time Machine: Redo Action',
+        title: localeState.t('assistant.commandPalette.items.redoAction'),
         category: 'Action',
         icon: Redo2,
         shortcut: 'Ctrl + Shift + Z',
@@ -270,7 +272,7 @@
       },
       {
         id: 'discard-all',
-        title: 'Safe Discard All Working Tree Changes (Saved to Trash)',
+        title: localeState.t('assistant.commandPalette.items.discardAll'),
         category: 'Action',
         icon: ShieldCheck,
         action: () => { onDiscardAll(); onClose(); },
@@ -280,7 +282,7 @@
     if (onOpenStashShelf) {
       list.push({
         id: 'action-stash-shelf',
-        title: 'Visual Stash Shelf: Inspect Diffs & Restore Stashes',
+        title: localeState.t('assistant.commandPalette.items.stashShelf'),
         category: 'Action',
         icon: Archive,
         action: () => { onClose(); onOpenStashShelf(); },
@@ -291,7 +293,7 @@
     for (const b of branches) {
       list.push({
         id: `branch-${b.name}`,
-        title: `Checkout branch: ${b.shorthand}`,
+        title: localeState.t('assistant.commandPalette.items.checkoutBranch', { name: b.shorthand }),
         category: 'Branch',
         icon: GitBranch,
         action: () => { onSelectBranch(b); onClose(); },
@@ -302,10 +304,10 @@
     for (const t of tags) {
       list.push({
         id: `tag-${t.name}`,
-        title: `Jump to tag: ${t.name}`,
+        title: localeState.t('assistant.commandPalette.items.jumpToTag', { name: t.name }),
         category: 'Tag',
         icon: Tag,
-        action: () => { onClose(); },
+        action: () => { onSelectTag?.(t); onClose(); },
       });
     }
 

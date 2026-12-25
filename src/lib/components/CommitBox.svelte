@@ -7,11 +7,13 @@
     GitFork,
     FileText,
     CheckCheck,
+    Bot,
   } from '@lucide/svelte';
   import PreCommitWarningModal, { type RiskyFileItem } from './PreCommitWarningModal.svelte';
   import type { FileStatusItem, SecretFinding } from '../types';
   import { scanStagedSecrets } from '../api';
   import { localeState } from '../state/localeState.svelte';
+  import { modalState } from '../state/modalState.svelte';
 
   const PROTECTED_BRANCHES = new Set(['main', 'master', 'production', 'release']);
 
@@ -21,12 +23,14 @@
     isLoading?: boolean;
     currentBranch?: string;
     repoPath?: string;
+    headCommitSummary?: string;
     stagedFiles?: FileStatusItem[];
     onCommit: (message: string, amend: boolean, noVerify?: boolean) => Promise<void>;
     onStageAll?: () => Promise<void>;
     onCreateBranch?: (baseBranch: string) => void;
     onUnstageFiles?: (files: string[]) => Promise<void>;
     onAddToGitignore?: (pattern: string) => Promise<void>;
+    onOpenAI?: () => void;
   }
 
   let {
@@ -35,12 +39,14 @@
     isLoading = false,
     currentBranch = '',
     repoPath = '',
+    headCommitSummary = '',
     stagedFiles = [],
     onCommit,
     onStageAll,
     onCreateBranch,
     onUnstageFiles,
     onAddToGitignore,
+    onOpenAI,
   }: Props = $props();
 
   let commitType = $state<string>('');
@@ -60,6 +66,30 @@
 
   // Auto-save draft commit message to localStorage
   let lastLoadedRepo = '';
+  $effect(() => {
+    const applied = modalState.aiAppliedCommitMessage;
+    if (applied) {
+      const lines = applied.trim().split('\n');
+      const header = lines[0]?.trim() || '';
+      const body = lines.slice(1).join('\n').trim();
+      const match = header.match(/^(feat|fix|refactor|perf|docs|chore)(?:\(([^)]+)\))?:\s*(.+)$/i);
+      if (match) {
+        commitType = match[1].toLowerCase();
+        commitScope = match[2] || '';
+        commitSubject = match[3];
+      } else {
+        commitType = '';
+        commitScope = '';
+        commitSubject = header;
+      }
+      commitBody = body;
+      if (body) {
+        showBodyInput = true;
+      }
+      modalState.aiAppliedCommitMessage = null;
+    }
+  });
+
   $effect(() => {
     if (repoPath && repoPath !== lastLoadedRepo) {
       lastLoadedRepo = repoPath;
@@ -245,6 +275,21 @@
       handleFormSubmit();
     }
   }
+
+  function handleAmendChange() {
+    if (isAmend && !commitSubject.trim() && headCommitSummary.trim()) {
+      const match = headCommitSummary
+        .trim()
+        .match(/^(feat|fix|refactor|perf|docs|chore)(?:\(([^)]+)\))?:\s*(.+)$/i);
+      if (match) {
+        commitType = match[1].toLowerCase();
+        commitScope = match[2] || '';
+        commitSubject = match[3];
+      } else {
+        commitSubject = headCommitSummary.trim();
+      }
+    }
+  }
 </script>
 
 <div class="border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 p-3 space-y-2.5 font-sans select-none shrink-0 shadow-xs backdrop-blur-md">
@@ -299,6 +344,16 @@
         </button>
       {/each}
     </div>
+
+    <button
+      type="button"
+      onclick={() => (onOpenAI ? onOpenAI() : (modalState.showAIModal = true))}
+      class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-purple-300 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+      title={localeState.t('toolbar.aiAssistant')}
+    >
+      <Bot class="w-3 h-3" />
+      <span>AI</span>
+    </button>
   </div>
 
   <!-- Message Fields: Scope & Subject -->
@@ -348,6 +403,7 @@
         <input
           type="checkbox"
           bind:checked={isAmend}
+          onchange={handleAmendChange}
           class="w-3.5 h-3.5 rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-cyan-500 focus:ring-0 focus:outline-none cursor-pointer"
         />
         <span class="flex items-center gap-1">

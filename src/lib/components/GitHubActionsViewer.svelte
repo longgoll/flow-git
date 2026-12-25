@@ -185,8 +185,9 @@
       // ignore
     }
 
-    // Auto-polling every 8 seconds if there are active builds
+    // Auto-polling every 8 seconds if there are active builds and tab is visible
     autoRefreshTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       const hasActiveRuns = workflowRuns.some(
         (r) => r.status === 'in_progress' || r.status === 'queued'
       );

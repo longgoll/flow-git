@@ -59,6 +59,7 @@ export const explorer: typeof viExplorer = {
     dragSplitterTooltip: "Drag to resize Explorer width",
     expandTreeTooltip: "Expand file tree (Ctrl + B)",
     unsavedBadge: "● Unsaved",
+    unsavedConfirm: "File \"{path}\" has unsaved changes. Discard changes and switch file?",
     previewMode: "Preview",
     previewModeTooltip: "Preview mode (Read-only)",
     editMode: "Edit",

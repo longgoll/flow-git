@@ -48,6 +48,9 @@
     onAddToGitignore?: (pattern: string) => Promise<void>;
     onGenerateGitignore?: () => Promise<void>;
     onGoToGraph?: () => void;
+    onOpenConflictResolver?: () => void;
+    onOpenAI?: () => void;
+    headCommitSummary?: string;
   }
 
   let {
@@ -78,6 +81,9 @@
     onAddToGitignore,
     onGenerateGitignore,
     onGoToGraph,
+    onOpenConflictResolver,
+    onOpenAI,
+    headCommitSummary = '',
   }: Props = $props();
 
   let fileSearchQuery = $state('');
@@ -395,6 +401,7 @@
         {onAddToGitignore}
         {onGenerateGitignore}
         {onGoToGraph}
+        {onOpenConflictResolver}
       />
 
       <CommitBox
@@ -403,11 +410,13 @@
         stagedFiles={status?.staged || []}
         {currentBranch}
         {repoPath}
+        {headCommitSummary}
         isLoading={isCommitLoading}
         {onCommit}
         {onStageAll}
         {onCreateBranch}
         {onAddToGitignore}
+        {onOpenAI}
         onUnstageFiles={async (files) => {
           for (const f of files) {
             await onUnstageFile(f);

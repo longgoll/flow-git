@@ -57,6 +57,7 @@ export const explorer = {
     dragSplitterTooltip: "Kéo để thay đổi độ rộng cột Explorer",
     expandTreeTooltip: "Mở rộng cây thư mục (Ctrl + B)",
     unsavedBadge: "● Chưa lưu",
+    unsavedConfirm: "Tệp \"{path}\" có thay đổi chưa lưu. Bạn có chắc muốn chuyển tệp và bỏ các thay đổi đó?",
     previewMode: "Preview",
     previewModeTooltip: "Chế độ chỉ xem (Preview Mode)",
     editMode: "Edit",

@@ -65,6 +65,12 @@ describe('handleAppKeydown', () => {
 
     handleAppKeydown(makeEvent({ key: ' ', targetTag: 'DIV' }), handlers);
     expect(spies.onStageOrUnstageSelected).toHaveBeenCalledTimes(1);
+
+    handleAppKeydown(makeEvent({ key: ' ', targetTag: 'BUTTON' }), handlers);
+    expect(spies.onStageOrUnstageSelected).toHaveBeenCalledTimes(1);
+
+    handleAppKeydown(makeEvent({ key: '3', ctrlKey: true }), handlers);
+    expect(spies.onChangeViewMode).toHaveBeenCalledWith('pr');
   });
 
   it('respects input focus for Undo/Redo and Space', () => {

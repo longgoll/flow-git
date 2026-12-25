@@ -198,6 +198,14 @@
   }
 </script>
 
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && isMaximized && onToggleMaximize) {
+      onToggleMaximize();
+    }
+  }}
+/>
+
 <div class="h-full bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800/80 flex flex-col font-sans overflow-hidden text-zinc-900 dark:text-zinc-100 select-none">
   {#if isLoading}
     <div class="h-full flex items-center justify-center text-zinc-500 text-xs gap-2">

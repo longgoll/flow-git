@@ -10,7 +10,6 @@
     Tag,
     Archive,
     Plus,
-    RefreshCw,
     Trash2,
     CloudUpload,
     Workflow,
@@ -85,7 +84,7 @@
     onCreateBranchFromTag,
     onOpenReleases,
     onCreatePullRequest,
-    onCloseSidebar,
+    onCloseSidebar: _onCloseSidebar,
     onOpenStashShelf,
     onOpenActions,
     isPushing = false,
@@ -223,10 +222,10 @@
       <!-- Branches Tab -->
       <button
         onclick={() => handleSelectRailTab('branches')}
-        class="relative p-2 rounded-lg transition-all cursor-pointer group {activeRailTab === 'branches' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+        class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {activeRailTab === 'branches' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
         title="{localeState.t('sidebar.tabBranches')} ({branches.length})"
       >
-        <GitBranch class="w-4 h-4 transition-transform group-hover:scale-110" />
+        <GitBranch class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
         {#if activeRailTab === 'branches' && !isPanelCollapsed}
           <span class="absolute left-0 top-1.5 bottom-1.5 w-0.75 bg-cyan-600 dark:bg-cyan-400 rounded-r"></span>
         {/if}
@@ -235,10 +234,10 @@
       <!-- Remotes Tab -->
       <button
         onclick={() => handleSelectRailTab('remotes')}
-        class="relative p-2 rounded-lg transition-all cursor-pointer group {activeRailTab === 'remotes' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+        class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {activeRailTab === 'remotes' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
         title="{localeState.t('sidebar.tabRemotes')} ({remotes.length})"
       >
-        <Globe class="w-4 h-4 transition-transform group-hover:scale-110" />
+        <Globe class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
         {#if remotes.length > 0}
           <span class="absolute top-1 right-1 px-1 min-w-3.5 h-3.5 flex items-center justify-center rounded-full bg-cyan-600 dark:bg-cyan-500 text-[9px] font-mono font-bold text-white leading-none">
             {remotes.length}
@@ -252,10 +251,10 @@
       <!-- Tags Tab -->
       <button
         onclick={() => handleSelectRailTab('tags')}
-        class="relative p-2 rounded-lg transition-all cursor-pointer group {activeRailTab === 'tags' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+        class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {activeRailTab === 'tags' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
         title="{localeState.t('sidebar.tabTags')} ({tags.length})"
       >
-        <Tag class="w-4 h-4 transition-transform group-hover:scale-110" />
+        <Tag class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
         {#if tags.length > 0}
           <span class="absolute top-1 right-1 px-1 min-w-3.5 h-3.5 flex items-center justify-center rounded-full bg-amber-500 dark:bg-amber-400 text-[9px] font-mono font-bold text-white dark:text-zinc-950 leading-none">
             {tags.length}
@@ -269,10 +268,10 @@
       <!-- Stashes Tab -->
       <button
         onclick={() => handleSelectRailTab('stashes')}
-        class="relative p-2 rounded-lg transition-all cursor-pointer group {activeRailTab === 'stashes' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+        class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {activeRailTab === 'stashes' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
         title="{localeState.t('sidebar.tabStashes')} ({stashes.length})"
       >
-        <Archive class="w-4 h-4 transition-transform group-hover:scale-110" />
+        <Archive class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
         {#if stashes.length > 0}
           <span class="absolute top-1 right-1 px-1 min-w-3.5 h-3.5 flex items-center justify-center rounded-full bg-amber-500 dark:bg-amber-400 text-[9px] font-mono font-bold text-white dark:text-zinc-950 leading-none">
             {stashes.length}
@@ -286,10 +285,10 @@
       <!-- Worktrees Tab -->
       <button
         onclick={() => handleSelectRailTab('worktrees')}
-        class="relative p-2 rounded-lg transition-all cursor-pointer group {activeRailTab === 'worktrees' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+        class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {activeRailTab === 'worktrees' && !isPanelCollapsed ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
         title="{localeState.t('sidebar.tabWorktrees')} ({worktrees.length})"
       >
-        <FolderGit2 class="w-4 h-4 transition-transform group-hover:scale-110" />
+        <FolderGit2 class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
         {#if worktrees.length > 1}
           <span class="absolute top-1 right-1 px-1 min-w-3.5 h-3.5 flex items-center justify-center rounded-full bg-purple-500 dark:bg-purple-400 text-[9px] font-mono font-bold text-white leading-none">
             {worktrees.length}
@@ -304,10 +303,10 @@
       {#if onOpenActions}
         <button
           onclick={onOpenActions}
-          class="relative p-2 rounded-lg transition-all cursor-pointer group {viewMode === 'actions' ? 'bg-violet-500/10 text-violet-600 dark:text-violet-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
+          class="relative p-2 rounded-lg transition-all active:scale-95 cursor-pointer group {viewMode === 'actions' ? 'bg-violet-500/10 text-violet-600 dark:text-violet-400 font-bold shadow-xs' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900'}"
           title={localeState.t('toolbar.viewModes.actionsTitle')}
         >
-          <Workflow class="w-4 h-4 transition-transform group-hover:scale-110" />
+          <Workflow class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
           {#if viewMode === 'actions'}
             <span class="absolute left-0 top-1.5 bottom-1.5 w-0.75 bg-violet-600 dark:bg-violet-400 rounded-r"></span>
           {/if}
@@ -319,13 +318,13 @@
     <div class="w-full px-1 flex flex-col items-center">
       <button
         onclick={togglePanelCollapse}
-        class="p-2 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+        class="group p-2 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900 transition-all active:scale-95 cursor-pointer"
         title={isPanelCollapsed ? localeState.t('sidebar.expandPanel') : localeState.t('sidebar.collapsePanel')}
       >
         {#if isPanelCollapsed}
-          <PanelLeft class="w-4 h-4" />
+          <PanelLeft class="w-4 h-4 flow-btn-icon group-hover:translate-x-0.5" />
         {:else}
-          <PanelLeftClose class="w-4 h-4" />
+          <PanelLeftClose class="w-4 h-4 flow-btn-icon group-hover:-translate-x-0.5" />
         {/if}
       </button>
     </div>
@@ -341,15 +340,6 @@
             <FolderGit2 class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
             <span class="truncate font-semibold text-zinc-900 dark:text-zinc-100">{repoSummary?.name || localeState.t('sidebar.noRepo')}</span>
           </div>
-          {#if onCloseSidebar}
-            <button
-              onclick={onCloseSidebar}
-              class="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors cursor-pointer"
-              title={localeState.t('sidebar.collapseSidebar')}
-            >
-              <PanelLeftClose class="w-3.5 h-3.5" />
-            </button>
-          {/if}
         </div>
         {#if repoSummary}
           <div class="mt-0.5 text-[10px] text-zinc-500 truncate font-mono">
@@ -392,28 +382,19 @@
             {#if onCreateBranch}
               <button
                 onclick={onCreateBranch}
-                class="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                class="group p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all active:scale-90 cursor-pointer"
                 title={localeState.t('sidebar.createBranch')}
               >
-                <Plus class="w-3.5 h-3.5" />
-              </button>
-            {/if}
-            {#if onFetchPrune}
-              <button
-                onclick={onFetchPrune}
-                class="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
-                title={localeState.t('sidebar.fetchPruneAll')}
-              >
-                <RefreshCw class="w-3.5 h-3.5" />
+                <Plus class="w-3.5 h-3.5 flow-btn-icon group-hover:rotate-90" />
               </button>
             {/if}
             {#if onCleanMergedBranches}
               <button
                 onclick={onCleanMergedBranches}
-                class="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                class="group p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-all active:scale-90 cursor-pointer"
                 title={localeState.t('sidebar.cleanMergedBranches')}
               >
-                <Trash2 class="w-3.5 h-3.5" />
+                <Trash2 class="w-3.5 h-3.5 flow-btn-icon group-hover:-rotate-12" />
               </button>
             {/if}
           {:else if activeRailTab === 'remotes'}

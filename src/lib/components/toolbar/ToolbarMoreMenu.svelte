@@ -85,10 +85,10 @@
 <div class="relative tools-menu-container">
   <button
     onclick={onToggleToolsMenu}
-    class="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent hover:border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer {showToolsMenu ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-zinc-300 dark:border-zinc-700' : ''}"
+    class="group p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent hover:border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all active:scale-95 cursor-pointer {showToolsMenu ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-zinc-300 dark:border-zinc-700' : ''}"
     title="More Git Tools, Guides & Settings"
   >
-    <MoreHorizontal class="w-4 h-4" />
+    <MoreHorizontal class="w-4 h-4 flow-btn-icon group-hover:scale-110" />
   </button>
 
   {#if showToolsMenu}

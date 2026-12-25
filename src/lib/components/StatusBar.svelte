@@ -99,7 +99,7 @@
 <!-- Operation Log Panel (slides up above footer) -->
 {#if isLogPanelOpen}
   <div
-    class="border-t border-zinc-200 dark:border-zinc-700/60 bg-zinc-50 dark:bg-zinc-900 flex flex-col overflow-hidden shrink-0"
+    class="border-t border-zinc-200 dark:border-zinc-700/60 bg-zinc-50 dark:bg-zinc-900 flex flex-col overflow-hidden shrink-0 animate-in slide-in-from-bottom-2 fade-in duration-150"
     style="height: {panelHeight}px;"
   >
     <!-- Drag handle -->

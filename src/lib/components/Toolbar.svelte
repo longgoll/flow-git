@@ -175,13 +175,13 @@
     {#if onToggleSidebar}
       <button
         onclick={onToggleSidebar}
-        class="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-850 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer shrink-0"
+        class="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-850 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all active:scale-95 cursor-pointer shrink-0 group"
         title={isSidebarOpen ? localeState.t('toolbar.collapseSidebar') : localeState.t('toolbar.expandSidebar')}
       >
         {#if isSidebarOpen}
-          <PanelLeftClose class="w-4 h-4" />
+          <PanelLeftClose class="w-4 h-4 flow-btn-icon group-hover:-translate-x-0.5" />
         {:else}
-          <PanelLeft class="w-4 h-4" />
+          <PanelLeft class="w-4 h-4 flow-btn-icon group-hover:translate-x-0.5" />
         {/if}
       </button>
     {/if}

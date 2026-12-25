@@ -348,10 +348,10 @@
     <button
       type="button"
       onclick={() => (onOpenAI ? onOpenAI() : (modalState.showAIModal = true))}
-      class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-purple-300 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+      class="group px-1.5 py-0.5 rounded text-[10px] font-mono border border-purple-300 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center gap-1 cursor-pointer transition-all active:scale-95 shrink-0"
       title={localeState.t('toolbar.aiAssistant')}
     >
-      <Bot class="w-3 h-3" />
+      <Bot class="w-3 h-3 flow-btn-icon group-hover:rotate-12 group-hover:scale-110" />
       <span>AI</span>
     </button>
   </div>
@@ -430,20 +430,20 @@
       type="button"
       onclick={() => handleFormSubmit()}
       disabled={isLoading || (!fullMessage.trim()) || (stagedCount === 0 && !isAmend && !canSmartStageAndCommit) || (isProtected && !bypassSafetyShield)}
-      class="px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 shadow-md active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 {canSmartStageAndCommit ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white' : isProtected && !bypassSafetyShield ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-600/20'}"
+      class="group px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 {canSmartStageAndCommit ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white' : isProtected && !bypassSafetyShield ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-600/20'}"
       title={canSmartStageAndCommit ? localeState.t('workingTree.commitBox.stageAllAndCommitTooltip') : isProtected && !bypassSafetyShield ? localeState.t('workingTree.commitBox.protectedBranchTooltip') : localeState.t('workingTree.commitBox.ctrlEnterTip')}
     >
       {#if isLoading}
         <div class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
         <span>{localeState.t('workingTree.commitBox.committing')}</span>
       {:else if isAmend}
-        <GitCommitHorizontal class="w-3.5 h-3.5" />
+        <GitCommitHorizontal class="w-3.5 h-3.5 flow-btn-icon group-hover:scale-110" />
         <span>{localeState.t('workingTree.commitBox.amendCommit')}</span>
       {:else if stagedCount === 0 && canSmartStageAndCommit}
-        <CheckCheck class="w-3.5 h-3.5" />
+        <CheckCheck class="w-3.5 h-3.5 flow-btn-icon group-hover:scale-110" />
         <span>{localeState.t('workingTree.commitBox.stageAllAndCommit')}</span>
       {:else}
-        <GitCommitHorizontal class="w-3.5 h-3.5" />
+        <GitCommitHorizontal class="w-3.5 h-3.5 flow-btn-icon group-hover:translate-x-0.5" />
         <span>{localeState.t('workingTree.commitBox.commitWithCount', { count: stagedCount })}</span>
       {/if}
     </button>

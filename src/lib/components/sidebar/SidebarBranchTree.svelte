@@ -1,13 +1,10 @@
 <script lang="ts">
   import {
-    GitBranch,
-    Globe,
     ChevronDown,
     ChevronRight,
     Check,
     RefreshCw,
     Lock,
-    Plus,
     CloudUpload,
     Upload,
     MoreVertical,
@@ -55,7 +52,7 @@
     onPublishBranch,
     onPushBranch,
     onFetchPrune,
-    onCreateBranch,
+    onCreateBranch: _onCreateBranch,
     onOpenContextMenu,
     isProtectedBranch,
   }: Props = $props();
@@ -192,31 +189,14 @@
       onclick={() => (showLocalBranches = !showLocalBranches)}
       class="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0 text-left"
     >
-      <GitBranch class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {#if showLocalBranches}
+        <ChevronDown class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {:else}
+        <ChevronRight class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {/if}
       <span class="truncate whitespace-nowrap">{localeState.t('sidebar.localBranches')}</span>
       <span class="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono shrink-0">({localBranches.length})</span>
     </button>
-    <div class="flex items-center gap-0.5 shrink-0">
-      {#if onCreateBranch}
-        <button
-          onclick={(e) => { e.stopPropagation(); onCreateBranch(); }}
-          class="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer"
-          title={localeState.t('sidebar.createBranch')}
-        >
-          <Plus class="w-3.5 h-3.5" />
-        </button>
-      {/if}
-      <button
-        onclick={() => (showLocalBranches = !showLocalBranches)}
-        class="p-0.5 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 cursor-pointer"
-      >
-        {#if showLocalBranches}
-          <ChevronDown class="w-3.5 h-3.5" />
-        {:else}
-          <ChevronRight class="w-3.5 h-3.5" />
-        {/if}
-      </button>
-    </div>
   </div>
 
   {#if showLocalBranches}
@@ -371,7 +351,11 @@
       onclick={() => (showRemoteBranches = !showRemoteBranches)}
       class="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0 text-left"
     >
-      <Globe class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {#if showRemoteBranches}
+        <ChevronDown class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {:else}
+        <ChevronRight class="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      {/if}
       <span class="truncate whitespace-nowrap">{localeState.t('sidebar.remoteBranches')}</span>
       <span class="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono shrink-0">({remoteBranches.length})</span>
     </button>
@@ -379,22 +363,12 @@
       {#if onFetchPrune}
         <button
           onclick={(e) => { e.stopPropagation(); onFetchPrune(); }}
-          class="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-purple-600 dark:hover:text-purple-300 transition-colors cursor-pointer"
+          class="group/fetch p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-purple-600 dark:hover:text-purple-300 transition-all active:scale-90 cursor-pointer"
           title={localeState.t('sidebar.fetchPruneTooltip')}
         >
-          <RefreshCw class="w-3 h-3" />
+          <RefreshCw class="w-3 h-3 flow-btn-icon group-hover/fetch:rotate-45" />
         </button>
       {/if}
-      <button
-        onclick={() => (showRemoteBranches = !showRemoteBranches)}
-        class="p-0.5 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 cursor-pointer"
-      >
-        {#if showRemoteBranches}
-          <ChevronDown class="w-3.5 h-3.5" />
-        {:else}
-          <ChevronRight class="w-3.5 h-3.5" />
-        {/if}
-      </button>
     </div>
   </div>
 
@@ -443,10 +417,10 @@
               {/if}
             {/if}
 
-            <!-- Protected indicator -->
+            <!-- Protected indicator (subtle on hover) -->
             {#if isProtectedBranch(branch)}
               <div
-                class="p-0.5 text-purple-600/70 dark:text-purple-400/60 shrink-0"
+                class="opacity-0 group-hover:opacity-70 p-0.5 text-zinc-400 dark:text-zinc-500 transition-opacity shrink-0"
                 title={localeState.t('sidebar.protectedUpstreamBranchTitle')}
               >
                 <Lock class="w-3 h-3" />

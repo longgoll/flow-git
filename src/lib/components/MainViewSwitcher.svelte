@@ -124,6 +124,8 @@
   }
 </script>
 
+{#key viewMode}
+<div class="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden flow-view-enter">
 {#if viewMode === 'graph'}
   {#if layoutMode === 'three-column'}
     <ThreeColumnLayout
@@ -539,3 +541,5 @@
     />
   {/await}
 {/if}
+</div>
+{/key}

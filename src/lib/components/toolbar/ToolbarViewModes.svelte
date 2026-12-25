@@ -69,20 +69,20 @@
   <!-- 1. PINNED TAB: Graph -->
   <button
     onclick={() => onChangeViewMode('graph')}
-    class="px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer {viewMode === 'graph' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
+    class="group px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all active:scale-95 cursor-pointer {viewMode === 'graph' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
     title={localeState.t('toolbar.viewModes.graphTitle')}
   >
-    <GitGraph class="w-3.5 h-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+    <GitGraph class="w-3.5 h-3.5 shrink-0 text-cyan-600 dark:text-cyan-400 flow-btn-icon group-hover:scale-110" />
     <span class="hidden xl:inline">{localeState.t('toolbar.viewModes.graph')}</span>
   </button>
 
   <!-- 2. PINNED TAB: Changes (Working Tree) -->
   <button
     onclick={() => onChangeViewMode('changes')}
-    class="px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer {viewMode === 'changes' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
+    class="group px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all active:scale-95 cursor-pointer {viewMode === 'changes' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
     title={localeState.t('toolbar.viewModes.changesTitle')}
   >
-    <Layers class="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
+    <Layers class="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-400 flow-btn-icon group-hover:scale-110" />
     <span class="{viewMode === 'changes' ? 'inline' : 'hidden xl:inline'} text-[11px]">{localeState.t('toolbar.viewModes.changes')}</span>
     {#if dirtyFilesCount > 0 || stagedFilesCount > 0}
       <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {stagedFilesCount > 0 ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 dark:border-emerald-500/40 font-bold' : 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 dark:border-amber-500/40 font-bold'}">
@@ -94,11 +94,11 @@
   <!-- 3. PINNED TAB: GitHub PRs -->
   <button
     onclick={() => onChangeViewMode('pr')}
-    class="px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer relative {viewMode === 'pr' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
+    class="group px-2 py-1 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all active:scale-95 cursor-pointer relative {viewMode === 'pr' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs font-semibold border border-zinc-200 dark:border-zinc-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
     title={openPRCount > 0 ? `Pull Requests (${localeState.t('toolbar.viewModes.prsOpen', { count: openPRCount })})` : localeState.t('toolbar.viewModes.prsTitle')}
   >
     <div class="relative flex items-center shrink-0">
-      <GitPullRequest class="w-3.5 h-3.5 shrink-0 {openPRCount > 0 && viewMode !== 'pr' ? 'text-amber-500 dark:text-amber-400' : 'text-violet-500 dark:text-violet-400'}" />
+      <GitPullRequest class="w-3.5 h-3.5 shrink-0 flow-btn-icon group-hover:scale-110 {openPRCount > 0 && viewMode !== 'pr' ? 'text-amber-500 dark:text-amber-400' : 'text-violet-500 dark:text-violet-400'}" />
       {#if openPRCount > 0}
         <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-900 animate-pulse {viewMode === 'pr' ? 'hidden' : 'sm:hidden'}"></span>
       {/if}

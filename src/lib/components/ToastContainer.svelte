@@ -57,7 +57,7 @@
     >
       <!-- Icon -->
       <div class="shrink-0 mt-0.5">
-        <cfg.icon class="w-4 h-4 {cfg.iconColor}" />
+        <cfg.icon class="w-4 h-4 {cfg.iconColor} flow-icon-pop" />
       </div>
 
       <!-- Content -->
@@ -79,11 +79,11 @@
                 item.action?.onClick();
                 toast.dismiss(item.id);
               }}
-              class="px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs {item.action.variant === 'danger'
-                ? 'bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 dark:hover:bg-rose-800 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-600/50'
-                : 'bg-cyan-100 dark:bg-cyan-500/20 hover:bg-cyan-200 dark:hover:bg-cyan-500/30 text-cyan-800 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-500/40 hover:scale-102 active:scale-98'}"
+              class="group px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs {item.action.variant === 'danger'
+                ? 'bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 dark:hover:bg-rose-800 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-600/50 active:scale-95'
+                : 'bg-cyan-100 dark:bg-cyan-500/20 hover:bg-cyan-200 dark:hover:bg-cyan-500/30 text-cyan-800 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-500/40 hover:scale-102 active:scale-95'}"
             >
-              <RotateCcw class="w-3 h-3 text-cyan-600 dark:text-cyan-300" />
+              <RotateCcw class="w-3 h-3 text-cyan-600 dark:text-cyan-300 flow-btn-icon group-hover:-rotate-45" />
               <span>{item.action.label}</span>
             </button>
           </div>

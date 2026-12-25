@@ -105,3 +105,99 @@
 .glow-emerald {
   box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
 }
+
+/* Micro-interactions & Smooth View Transitions (GPU-composited) */
+@keyframes flow-view-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes flow-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes flow-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--flow-enter-y, 0px), 0) scale(var(--flow-enter-scale, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.flow-view-enter {
+  animation: flow-view-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flow-icon-pop {
+  animation: flow-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tailwind v4 lightweight enter utilities used across modals & popovers */
+.animate-in {
+  animation: flow-fade-in var(--flow-enter-duration, 160ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fade-in,
+.fade-in-80 {
+  --flow-enter-y: 0px;
+  --flow-enter-scale: 1;
+}
+.zoom-in-95 {
+  --flow-enter-scale: 0.95;
+}
+.slide-in-from-top,
+.slide-in-from-top-1 {
+  --flow-enter-y: -6px;
+}
+.slide-in-from-bottom-2,
+.slide-in-from-bottom-3 {
+  --flow-enter-y: 10px;
+}
+.duration-100 {
+  --flow-enter-duration: 100ms;
+}
+.duration-150 {
+  --flow-enter-duration: 150ms;
+}
+.duration-200 {
+  --flow-enter-duration: 200ms;
+}
+
+/* Tactile icon click feedback */
+.flow-btn-icon {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:active .flow-btn-icon,
+.group:active .flow-btn-icon {
+  transform: scale(0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-view-enter,
+  .flow-icon-pop,
+  .animate-in {
+    animation: none !important;
+  }
+  .flow-btn-icon {
+    transition: none !important;
+  }
+}

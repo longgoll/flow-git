@@ -85,15 +85,15 @@
       <button
         type="button"
         onclick={onTogglePanel}
-        class="p-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+        class="group p-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all active:scale-95 cursor-pointer shrink-0"
         title={isPanelCollapsed
           ? localeState.t('workingTree.expandPanel')
           : localeState.t('workingTree.collapsePanel')}
       >
         {#if isPanelCollapsed}
-          <PanelLeftOpen class="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+          <PanelLeftOpen class="w-4 h-4 text-cyan-600 dark:text-cyan-400 flow-btn-icon group-hover:translate-x-0.5" />
         {:else}
-          <PanelLeftClose class="w-4 h-4" />
+          <PanelLeftClose class="w-4 h-4 flow-btn-icon group-hover:-translate-x-0.5" />
         {/if}
       </button>
     {/if}
@@ -245,10 +245,10 @@
               {#if onUnstageFile}
                 <button
                   onclick={onUnstageFile}
-                  class="px-2.5 py-1 rounded bg-white dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-800 dark:hover:text-amber-300 hover:border-amber-300 dark:hover:border-amber-700/50 border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 text-[11px] flex items-center gap-1 cursor-pointer transition-all whitespace-nowrap"
+                  class="group px-2.5 py-1 rounded bg-white dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-800 dark:hover:text-amber-300 hover:border-amber-300 dark:hover:border-amber-700/50 border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 text-[11px] flex items-center gap-1 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
                   title={localeState.t('diff.unstageFile')}
                 >
-                  <Minus class="w-3 h-3 text-amber-500 dark:text-amber-400 shrink-0" />
+                  <Minus class="w-3 h-3 text-amber-500 dark:text-amber-400 shrink-0 flow-btn-icon group-hover:scale-110" />
                   <span class="hidden @[980px]:inline">{localeState.t('diff.unstageFile')}</span>
                 </button>
               {/if}
@@ -256,20 +256,20 @@
               {#if onStageFile}
                 <button
                   onclick={onStageFile}
-                  class="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-center gap-1 font-medium cursor-pointer transition-all whitespace-nowrap"
+                  class="group px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-center gap-1 font-medium cursor-pointer transition-all active:scale-95 whitespace-nowrap"
                   title={localeState.t('diff.stageFile')}
                 >
-                  <Plus class="w-3 h-3 shrink-0" />
+                  <Plus class="w-3 h-3 shrink-0 flow-btn-icon group-hover:rotate-90" />
                   <span class="hidden @[980px]:inline">{localeState.t('diff.stageFile')}</span>
                 </button>
               {/if}
               {#if onDiscardFile}
                 <button
                   onclick={onDiscardFile}
-                  class="p-1 rounded bg-white dark:bg-zinc-900 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 text-[11px] cursor-pointer transition-all shrink-0"
+                  class="group p-1 rounded bg-white dark:bg-zinc-900 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 text-[11px] cursor-pointer transition-all active:scale-95 shrink-0"
                   title={localeState.t('diff.discardFileTooltip')}
                 >
-                  <Trash2 class="w-3.5 h-3.5" />
+                  <Trash2 class="w-3.5 h-3.5 flow-btn-icon group-hover:-rotate-12" />
                 </button>
               {/if}
             {/if}
@@ -282,14 +282,14 @@
           </span>
           <button
             onclick={onCopyFullFile}
-            class="px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-2xs whitespace-nowrap"
+            class="group px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-2xs whitespace-nowrap"
             title={localeState.t('diff.copyFullFileTooltip')}
           >
             {#if copiedFullContent}
-              <Check class="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <Check class="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 flow-icon-pop" />
               <span class="hidden @[780px]:inline text-emerald-600 dark:text-emerald-400">{localeState.t('common.copied')}</span>
             {:else}
-              <Copy class="w-3 h-3 shrink-0" />
+              <Copy class="w-3 h-3 shrink-0 flow-btn-icon group-hover:scale-110" />
               <span class="hidden @[780px]:inline">{localeState.t('common.copy')}</span>
             {/if}
           </button>
@@ -301,13 +301,13 @@
       <button
         type="button"
         onclick={() => (isMaximized = !isMaximized)}
-        class="p-1 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer transition-colors shrink-0 shadow-2xs"
+        class="group p-1 rounded-md bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer transition-all active:scale-95 shrink-0 shadow-2xs"
         title={isMaximized ? localeState.t('workingTree.restoreDiff') : localeState.t('workingTree.maximizeDiff')}
       >
         {#if isMaximized}
-          <Minimize2 class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+          <Minimize2 class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 flow-btn-icon group-hover:scale-90" />
         {:else}
-          <Maximize2 class="w-3.5 h-3.5" />
+          <Maximize2 class="w-3.5 h-3.5 flow-btn-icon group-hover:scale-110" />
         {/if}
       </button>
     </div>

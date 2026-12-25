@@ -49,7 +49,7 @@
     class="flex items-center gap-1 p-1.5 rounded-md text-xs transition-all cursor-pointer group disabled:opacity-50 shrink-0 font-medium {isBehind ? 'bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-600/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/80 shadow-xs ring-1 ring-amber-400/30 dark:ring-amber-500/20' : 'bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-cyan-600 dark:hover:text-cyan-300'}"
     title={isBehind ? localeState.t('toolbar.smartSyncBehindTooltip', { count: currentBranch?.behind_count ?? 0, upstream: currentBranch?.upstream_name || 'origin' }) : localeState.t('toolbar.smartSyncTooltip')}
   >
-    <CloudDownload class="w-3.5 h-3.5 transition-transform group-hover:scale-105 {isBehind ? 'text-amber-600 dark:text-amber-400 animate-pulse' : 'text-cyan-600 dark:text-cyan-400'} {isSyncing ? 'animate-bounce' : ''}" />
+    <CloudDownload class="w-3.5 h-3.5 flow-btn-icon group-hover:translate-y-0.5 {isBehind ? 'text-amber-600 dark:text-amber-400 animate-pulse' : 'text-cyan-600 dark:text-cyan-400'} {isSyncing ? 'animate-bounce' : ''}" />
     {#if isBehind}
       <span class="flex items-center text-[10px] font-bold text-amber-600 dark:text-amber-400 font-mono">
         ↓{currentBranch?.behind_count}
@@ -67,21 +67,21 @@
       class="flex items-center gap-1 px-2 py-1 rounded-md bg-cyan-100 dark:bg-cyan-950/80 hover:bg-cyan-200 dark:hover:bg-cyan-900 border border-cyan-300 dark:border-cyan-600/50 text-xs text-cyan-800 dark:text-cyan-300 hover:text-cyan-950 dark:hover:text-white transition-all cursor-pointer group shadow-sm disabled:opacity-50 shrink-0 font-medium"
       title={localeState.t('toolbar.publishBranchTooltip', { branch: currentBranch.shorthand })}
     >
-      <CloudUpload class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform {isPushing ? 'animate-bounce' : ''}" />
+      <CloudUpload class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 flow-btn-icon group-hover:-translate-y-0.5 {isPushing ? 'animate-bounce' : ''}" />
       <span class="text-[11px] font-semibold">{isPushing ? localeState.t('toolbar.publishing') : localeState.t('toolbar.publish')}</span>
     </button>
   {:else}
     <button
       onclick={onPush}
       disabled={isPushing || (currentBranch && currentBranch.ahead_count === 0)}
-      class="flex items-center gap-1 p-1.5 rounded-md border text-xs transition-all {currentBranch && currentBranch.ahead_count > 0
+      class="group flex items-center gap-1 p-1.5 rounded-md border text-xs transition-all active:scale-95 {currentBranch && currentBranch.ahead_count > 0
         ? 'bg-emerald-100 dark:bg-emerald-950/80 hover:bg-emerald-200 dark:hover:bg-emerald-900 border-emerald-300 dark:border-emerald-600/50 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white cursor-pointer shadow-xs font-medium'
         : 'bg-zinc-100/60 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800/60 text-zinc-400 dark:text-zinc-500 cursor-not-allowed opacity-40'} disabled:opacity-40 shrink-0"
       title={currentBranch && currentBranch.ahead_count > 0
         ? localeState.t('toolbar.pushAheadTooltip', { count: currentBranch.ahead_count, upstream: currentBranch?.upstream_name || 'remote' })
         : localeState.t('toolbar.pushSyncedTooltip')}
     >
-      <Upload class="w-3.5 h-3.5 {currentBranch && currentBranch.ahead_count > 0 ? 'text-emerald-600 dark:text-emerald-400 group-hover:scale-105' : 'text-zinc-400 dark:text-zinc-500'} transition-transform {isPushing ? 'animate-bounce' : ''}" />
+      <Upload class="w-3.5 h-3.5 {currentBranch && currentBranch.ahead_count > 0 ? 'text-emerald-600 dark:text-emerald-400 group-hover:-translate-y-0.5' : 'text-zinc-400 dark:text-zinc-500'} flow-btn-icon {isPushing ? 'animate-bounce' : ''}" />
       {#if currentBranch && currentBranch.ahead_count > 0}
         <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-600 text-white font-bold">
           {currentBranch.ahead_count}
@@ -98,7 +98,7 @@
     class="flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-100 dark:bg-indigo-950/70 hover:bg-indigo-200 dark:hover:bg-indigo-900 border border-indigo-300 dark:border-indigo-500/40 text-xs text-indigo-800 dark:text-indigo-200 hover:text-indigo-950 dark:hover:text-white transition-all cursor-pointer shadow-xs group shrink-0"
     title={localeState.t('toolbar.publishToGithubTooltip')}
   >
-    <CloudUpload class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
+    <CloudUpload class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 flow-btn-icon group-hover:-translate-y-0.5" />
     <span class="font-medium text-[11px] hidden sm:inline">{localeState.t('toolbar.publishToGithub')}</span>
   </button>
 {/if}
@@ -107,10 +107,10 @@
 <button
   onclick={onRefresh}
   disabled={isLoading}
-  class="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent hover:border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+  class="group p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent hover:border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
   title={localeState.t('toolbar.refreshRepo')}
 >
-  <RefreshCw class="w-3.5 h-3.5 {isLoading ? 'animate-spin text-cyan-500 dark:text-cyan-400' : ''}" />
+  <RefreshCw class="w-3.5 h-3.5 flow-btn-icon group-hover:rotate-45 {isLoading ? 'animate-spin text-cyan-500 dark:text-cyan-400' : ''}" />
 </button>
 
 <!-- Active Hotfix Banner (Only when hotfix branch is actively checked out) -->

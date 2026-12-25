@@ -57,10 +57,10 @@
           e.stopPropagation();
           onPrimaryAction();
         }}
-        class="p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-800 dark:hover:text-amber-300 text-zinc-600 dark:text-zinc-400 cursor-pointer"
+        class="group/btn p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-800 dark:hover:text-amber-300 text-zinc-600 dark:text-zinc-400 transition-all active:scale-90 cursor-pointer"
         title={localeState.t('workingTree.unstageFile')}
       >
-        <Minus class="w-3 h-3" />
+        <Minus class="w-3 h-3 flow-btn-icon group-hover/btn:scale-110" />
       </button>
     {:else}
       <button
@@ -69,10 +69,10 @@
           e.stopPropagation();
           onPrimaryAction();
         }}
-        class="p-1 rounded bg-emerald-100 dark:bg-emerald-950/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/40 cursor-pointer"
+        class="group/btn p-1 rounded bg-emerald-100 dark:bg-emerald-950/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/40 transition-all active:scale-90 cursor-pointer"
         title={mode === 'untracked' && item.is_dir ? 'Stage folder' : localeState.t('workingTree.stageFile')}
       >
-        <Plus class="w-3 h-3" />
+        <Plus class="w-3 h-3 flow-btn-icon group-hover/btn:rotate-90" />
       </button>
       {#if onDiscard && !(mode === 'untracked' && item.is_dir)}
         <button
@@ -81,10 +81,10 @@
             e.stopPropagation();
             onDiscard();
           }}
-          class="p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-400 text-zinc-600 dark:text-zinc-400 cursor-pointer"
+          class="group/btn p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-400 text-zinc-600 dark:text-zinc-400 transition-all active:scale-90 cursor-pointer"
           title={localeState.t('workingTree.discardFile')}
         >
-          <Trash2 class="w-3 h-3" />
+          <Trash2 class="w-3 h-3 flow-btn-icon group-hover/btn:-rotate-12" />
         </button>
       {/if}
     {/if}

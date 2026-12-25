@@ -33,6 +33,9 @@ Tài liệu này chứa các quy tắc bắt buộc và ngữ cảnh chung dành
 
 ## 📁 HỆ THỐNG TÀI LIỆU & SKILLS
 - `docs/README.md`: Trung tâm điều hướng sitemap toàn bộ 22 tài liệu kiến trúc, tính năng và hướng dẫn chi tiết.
+- `.agents/rules/`: Quy chuẩn bắt buộc cho AI Agent:
+  - [`i18n.md`](./.agents/rules/i18n.md): Quy chuẩn song ngữ `vi`/`en`, không hardcode text UI hay lỗi Rust.
+  - [`architecture-and-quality.md`](./.agents/rules/architecture-and-quality.md): Quy chuẩn tách file modular (No God Files), ngôn ngữ code và chốt chặn kiểm tra (`check:i18n`, `check`, `cargo check`).
 - `.agents/skills/`: Kỹ năng chuyên biệt cho AI khi code:
   - [`tauri-rust-git`](./.agents/skills/tauri-rust-git/SKILL.md): Quy chuẩn Rust backend, IPC, `git2-rs`, concurrency `rayon`, `rusqlite`.
   - [`svelte5-canvas-graph`](./.agents/skills/svelte5-canvas-graph/SKILL.md): Svelte 5 Runes, `$state.raw`, OffscreenCanvas Web Worker, Bezier Splines.
@@ -78,11 +81,15 @@ Tài liệu này chứa các quy tắc bắt buộc và ngữ cảnh chung dành
    - Ứng dụng bắt buộc hỗ trợ đầy đủ 2 ngôn ngữ: Tiếng Việt (`vi`) và Tiếng Anh (`en`).
    - Nghiêm cấm hardcode chuỗi ký tự hiển thị (text, labels, buttons, tooltips, placeholders, modals, toasts, thông báo lỗi cho người dùng) trực tiếp trong file Svelte hoặc TypeScript.
    - Mọi chuỗi giao diện phải được ánh xạ qua `localeState.t('path.to.key', params?)` từ `src/lib/state/localeState.svelte.ts`.
-   - Khi thêm tính năng mới hoặc chỉnh sửa giao diện, bắt buộc khai báo và đồng bộ đồng thời cả 2 từ điển:
-     + `src/lib/i18n/locales/vi.ts` (chuẩn Tiếng Việt tự nhiên, chính xác, thân thiện với lập trình viên).
-     + `src/lib/i18n/locales/en.ts` (chuẩn Tiếng Anh quốc tế chuẩn Git client).
+   - Khi thêm tính năng mới hoặc chỉnh sửa giao diện, bắt buộc khai báo và đồng bộ đồng thời cả 2 từ điển trong `src/lib/i18n/locales/vi/` và `src/lib/i18n/locales/en/`.
+   - **Backend Rust (`src-tauri/src/`):** Mọi thông báo lỗi (`AppError`) và status message trả về qua IPC bắt buộc viết bằng **Tiếng Anh chuẩn**.
+   - **Kiểm tra tự động bắt buộc:** Chạy `npm run check:i18n` trước khi hoàn thành tác vụ để đảm bảo `0 hardcoded Vietnamese strings found`.
 
-8. **Quản lý Phiên bản – Single Source of Truth (Version Management):**
+8. **Tách File Modular & Chống Phình File (No God Files):**
+   - Không gom nhiều tính năng/sub-view vào 1 file khổng lồ. Svelte component vượt ~400–500 dòng phải tách sub-components vào thư mục theo feature (`toolbar/`, `sidebar/`, `pr-reviewer/`, `auth/`).
+   - Xem đầy đủ ngưỡng tách file và chốt chặn kiểm tra tại [`.agents/rules/architecture-and-quality.md`](./.agents/rules/architecture-and-quality.md).
+
+9. **Quản lý Phiên bản – Single Source of Truth (Version Management):**
    - **Nguồn sự thật duy nhất** cho version là `package.json` → trường `"version"`.
    - **Nghiêm cấm** hardcode version string (ví dụ `"0.1.0"`, `"v0.2.0"`) ở bất kỳ file nào khác ngoài `package.json`.
    - Cơ chế tự động: `tauri.conf.json` đặt `"version": "../package.json"` (Tauri v2 native); frontend Svelte dùng global `APP_VERSION` (inject bởi `vite.config.ts`); website dùng GitHub API live.

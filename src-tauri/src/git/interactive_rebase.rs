@@ -106,9 +106,11 @@ pub fn execute_interactive_rebase(
     }
 
     // Write temporary todo file and sequence editor script
+    static TODO_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let temp_dir = std::env::temp_dir();
     let pid = std::process::id();
-    let todo_file_path = temp_dir.join(format!("flowgit_rebase_todo_{}.txt", pid));
+    let seq = TODO_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let todo_file_path = temp_dir.join(format!("flowgit_rebase_todo_{}_{}.txt", pid, seq));
     fs::write(&todo_file_path, todo_content)
         .map_err(|e| AppError::Internal(format!("Failed to create temporary todo file: {e}")))?;
 

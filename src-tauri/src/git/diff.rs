@@ -391,8 +391,14 @@ pub fn stage_hunk(repo: &Repository, file_path: &str, hunk_index: usize) -> AppR
     }
 
     let (hunk, _) = patch.hunk(hunk_index)?;
-    let mut patch_text = format!("--- a/{file_path}\n+++ b/{file_path}\n");
-    patch_text.push_str(&String::from_utf8_lossy(hunk.header()));
+    let mut patch_text = format!(
+        "diff --git a/{file_path} b/{file_path}\n--- a/{file_path}\n+++ b/{file_path}\n"
+    );
+    let header_str = String::from_utf8_lossy(hunk.header());
+    patch_text.push_str(&header_str);
+    if !header_str.ends_with('\n') {
+        patch_text.push('\n');
+    }
 
     for line_idx in 0..patch.num_lines_in_hunk(hunk_index).unwrap_or(0) {
         let line = patch.line_in_hunk(hunk_index, line_idx)?;
@@ -433,7 +439,9 @@ pub fn unstage_hunk(repo: &Repository, file_path: &str, hunk_index: usize) -> Ap
     let (hunk, _) = patch.hunk(hunk_index)?;
     
     // Reverse patch to revert index back
-    let mut patch_text = format!("--- a/{file_path}\n+++ b/{file_path}\n");
+    let mut patch_text = format!(
+        "diff --git a/{file_path} b/{file_path}\n--- a/{file_path}\n+++ b/{file_path}\n"
+    );
     patch_text.push_str(&format!("@@ -{},{} +{},{} @@\n", hunk.new_start(), hunk.new_lines(), hunk.old_start(), hunk.old_lines()));
 
     for line_idx in 0..patch.num_lines_in_hunk(hunk_index).unwrap_or(0) {

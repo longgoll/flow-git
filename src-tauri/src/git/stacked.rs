@@ -111,23 +111,32 @@ pub fn reorder_stacked_commits(
         "safe",
     );
 
-    // Collect commits to cherry-pick in given order
-    let oldest_commit_id = &new_order_ids[new_order_ids.len() - 1];
-    let oldest_oid = Oid::from_str(oldest_commit_id)
-        .map_err(|e| AppError::InvalidRepo(e.to_string()))?;
-    let oldest_commit = repo.find_commit(oldest_oid)?;
-    
-    let base_commit = if oldest_commit.parent_count() > 0 {
-        oldest_commit.parent(0)?
-    } else {
-        return Err(AppError::Internal("Cannot reorder root commit without parents".into()));
-    };
+    // Find the original base commit: the parent of whichever commit in `new_order_ids`
+    // has a parent outside the `new_order_ids` set.
+    let id_set: std::collections::HashSet<Oid> = new_order_ids
+        .iter()
+        .filter_map(|s| Oid::from_str(s).ok())
+        .collect();
 
-    let mut current_parent = base_commit;
+    let mut base_commit: Option<git2::Commit> = None;
+    for id_str in &new_order_ids {
+        let oid = Oid::from_str(id_str).map_err(|e| AppError::InvalidRepo(e.to_string()))?;
+        let commit = repo.find_commit(oid)?;
+        if commit.parent_count() == 0 {
+            return Err(AppError::Internal("Cannot reorder root commit without parents".into()));
+        }
+        let parent = commit.parent(0)?;
+        if !id_set.contains(&parent.id()) {
+            base_commit = Some(parent);
+            break;
+        }
+    }
 
-    // Apply each commit from bottom to top in new order
-    // Note: new_order_ids is passed from oldest to newest or newest to oldest.
-    // We treat new_order_ids as [oldest ... newest].
+    let mut current_parent = base_commit.ok_or_else(|| {
+        AppError::InvalidRepo("Could not determine base commit for stacked reorder".into())
+    })?;
+
+    // Apply each commit from bottom to top in new order ([oldest ... newest])
     for id_str in &new_order_ids {
         let oid = Oid::from_str(id_str).map_err(|e| AppError::InvalidRepo(e.to_string()))?;
         let commit = repo.find_commit(oid)?;

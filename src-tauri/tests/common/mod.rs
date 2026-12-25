@@ -38,6 +38,7 @@ pub fn commit_file(repo: &Repository, relative_path: &str, content: &str, messag
 
     let sig = Signature::now("FlowGit Tester", "tester@flowgit.local").expect("Signature error");
     let mut index = repo.index().expect("Index error");
+    index.read(true).expect("Index reload error");
     index.add_path(Path::new(relative_path)).expect("Add path error");
     index.write().expect("Failed to write index");
     let tree_id = index.write_tree().expect("Write tree error");

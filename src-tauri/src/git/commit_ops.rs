@@ -56,16 +56,13 @@ pub fn create_commit(
     if amend {
         let head = repo.head()?;
         let parent_commit = head.peel_to_commit()?;
-        let grand_parents: Vec<_> = parent_commit.parents().collect();
-        let grand_parent_refs: Vec<&git2::Commit> = grand_parents.iter().collect();
-
-        let new_commit_id = repo.commit(
+        let new_commit_id = parent_commit.amend(
             Some("HEAD"),
-            &sig,
-            &sig,
-            message,
-            &tree,
-            &grand_parent_refs,
+            Some(&sig),
+            Some(&sig),
+            None,
+            Some(message),
+            Some(&tree),
         )?;
 
         Ok(new_commit_id.to_string())
@@ -241,11 +238,9 @@ pub fn squash_commits(
 
     let sig = repo.signature().or_else(|_| Signature::now("FlowGit User", "user@flowgit.local"))?;
 
-    let head = repo.head()?;
-    let head_ref_name = head.name().unwrap_or("HEAD");
-
+    // Create commit without updating HEAD directly (since base_parent != current HEAD tip)
     let new_oid = repo.commit(
-        Some(head_ref_name),
+        None,
         &sig,
         &sig,
         message,

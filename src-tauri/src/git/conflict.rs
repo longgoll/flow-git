@@ -26,7 +26,8 @@ pub struct ConflictFileDetail {
 
 /// Get list of all currently conflicted file paths from index
 pub fn get_conflicted_files(repo: &Repository) -> AppResult<Vec<String>> {
-    let index = repo.index()?;
+    let mut index = repo.index()?;
+    index.read(true)?;
     let mut conflicted = Vec::new();
 
     let conflicts = index.conflicts()?;
@@ -45,7 +46,8 @@ pub fn get_conflicted_files(repo: &Repository) -> AppResult<Vec<String>> {
 
 /// Get 3-way conflict details for a given file path
 pub fn get_conflict_details(repo: &Repository, file_path: &str) -> AppResult<ConflictFileDetail> {
-    let index = repo.index()?;
+    let mut index = repo.index()?;
+    index.read(true)?;
     let conflicts = index.conflicts()?;
 
     let mut base_bytes = Vec::new();

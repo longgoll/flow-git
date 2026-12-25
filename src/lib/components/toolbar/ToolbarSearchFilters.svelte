@@ -214,7 +214,7 @@
             </div>
           {:else if pickaxeResults.length === 0}
             <div class="p-6 text-center text-zinc-500 text-xs font-mono">
-              Không tìm thấy commit nào có thay đổi chứa "{searchQuery}".
+              {localeState.t('toolbar.pickaxeNoResults', { query: searchQuery })}
             </div>
           {:else}
             {#each pickaxeResults as match}
@@ -252,7 +252,7 @@
     <button
       onclick={() => (isFilterPopoverOpen = !isFilterPopoverOpen)}
       class="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border transition-all cursor-pointer {activeFilterCount > 0 ? 'bg-cyan-50 dark:bg-cyan-950/70 border-cyan-300 dark:border-cyan-700/60 text-cyan-800 dark:text-cyan-300 shadow-2xs font-semibold' : 'bg-zinc-100 dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
-      title="Bộ lọc commit"
+      title={localeState.t('toolbar.commitFilters')}
     >
       <SlidersHorizontal class="w-3.5 h-3.5 {activeFilterCount > 0 ? 'text-cyan-600 dark:text-cyan-400' : 'text-zinc-400'}" />
       {#if activeFilterCount > 0}
@@ -273,7 +273,7 @@
         <div class="flex items-center justify-between pb-1.5 border-b border-zinc-100 dark:border-zinc-800/80">
           <span class="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
             <SlidersHorizontal class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            Bộ lọc commit
+            {localeState.t('toolbar.commitFilters')}
           </span>
           {#if hasActiveFilters && onClearAllFilters}
             <button
@@ -283,7 +283,7 @@
               }}
               class="text-[10px] text-rose-600 hover:text-rose-500 font-medium cursor-pointer"
             >
-              Đặt lại
+              {localeState.t('toolbar.resetFilters')}
             </button>
           {/if}
         </div>
@@ -329,7 +329,7 @@
           >
             <span class="flex items-center gap-2">
               <Code2 class="w-3.5 h-3.5 {isPickaxeMode ? 'text-cyan-600' : 'text-zinc-400'}" />
-              Tìm diff code (-S)
+              {localeState.t('toolbar.findDiffCode')}
             </span>
             {#if isPickaxeMode}
               <Check class="w-3.5 h-3.5 text-cyan-600" />
@@ -340,7 +340,7 @@
         <!-- Filter Author Selector Button -->
         {#if onSelectAuthor}
           <div class="pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div class="text-[10px] font-semibold text-zinc-400 uppercase mb-1">Tác giả</div>
+            <div class="text-[10px] font-semibold text-zinc-400 uppercase mb-1">{localeState.t('toolbar.authorLabel')}</div>
             <button
               type="button"
               onclick={() => {
@@ -351,7 +351,7 @@
             >
               <div class="flex items-center gap-1.5 truncate pr-1">
                 <User class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                <span class="truncate">{filterAuthor ? (authors.find(a => a.email === filterAuthor || a.name === filterAuthor)?.name || filterAuthor) : 'Tất cả tác giả'}</span>
+                <span class="truncate">{filterAuthor ? (authors.find(a => a.email === filterAuthor || a.name === filterAuthor)?.name || filterAuthor) : localeState.t('toolbar.allAuthors')}</span>
               </div>
               <ChevronDown class="w-3 h-3 text-zinc-400 shrink-0" />
             </button>
@@ -361,7 +361,7 @@
         <!-- Filter Date Range Selector Button -->
         {#if onSelectDateRange}
           <div class="pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div class="text-[10px] font-semibold text-zinc-400 uppercase mb-1">Khoảng ngày</div>
+            <div class="text-[10px] font-semibold text-zinc-400 uppercase mb-1">{localeState.t('toolbar.dateRangeLabel')}</div>
             <button
               type="button"
               onclick={() => {
@@ -372,7 +372,7 @@
             >
               <div class="flex items-center gap-1.5 truncate pr-1">
                 <Calendar class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span class="truncate">{filterDateRange === 'all' ? 'Toàn thời gian' : filterDateRange}</span>
+                <span class="truncate">{filterDateRange === 'all' ? localeState.t('toolbar.allTime') : filterDateRange}</span>
               </div>
               <ChevronDown class="w-3 h-3 text-zinc-400 shrink-0" />
             </button>
@@ -392,7 +392,7 @@
         <div class="mb-2">
           <input
             type="text"
-            placeholder="Search author..."
+            placeholder={localeState.t('toolbar.searchAuthorPlaceholder')}
             bind:value={authorSearch}
             class="w-full px-2 py-1 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md outline-hidden focus:border-cyan-500"
           />
@@ -507,7 +507,7 @@
             }}
             class="w-full py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-all cursor-pointer"
           >
-            Apply
+            {localeState.t('toolbar.applyBtn')}
           </button>
         </div>
       </div>

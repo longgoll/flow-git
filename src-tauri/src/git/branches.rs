@@ -142,7 +142,7 @@ pub fn delete_branch(repo: &Repository, branch_name: &str, is_remote: bool) -> A
 
     if base_name == "head" {
         return Err(AppError::Internal(
-            "Không thể xóa tham chiếu HEAD.".to_string(),
+            "Cannot delete HEAD reference.".to_string(),
         ));
     }
 
@@ -154,7 +154,7 @@ pub fn delete_branch(repo: &Repository, branch_name: &str, is_remote: bool) -> A
     let mut branch = repo.find_branch(branch_name, branch_type)?;
     if branch.is_head() {
         return Err(AppError::Internal(
-            "Không thể xóa nhánh đang hoạt động (HEAD). Vui lòng chuyển sang nhánh khác trước khi xóa.".to_string(),
+            "Cannot delete the currently active branch (HEAD). Please switch to another branch first.".to_string(),
         ));
     }
     branch.delete()?;
@@ -168,27 +168,27 @@ pub fn create_branch(repo: &Repository, new_name: &str, from_ref: &str, checkout
     // Validate tên nhánh
     let new_name = new_name.trim();
     if new_name.is_empty() {
-        return Err(AppError::Internal("Tên nhánh không được để trống.".to_string()));
+        return Err(AppError::Internal("Branch name cannot be empty.".to_string()));
     }
     if new_name.contains(' ') || new_name.contains("..") || new_name.starts_with('-') {
         return Err(AppError::Internal(format!(
-            "Tên nhánh '{}' không hợp lệ. Không được có khoảng trắng, '..' hoặc bắt đầu bằng '-'.",
+            "Invalid branch name '{}'. Cannot contain spaces, '..', or start with '-'.",
             new_name
         )));
     }
 
     // Tìm commit để bắt đầu nhánh
     let obj = repo.revparse_single(from_ref).map_err(|_| {
-        AppError::Internal(format!("Không tìm thấy ref '{}' trong repository.", from_ref))
+        AppError::Internal(format!("Ref '{}' not found in repository.", from_ref))
     })?;
     let commit = obj.peel_to_commit().map_err(|_| {
-        AppError::Internal(format!("'{}' không phải là một commit hợp lệ.", from_ref))
+        AppError::Internal(format!("'{}' is not a valid commit.", from_ref))
     })?;
 
     // Kiểm tra nhánh đã tồn tại chưa
     if repo.find_branch(new_name, BranchType::Local).is_ok() {
         return Err(AppError::Internal(format!(
-            "Nhánh '{}' đã tồn tại. Vui lòng chọn tên khác.",
+            "Branch '{}' already exists. Please choose a different name.",
             new_name
         )));
     }
@@ -199,7 +199,7 @@ pub fn create_branch(repo: &Repository, new_name: &str, from_ref: &str, checkout
     // Checkout nếu cần
     if checkout {
         let ref_name = branch.get().name().ok_or_else(|| {
-            AppError::Internal("Không thể lấy tên ref của nhánh vừa tạo.".to_string())
+            AppError::Internal("Could not resolve ref name of the newly created branch.".to_string())
         })?;
         let obj = repo.revparse_single(ref_name)?;
         repo.checkout_tree(&obj, Some(CheckoutBuilder::default().safe()))?;
@@ -212,11 +212,11 @@ pub fn create_branch(repo: &Repository, new_name: &str, from_ref: &str, checkout
 /// Checkout sang một nhánh local đã tồn tại.
 pub fn checkout_branch(repo: &Repository, branch_name: &str) -> AppResult<()> {
     let branch = repo.find_branch(branch_name, BranchType::Local).map_err(|_| {
-        AppError::Internal(format!("Không tìm thấy nhánh local '{}'.", branch_name))
+        AppError::Internal(format!("Local branch '{}' not found.", branch_name))
     })?;
 
     let ref_name = branch.get().name().ok_or_else(|| {
-        AppError::Internal("Không thể lấy tên ref của nhánh.".to_string())
+        AppError::Internal("Could not resolve ref name of the branch.".to_string())
     })?;
 
     let obj = repo.revparse_single(ref_name)?;
@@ -229,10 +229,10 @@ pub fn checkout_branch(repo: &Repository, branch_name: &str) -> AppResult<()> {
 /// Đổi tên một nhánh local.
 pub fn rename_branch(repo: &Repository, old_name: &str, new_name: &str) -> AppResult<()> {
     let mut branch = repo.find_branch(old_name, BranchType::Local).map_err(|_| {
-        AppError::Internal(format!("Không tìm thấy nhánh '{}'.", old_name))
+        AppError::Internal(format!("Branch '{}' not found.", old_name))
     })?;
     branch.rename(new_name, false).map_err(|e| {
-        AppError::Internal(format!("Không thể đổi tên nhánh sang '{}': {e}", new_name))
+        AppError::Internal(format!("Failed to rename branch to '{}': {e}", new_name))
     })?;
     Ok(())
 }

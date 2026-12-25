@@ -180,7 +180,7 @@
                   <span>{localeState.t('assistant.welcome.tabOpen')}</span>
                 </div>
                 <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  FlowGit sẽ tự động tải Living Commit Graph, phát hiện Working Tree và kích hoạt cơ chế bảo vệ Safe Discard 48h.
+                  {localeState.t('assistant.welcome.openDesc')}
                 </p>
                 <button
                   type="button"
@@ -196,13 +196,13 @@
 
               <!-- Fast Path Input -->
               <div class="space-y-1.5">
-                <label for="fast-path" class="text-xs font-medium text-neutral-600 dark:text-neutral-400 block">Hoặc dán đường dẫn trực tiếp:</label>
+                <label for="fast-path" class="text-xs font-medium text-neutral-600 dark:text-neutral-400 block">{localeState.t('assistant.welcome.fastPathLabel')}</label>
                 <div class="flex items-center gap-2">
                   <input
                     id="fast-path"
                     type="text"
                     bind:value={manualPath}
-                    placeholder="vd: C:/Projects/my-app hoặc /home/user/repo"
+                    placeholder={localeState.t('assistant.welcome.fastPathPlaceholder')}
                     class="flex-1 px-3 py-2 text-xs bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700/80 rounded-lg text-neutral-900 dark:text-neutral-200 font-mono focus:outline-hidden focus:border-cyan-500"
                   />
                   <button
@@ -240,7 +240,7 @@
                     id="clone-target"
                     type="text"
                     bind:value={cloneTargetPath}
-                    placeholder="vd: D:/Projects/my-new-repo"
+                    placeholder={localeState.t('assistant.welcome.clonePathPlaceholder')}
                     class="flex-1 px-3 py-2 text-xs bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700/80 rounded-lg text-neutral-900 dark:text-neutral-200 font-mono focus:outline-hidden focus:border-indigo-500"
                   />
                   <button
@@ -283,7 +283,7 @@
           <!-- Account Card -->
           <div class="space-y-3">
             <h3 class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              Tài Khoản Git Remote
+              {localeState.t('assistant.welcome.remoteAccountTitle')}
             </h3>
 
             {#if activeAccount}
@@ -301,7 +301,7 @@
                     <div class="flex items-center gap-1.5">
                       <span class="text-xs font-bold text-neutral-900 dark:text-neutral-100">@{activeAccount.username}</span>
                       <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-medium border border-emerald-200 dark:border-transparent">
-                        Đã kết nối
+                        {localeState.t('assistant.welcome.connectedBadge')}
                       </span>
                     </div>
                     <span class="text-[11px] text-neutral-500 dark:text-neutral-400 capitalize">{activeAccount.provider} account</span>
@@ -312,7 +312,7 @@
                   type="button"
                   onclick={onOpenAuth}
                   class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
-                  title="Cấu hình tài khoản"
+                  title={localeState.t('assistant.welcome.configureAccountTitle')}
                 >
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3" />
@@ -324,7 +324,7 @@
               <!-- Not Logged In -->
               <div class="p-3.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-2.5 shadow-xs">
                 <p class="text-xs text-neutral-600 dark:text-neutral-400">
-                  Đăng nhập GitHub để tự động đồng bộ 1-click không cần dán token nhiều lần.
+                  {localeState.t('assistant.welcome.loginPrompt')}
                 </p>
                 <button
                   type="button"
@@ -334,7 +334,7 @@
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                   </svg>
-                  <span>Sign in with GitHub</span>
+                  <span>{localeState.t('assistant.welcome.signInGithubBtn')}</span>
                 </button>
               </div>
             {/if}
@@ -368,7 +368,7 @@
                         {#if repoBindingState.getTagForRepo(repoPath)}
                           {@const tag = repoBindingState.getTagForRepo(repoPath)}
                           <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-medium shrink-0 {tag === 'work' ? 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60' : tag === 'personal' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'}">
-                            {tag === 'work' ? '🏢 Công ty' : tag === 'personal' ? '👤 Cá nhân' : tag === 'client' ? '💼 Khách hàng' : '🚀 Open Source'}
+                            {tag === 'work' ? localeState.t('assistant.welcome.tagWork') : tag === 'personal' ? localeState.t('assistant.welcome.tagPersonal') : tag === 'client' ? localeState.t('assistant.welcome.tagClient') : localeState.t('assistant.welcome.tagOpenSource')}
                           </span>
                         {/if}
                       </div>

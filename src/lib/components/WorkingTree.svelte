@@ -47,6 +47,7 @@
     onCreateBranch?: (baseBranch: string) => void;
     onAddToGitignore?: (pattern: string) => Promise<void>;
     onGenerateGitignore?: () => Promise<void>;
+    onGoToGraph?: () => void;
   }
 
   let {
@@ -76,6 +77,7 @@
     onCreateBranch,
     onAddToGitignore,
     onGenerateGitignore,
+    onGoToGraph,
   }: Props = $props();
 
   let fileSearchQuery = $state('');
@@ -392,6 +394,7 @@
         {onDiscardAll}
         {onAddToGitignore}
         {onGenerateGitignore}
+        {onGoToGraph}
       />
 
       <CommitBox

@@ -255,9 +255,9 @@
             </div>
 
             <!-- Monaco Diff Editor Preview -->
-            <div class="flex-1 relative overflow-hidden bg-zinc-950">
+            <div class="flex-1 relative overflow-hidden bg-white dark:bg-zinc-950">
               {#if isLoadingDiff}
-                <div class="h-full flex flex-col items-center justify-center gap-2 text-zinc-400 text-xs font-mono">
+                <div class="h-full flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-mono">
                   <Loader2 class="w-6 h-6 animate-spin text-cyan-500" />
                   <span>{localeState.t('common.modals.trashLoadingSnapshot')}</span>
                 </div>

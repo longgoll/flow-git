@@ -12,6 +12,7 @@
     Search,
     X,
     CheckCircle2,
+    GitGraph,
   } from '@lucide/svelte';
   import { localeState } from '../../state/localeState.svelte';
 
@@ -46,6 +47,7 @@
     onDiscardAll: () => Promise<void>;
     onAddToGitignore?: (pattern: string) => Promise<void>;
     onGenerateGitignore?: () => Promise<void>;
+    onGoToGraph?: () => void;
   }
 
   let {
@@ -73,6 +75,7 @@
     onDiscardAll,
     onAddToGitignore,
     onGenerateGitignore,
+    onGoToGraph,
   }: Props = $props();
 
   let showConflictedSection = $state(true);
@@ -115,6 +118,16 @@
         <h4 class="font-bold text-xs text-zinc-800 dark:text-zinc-200">{localeState.t('workingTree.cleanTitle')}</h4>
         <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 max-w-[220px]">{localeState.t('workingTree.cleanSubtitle')}</p>
       </div>
+      {#if onGoToGraph}
+        <button
+          type="button"
+          onclick={onGoToGraph}
+          class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 border border-cyan-200 dark:border-cyan-800/50 text-cyan-700 dark:text-cyan-300 text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <GitGraph class="w-3.5 h-3.5" />
+          <span>{localeState.t('workingTree.viewGraphBtn')}</span>
+        </button>
+      {/if}
     </div>
   {/if}
 

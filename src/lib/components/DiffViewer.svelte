@@ -229,19 +229,19 @@
 
   <!-- Semantic Diff (AST) Move Detection & Entity Summary Banner -->
   {#if semanticDiff && semanticDiff.has_semantic_data && (semanticDiff.moves.length > 0 || semanticDiff.modified_symbols.length > 0)}
-    <div class="px-3.5 py-2 bg-gradient-to-r from-cyan-950/40 via-indigo-950/30 to-purple-950/20 border-b border-cyan-800/40 flex items-center justify-between gap-3 text-xs select-none shrink-0">
+    <div class="px-3.5 py-2 bg-gradient-to-r from-cyan-50 via-indigo-50/80 to-purple-50/70 dark:from-cyan-950/40 dark:via-indigo-950/30 dark:to-purple-950/20 border-b border-cyan-200 dark:border-cyan-800/40 flex items-center justify-between gap-3 text-xs select-none shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="p-1 rounded-md bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shrink-0">
+        <div class="p-1 rounded-md bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-300/80 dark:border-cyan-500/30 shrink-0">
           <Sparkles class="w-3.5 h-3.5" />
         </div>
         <div class="min-w-0 flex items-center gap-2 flex-wrap">
           {#if semanticDiff.moves.length > 0}
-            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold text-[11px] border border-cyan-500/40 flex items-center gap-1 shrink-0">
+            <span class="px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 font-semibold text-[11px] border border-cyan-300 dark:border-cyan-500/40 flex items-center gap-1 shrink-0">
               <span>📦</span>
               {localeState.t("diff.movesDetectedBadge", { count: semanticDiff.moves.length })}
             </span>
           {/if}
-          <span class="text-zinc-400 text-[11px] truncate">
+          <span class="text-zinc-700 dark:text-zinc-300 text-[11px] truncate">
             {localeState.t("diff.semanticSummary", { summary: semanticDiff.summary })}
           </span>
         </div>
@@ -250,9 +250,9 @@
       {#if semanticDiff.moves.length > 0}
         <div class="flex items-center gap-1.5 shrink-0 overflow-x-auto max-w-[50%]">
           {#each semanticDiff.moves as move}
-            <div class="flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/60 text-[10px] font-mono text-cyan-200 shrink-0">
-              <span class="font-bold text-cyan-300">{move.symbol_name}</span>
-              <span class="text-zinc-400">L{move.old_start_line} ➔ L{move.new_start_line}</span>
+            <div class="flex items-center gap-1 px-2 py-0.5 rounded bg-white/80 dark:bg-cyan-950/80 border border-cyan-200 dark:border-cyan-800/60 text-[10px] font-mono text-cyan-900 dark:text-cyan-200 shrink-0">
+              <span class="font-bold text-cyan-700 dark:text-cyan-300">{move.symbol_name}</span>
+              <span class="text-zinc-500 dark:text-zinc-400">L{move.old_start_line} ➔ L{move.new_start_line}</span>
             </div>
           {/each}
         </div>

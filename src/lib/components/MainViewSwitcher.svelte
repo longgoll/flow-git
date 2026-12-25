@@ -178,8 +178,8 @@
           class="absolute bottom-3 right-4 px-3 py-1.5 rounded-lg bg-white/95 dark:bg-zinc-900/95 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/70 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white shadow-xl flex items-center gap-2 backdrop-blur-md cursor-pointer transition-all hover:scale-105 z-10"
           title={localeState.t('graph.canvas.openDetailsTooltip')}
         >
-          <Info class="w-3.5 h-3.5 text-cyan-400" />
-          <span>Commit Details</span>
+          <Info class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+          <span>{localeState.t('toolbar.commitDetailsBtn')}</span>
         </button>
       {/if}
     </div>
@@ -299,6 +299,7 @@
     isCommitLoading={wt.isCommitLoading}
     ignoreWhitespace={wt.ignoreWhitespace}
     onToggleIgnoreWhitespace={() => wt.toggleIgnoreWhitespace(repo.currentRepoPath)}
+    onGoToGraph={() => onChangeViewMode('graph')}
     onCreateBranch={(base) => modalState.openCreateBranch(base)}
     onSelectFile={(f, isStaged) => wt.selectFile(repo.currentRepoPath, f, isStaged)}
     onStageFile={(f) => wt.stageFile(repo.currentRepoPath, f, refreshWorkingTreeAndDiff)}

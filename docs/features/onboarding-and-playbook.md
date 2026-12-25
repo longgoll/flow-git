@@ -101,6 +101,16 @@ Component: [`src/lib/components/RepoAlertBanner.svelte`](file:///f:/Dev/product/
 
 ---
 
+## 🌱 6. Beginner Onboarding & Progressive Disclosure (Essential vs Pro Mode)
+
+Components: `StarterChecklist.svelte`, `onboardingState.svelte.ts`, `ToolbarViewModes.svelte`, `ToolbarMoreMenu.svelte`
+
+- **Essential vs Pro Experience Mode:** New users start in **Essential Mode**, which keeps only core tabs (`Graph`, `Changes`, `PRs`, plus dynamic `Conflicts`) and essential workflow tools visible, while tucking advanced tools (`Bisect`, `Worktrees`, `Submodules`, `LFS`, `Sparse Checkout`, `Insights`, `Git Hooks`, `Patch`) behind a 1-click **"Enable Pro Mode"** toggle.
+- **Interactive 4-Step Starter Checklist:** Floating non-intrusive card guiding new users through `Graph Inspection`, `Stage & Commit`, `Sync / Push`, and `48h Safe Trash / Ctrl+Z`. Steps auto-complete as users perform those actions naturally and can be minimized or dismissed anytime.
+- **1-Line Tool Descriptions & Empty-State Actions:** Every tool in `ToolbarMoreMenu` includes a 1-line description explaining when to use it, and clean Working Tree states offer a direct **"View Git Graph"** button.
+
+---
+
 <a name="-tiếng-việt"></a>
 # 🇻🇳 Tiếng Việt
 
@@ -224,3 +234,13 @@ Khi repository đang ở một trong các trạng thái dở dang:
 - **Trạng thái Rời Đầu (`Detached HEAD`):**
   - Cảnh báo màu vàng: *"HEAD đang không trỏ vào nhánh nào! Mọi commit mới sẽ bị mất khi bạn chuyển nhánh"*.
   - Cung cấp nút **"Tạo Nhánh Mới Từ Đây"** để bảo tồn các commit vừa tạo thành một nhánh chính thức.
+
+---
+
+## 🌱 6. HƯỚNG DẪN NGƯỜI MỚI & CHẾ ĐỘ CƠ BẢN / PRO (PROGRESSIVE DISCLOSURE)
+
+Components: `StarterChecklist.svelte`, `onboardingState.svelte.ts`, `ToolbarViewModes.svelte`, `ToolbarMoreMenu.svelte`
+
+- **Chế độ Cơ bản (Essential) vs Đầy đủ (Pro):** Người dùng mới mặc định bắt đầu ở chế độ **Cơ bản**, chỉ hiển thị các tab cốt lõi (`Graph`, `Changes`, `PRs`, và `Conflicts` khi có xung đột) cùng các thao tác thiết yếu. Toàn bộ công cụ chuyên sâu (`Bisect`, `Worktrees`, `Submodules`, `LFS`, `Sparse Checkout`, `Insights`, `Git Hooks`, `Patch`) được thu gọn và có thể mở lại chỉ bằng 1 click **"Bật chế độ Pro"**.
+- **Checklist Bắt đầu nhanh 4 bước (`StarterChecklist.svelte`):** Thẻ nổi nhỏ gọn hướng dẫn 4 bước cốt lõi (`Xem Graph`, `Stage & Commit`, `Sync / Push`, `Thùng rác 48h / Ctrl+Z`), tự động đánh dấu hoàn thành khi người dùng thao tác thực tế, cho phép thu gọn hoặc ẩn và mở lại bất cứ lúc nào từ menu Trợ giúp.
+- **Mô tả 1 dòng & Gợi ý theo ngữ cảnh:** Mỗi mục trong `ToolbarMoreMenu` đều có mô tả ngắn giải thích công dụng, và trạng thái Working Tree sạch có nút dẫn thẳng về **Đồ thị Git**.

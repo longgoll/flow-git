@@ -30,6 +30,8 @@
   import { localeState } from '../../state/localeState.svelte';
   import { updateState } from '../../state/updateState.svelte';
   import { modalState } from '../../state/modalState.svelte';
+  import { onboardingState } from '../../state/onboardingState.svelte';
+  import { toast } from '../../state/toastState.svelte';
 
   interface Props {
     currentBranch?: BranchInfo;
@@ -143,10 +145,50 @@
 
       <div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
 
+      <!-- Experience Mode Switcher (Essential vs Pro) -->
+      <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center justify-between">
+        <span>{localeState.t('toolbar.experienceMode.title')}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1 px-1 py-1 mb-1 bg-zinc-100 dark:bg-zinc-950 rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <button
+          onclick={() => {
+            onboardingState.setExperienceMode('essential');
+            toast.info(localeState.t('toolbar.experienceMode.switchToEssentialToast'));
+          }}
+          title={localeState.t('toolbar.experienceMode.essentialHint')}
+          class="flex items-center justify-center gap-1 py-1 rounded text-xs transition-colors cursor-pointer {!onboardingState.isPro ? 'bg-white dark:bg-zinc-800 text-cyan-600 dark:text-cyan-400 font-semibold shadow-xs border border-zinc-200 dark:border-zinc-700' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
+        >
+          <span>{localeState.t('toolbar.experienceMode.essential')}</span>
+        </button>
+        <button
+          onclick={() => {
+            onboardingState.setExperienceMode('pro');
+            toast.info(localeState.t('toolbar.experienceMode.switchToProToast'));
+          }}
+          title={localeState.t('toolbar.experienceMode.proHint')}
+          class="flex items-center justify-center gap-1 py-1 rounded text-xs transition-colors cursor-pointer {onboardingState.isPro ? 'bg-white dark:bg-zinc-800 text-violet-600 dark:text-violet-400 font-semibold shadow-xs border border-zinc-200 dark:border-zinc-700' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
+        >
+          <span>{localeState.t('toolbar.experienceMode.pro')}</span>
+        </button>
+      </div>
+
+      <div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
+
       <!-- Guides & Help in Dropdown -->
       <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
         {localeState.t('toolbar.guidesTitle')}
       </div>
+      {#if onboardingState.dismissed}
+        <button
+          onclick={() => { onCloseToolsMenu(); onboardingState.reopenOnboarding(); }}
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-zinc-700 dark:text-zinc-300 hover:text-emerald-900 dark:hover:text-emerald-200 transition-colors cursor-pointer"
+        >
+          <div class="flex items-center gap-2">
+            <Sparkles class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+            <span>{localeState.t('toolbar.onboarding.reopenBtn')}</span>
+          </div>
+        </button>
+      {/if}
       {#if onOpenGuide}
         <button
           onclick={() => { onCloseToolsMenu(); onOpenGuide(); }}
@@ -224,14 +266,17 @@
       {#if onPush}
         <button
           onclick={() => { onCloseToolsMenu(); onPush(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
         >
-          <div class="flex items-center gap-2">
-            <Upload class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>{currentBranch && !currentBranch.upstream_name ? localeState.t('common.ui.publishBranch', { branch: currentBranch.shorthand }) : localeState.t('common.ui.pushToRemote')}</span>
+          <div class="flex items-start gap-2 min-w-0">
+            <Upload class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{currentBranch && !currentBranch.upstream_name ? localeState.t('common.ui.publishBranch', { branch: currentBranch.shorthand }) : localeState.t('common.ui.pushToRemote')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.push')}</div>
+            </div>
           </div>
           {#if currentBranch && currentBranch.ahead_count > 0}
-            <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">+{currentBranch.ahead_count}</span>
+            <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold shrink-0">+{currentBranch.ahead_count}</span>
           {/if}
         </button>
       {/if}
@@ -239,160 +284,215 @@
       {#if onOpenPalette}
         <button
           onclick={() => { onCloseToolsMenu(); onOpenPalette(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
         >
-          <div class="flex items-center gap-2">
-            <Command class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span>{localeState.t('toolbar.commandPalette')}</span>
+          <div class="flex items-start gap-2 min-w-0">
+            <Command class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.commandPalette')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.commandPalette')}</div>
+            </div>
           </div>
-          <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">Ctrl+K</span>
+          <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 shrink-0">Ctrl+K</span>
         </button>
       {/if}
 
       {#if onOpenQuickHotfix}
         <button
           onclick={() => { onCloseToolsMenu(); onOpenQuickHotfix(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer text-left"
         >
-          <div class="flex items-center gap-2">
-            <Flame class="w-3.5 h-3.5 text-amber-500" />
-            <span>{localeState.t('toolbar.quickHotfixBtn')}</span>
+          <div class="flex items-start gap-2 min-w-0">
+            <Flame class="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.quickHotfixBtn')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.quickHotfix')}</div>
+            </div>
           </div>
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Hotfix</span>
+          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">Hotfix</span>
         </button>
       {/if}
 
       {#if onOpenTimeMachine}
         <button
           onclick={() => { onCloseToolsMenu(); onOpenTimeMachine(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
         >
-          <div class="flex items-center gap-2">
-            <History class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>{localeState.t('toolbar.reflogTimeMachine')}</span>
+          <div class="flex items-start gap-2 min-w-0">
+            <History class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.reflogTimeMachine')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.timeMachine')}</div>
+            </div>
           </div>
-          <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">Ctrl+Z</span>
-        </button>
-      {/if}
-
-      {#if onOpenLostAndFound}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenLostAndFound(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center gap-2">
-            <Compass class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>{localeState.t('safety.lostAndFound.menuItem')}</span>
-          </div>
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Reflog</span>
+          <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 shrink-0">Ctrl+Z</span>
         </button>
       {/if}
 
       {#if onOpenStashShelf}
         <button
           onclick={() => { onCloseToolsMenu(); onOpenStashShelf(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer text-left"
         >
-          <div class="flex items-center gap-2">
-            <Archive class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-            <span>{localeState.t('stash.shelf.title')}</span>
+          <div class="flex items-start gap-2 min-w-0">
+            <Archive class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('stash.shelf.title')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.stashShelf')}</div>
+            </div>
           </div>
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Diff</span>
+          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">Diff</span>
         </button>
       {/if}
-
-      {#if onOpenBisect}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenBisect(); }}
-          class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <Bug class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          <span>{localeState.t('toolbar.gitBisect')}</span>
-        </button>
-      {/if}
-
-      {#if onOpenWorktrees}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenWorktrees(); }}
-          class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <FolderGit2 class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          <span>{localeState.t('toolbar.worktrees')}</span>
-        </button>
-      {/if}
-
-      {#if onOpenSubmodules}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenSubmodules(); }}
-          class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <Box class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-          <span>{localeState.t('toolbar.submodules')}</span>
-        </button>
-      {/if}
-
-      {#if onOpenLfs}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenLfs(); }}
-          class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <Database class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-          <span>{localeState.t('toolbar.gitLfs')}</span>
-        </button>
-      {/if}
-
-      <button
-        onclick={() => { onCloseToolsMenu(); modalState.showSparseModal = true; }}
-        class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-      >
-        <FolderTree class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-        <span>{localeState.t('toolbar.sparseCheckout')}</span>
-      </button>
-
-      {#if onOpenInsights}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenInsights(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center gap-2">
-            <Activity class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>{localeState.t('insights.title')}</span>
-          </div>
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">Pulse</span>
-        </button>
-      {/if}
-
-      {#if onOpenGitHooks}
-        <button
-          onclick={() => { onCloseToolsMenu(); onOpenGitHooks(); }}
-          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center gap-2">
-            <Anchor class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-            <span>{localeState.t('gitHooks.title')}</span>
-          </div>
-          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Hooks</span>
-        </button>
-      {/if}
-
-      <button
-        onclick={() => { onCloseToolsMenu(); modalState.openPatchModal('apply'); }}
-        class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer"
-      >
-        <div class="flex items-center gap-2">
-          <FileDiff class="w-3.5 h-3.5 text-indigo-500" />
-          <span>{localeState.t('patch.title')}</span>
-        </div>
-        <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">Patch</span>
-      </button>
 
       <button
         onclick={() => { onCloseToolsMenu(); onOpenTrash(); }}
-        class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+        class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer text-left"
       >
-        <ShieldCheck class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-        <span>{localeState.t('toolbar.safeTrash')}</span>
+        <ShieldCheck class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+        <div class="min-w-0">
+          <div class="truncate">{localeState.t('toolbar.safeTrash')}</div>
+          <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.safeTrash')}</div>
+        </div>
       </button>
+
+      {#if onboardingState.isPro}
+        {#if onOpenLostAndFound}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenLostAndFound(); }}
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors cursor-pointer text-left"
+          >
+            <div class="flex items-start gap-2 min-w-0">
+              <Compass class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
+              <div class="min-w-0">
+                <div class="truncate">{localeState.t('safety.lostAndFound.menuItem')}</div>
+                <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.lostAndFound')}</div>
+              </div>
+            </div>
+            <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">Reflog</span>
+          </button>
+        {/if}
+
+        {#if onOpenBisect}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenBisect(); }}
+            class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+          >
+            <Bug class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.gitBisect')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.bisect')}</div>
+            </div>
+          </button>
+        {/if}
+
+        {#if onOpenWorktrees}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenWorktrees(); }}
+            class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+          >
+            <FolderGit2 class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.worktrees')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.worktrees')}</div>
+            </div>
+          </button>
+        {/if}
+
+        {#if onOpenSubmodules}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenSubmodules(); }}
+            class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+          >
+            <Box class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.submodules')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.submodules')}</div>
+            </div>
+          </button>
+        {/if}
+
+        {#if onOpenLfs}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenLfs(); }}
+            class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+          >
+            <Database class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('toolbar.gitLfs')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.gitLfs')}</div>
+            </div>
+          </button>
+        {/if}
+
+        <button
+          onclick={() => { onCloseToolsMenu(); modalState.showSparseModal = true; }}
+          class="w-full flex items-start gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+        >
+          <FolderTree class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+          <div class="min-w-0">
+            <div class="truncate">{localeState.t('toolbar.sparseCheckout')}</div>
+            <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.sparseCheckout')}</div>
+          </div>
+        </button>
+
+        {#if onOpenInsights}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenInsights(); }}
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors cursor-pointer text-left"
+          >
+            <div class="flex items-start gap-2 min-w-0">
+              <Activity class="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
+              <div class="min-w-0">
+                <div class="truncate">{localeState.t('insights.title')}</div>
+                <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.insights')}</div>
+              </div>
+            </div>
+            <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0">Pulse</span>
+          </button>
+        {/if}
+
+        {#if onOpenGitHooks}
+          <button
+            onclick={() => { onCloseToolsMenu(); onOpenGitHooks(); }}
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer text-left"
+          >
+            <div class="flex items-start gap-2 min-w-0">
+              <Anchor class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div class="min-w-0">
+                <div class="truncate">{localeState.t('gitHooks.title')}</div>
+                <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.gitHooks')}</div>
+              </div>
+            </div>
+            <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">Hooks</span>
+          </button>
+        {/if}
+
+        <button
+          onclick={() => { onCloseToolsMenu(); modalState.openPatchModal('apply'); }}
+          class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer text-left"
+        >
+          <div class="flex items-start gap-2 min-w-0">
+            <FileDiff class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+            <div class="min-w-0">
+              <div class="truncate">{localeState.t('patch.title')}</div>
+              <div class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{localeState.t('toolbar.toolDesc.patch')}</div>
+            </div>
+          </div>
+          <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">Patch</span>
+        </button>
+      {:else}
+        <button
+          onclick={() => {
+            onboardingState.setExperienceMode('pro');
+            toast.info(localeState.t('toolbar.experienceMode.switchToProToast'));
+          }}
+          class="w-full flex items-center justify-center gap-1.5 mt-1 px-2.5 py-1.5 rounded-md bg-violet-50 dark:bg-violet-950/30 hover:bg-violet-100 dark:hover:bg-violet-900/40 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300 font-medium text-[11px] transition-colors cursor-pointer"
+        >
+          <Sparkles class="w-3 h-3" />
+          <span>{localeState.t('toolbar.experienceMode.showProTools')}</span>
+        </button>
+      {/if}
 
       <div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
 

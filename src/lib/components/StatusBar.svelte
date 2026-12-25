@@ -71,10 +71,10 @@
 
   function getTypeClass(type: OperationLog['type']) {
     switch (type) {
-      case 'success': return 'text-emerald-400';
-      case 'error':   return 'text-red-400';
-      case 'warn':    return 'text-amber-400';
-      default:        return 'text-zinc-400';
+      case 'success': return 'text-emerald-600 dark:text-emerald-400';
+      case 'error':   return 'text-red-600 dark:text-red-400';
+      case 'warn':    return 'text-amber-600 dark:text-amber-400';
+      default:        return 'text-zinc-500 dark:text-zinc-400';
     }
   }
 
@@ -115,7 +115,7 @@
     <div class="flex items-center justify-between px-3 py-1 border-b border-zinc-200 dark:border-zinc-700/60 shrink-0">
       <div class="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
         <Terminal class="w-3 h-3" />
-        <span>Operation Log</span>
+        <span>{localeState.t('toolbar.operationLogTitle')}</span>
         {#if operationLogs.length > 0}
           <span class="px-1 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-500 font-mono text-[10px]">
             {operationLogs.length}

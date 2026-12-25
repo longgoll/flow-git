@@ -9,6 +9,8 @@
   import RecentPushBanner from "./lib/components/RecentPushBanner.svelte";
   import ToastContainer from "./lib/components/ToastContainer.svelte";
   import MainViewSwitcher from "./lib/components/MainViewSwitcher.svelte";
+  import StarterChecklist from "./lib/components/StarterChecklist.svelte";
+  import { onboardingState } from "./lib/state/onboardingState.svelte";
   import { toast } from "./lib/state/toastState.svelte";
   import { localeState } from "./lib/state/localeState.svelte";
   import { RepoState } from "./lib/state/repoState.svelte";
@@ -662,6 +664,31 @@
     );
   }
 
+  // Auto-mark onboarding checklist steps based on natural user navigation
+  $effect(() => {
+    if (repo.selectedCommitId) {
+      onboardingState.markStepComplete('view_graph');
+    }
+  });
+
+  $effect(() => {
+    if (viewMode === 'changes') {
+      onboardingState.markStepComplete('stage_commit');
+    }
+  });
+
+  $effect(() => {
+    if (remote.isSyncing || remote.isPushing) {
+      onboardingState.markStepComplete('sync_push');
+    }
+  });
+
+  $effect(() => {
+    if (safety.showTrashModal || safety.showTimeMachineDrawer) {
+      onboardingState.markStepComplete('safety_net');
+    }
+  });
+
   function handleGlobalKeydown(e: KeyboardEvent) {
     handleAppKeydown(e, {
       tabState,
@@ -953,6 +980,15 @@
     onToggleLog={() => (repo.isLogPanelOpen = !repo.isLogPanelOpen)}
     onClearLog={() => (repo.operationLogs = [])}
   />
+
+  {#if repo.currentRepoPath && !repo.showWelcomeScreen}
+    <StarterChecklist
+      onGoToGraph={() => (viewMode = 'graph')}
+      onGoToChanges={() => (viewMode = 'changes')}
+      onTriggerSync={() => handleSafeSmartSync()}
+      onOpenTrash={() => safety.openTrash(repo.currentRepoPath)}
+    />
+  {/if}
 
   <!-- Modals & Drawers Container -->
   <ModalsContainer

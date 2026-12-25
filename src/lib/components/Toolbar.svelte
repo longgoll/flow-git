@@ -9,6 +9,7 @@
     Sun,
     Moon,
     Monitor,
+    Command,
   } from '@lucide/svelte';
   import { themeState } from '../state/themeState.svelte';
   import { localeState } from '../state/localeState.svelte';
@@ -227,16 +228,16 @@
         <button
           onclick={onOpenRepo}
           class="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md hover:bg-zinc-200/70 dark:hover:bg-zinc-800/60 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer min-w-0 truncate"
-          title={repoSummary ? `Repository: ${repoSummary.name} (${repoSummary.path})` : 'Open Git Repository'}
+          title={repoSummary ? `Repository: ${repoSummary.name} (${repoSummary.path})` : localeState.t('toolbar.openRepoTitle')}
         >
           <FolderOpen class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0 group-hover:text-cyan-600 dark:group-hover:text-cyan-400" />
           <span class="truncate font-mono text-[11px] max-w-[65px] sm:max-w-[95px] md:max-w-[125px]">
-            {repoSummary ? repoSummary.name : 'Open Repo...'}
+            {repoSummary ? repoSummary.name : localeState.t('toolbar.openRepoLabel')}
           </span>
         </button>
         {#if repoSummary?.current_branch}
           <span class="text-zinc-400 dark:text-zinc-600 text-xs select-none">/</span>
-          <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-zinc-800/80 border border-zinc-300/80 dark:border-zinc-700/60 text-zinc-800 dark:text-zinc-200 text-[11px] font-medium font-mono min-w-0 shrink" title="Current Branch: {repoSummary.current_branch}">
+          <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-zinc-800/80 border border-zinc-300/80 dark:border-zinc-700/60 text-zinc-800 dark:text-zinc-200 text-[11px] font-medium font-mono min-w-0 shrink" title={localeState.t('toolbar.currentBranchTooltip', { branch: repoSummary.current_branch })}>
             <GitBranch class="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span class="truncate max-w-[50px] sm:max-w-[70px] md:max-w-[90px]">{repoSummary.current_branch}</span>
           </div>
@@ -303,6 +304,18 @@
       {onRefresh}
       {onRestoreHotfixStash}
     />
+
+    <!-- Quick Command Palette Button (Ctrl+K) -->
+    {#if onOpenPalette}
+      <button
+        onclick={onOpenPalette}
+        class="hidden md:flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 text-[11px] font-mono transition-colors cursor-pointer shrink-0"
+        title={localeState.t('toolbar.quickSearchTooltip')}
+      >
+        <Command class="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+        <span class="hidden 2xl:inline">Ctrl+K</span>
+      </button>
+    {/if}
 
     <!-- More Tools Dropdown Container -->
     <ToolbarMoreMenu

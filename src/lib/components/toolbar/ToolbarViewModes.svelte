@@ -13,6 +13,7 @@
     GitCompare,
   } from '@lucide/svelte';
   import { localeState } from '../../state/localeState.svelte';
+  import { onboardingState } from '../../state/onboardingState.svelte';
 
   interface Props {
     viewMode: ViewMode;
@@ -130,8 +131,9 @@
     </button>
   {/if}
 
-  <!-- 6. MORE VIEWS DROPDOWN (Extended Views) -->
-  <div class="relative more-views-dropdown-container">
+  <!-- 6. MORE VIEWS DROPDOWN (Extended Views - shown in Pro mode or when active) -->
+  {#if onboardingState.isPro || isExtendedModeActive}
+    <div class="relative more-views-dropdown-container">
     <button
       onclick={() => (showMoreDropdown = !showMoreDropdown)}
       class="px-2 py-1 rounded-md flex items-center gap-1 text-xs font-medium transition-all cursor-pointer {isExtendedModeActive ? 'bg-white dark:bg-zinc-800 text-cyan-700 dark:text-cyan-300 font-semibold shadow-xs border border-cyan-300 dark:border-cyan-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
@@ -210,5 +212,6 @@
         </button>
       </div>
     {/if}
-  </div>
+    </div>
+  {/if}
 </div>

@@ -138,15 +138,8 @@
 </script>
 
 <div class="flex-1 flex w-full h-full min-h-0 bg-zinc-50 dark:bg-zinc-950 overflow-hidden divide-x divide-zinc-200 dark:divide-zinc-800/80">
-  <!-- Column 1: Commits List & Graph (35%) -->
+  <!-- Column 1: Commits List & Graph (36%) -->
   <div class="w-[36%] min-w-[320px] max-w-[500px] h-full flex flex-col min-h-0 overflow-hidden bg-white/60 dark:bg-zinc-950/60">
-    <div class="h-8 px-3 border-b border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between bg-zinc-100/70 dark:bg-zinc-900/60 shrink-0 select-none">
-      <span class="text-[11px] font-semibold tracking-wide text-zinc-600 dark:text-zinc-400 uppercase">{localeState.t('diff.commitsAndGraph')}</span>
-      <span class="text-[10px] font-mono text-cyan-700 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/60 px-1.5 py-0.5 rounded">
-        {localeState.t('diff.commitsCount', { count: commits.length })}
-      </span>
-    </div>
-
     <div class="flex-1 min-h-0 relative overflow-hidden">
       <CommitGraph
         {commits}

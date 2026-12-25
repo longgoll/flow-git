@@ -137,7 +137,7 @@
       class="px-2 py-1 rounded-md flex items-center gap-1 text-xs font-medium transition-all cursor-pointer {isExtendedModeActive ? 'bg-white dark:bg-zinc-800 text-cyan-700 dark:text-cyan-300 font-semibold shadow-xs border border-cyan-300 dark:border-cyan-700/60' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40'}"
       title={localeState.t('toolbar.viewModes.moreViewsTitle')}
     >
-      <span class="text-[11px] {isExtendedModeActive ? 'inline' : 'hidden lg:inline'}">
+      <span class="text-[11px] {isExtendedModeActive ? 'inline' : 'hidden 2xl:inline'}">
         {isExtendedModeActive ? getExtendedModeLabel(viewMode) : localeState.t('toolbar.viewModes.moreViews')}
       </span>
       <ChevronDown class="w-3 h-3 transition-transform {showMoreDropdown ? 'rotate-180' : ''}" />

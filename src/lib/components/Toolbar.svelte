@@ -169,7 +169,7 @@
 
 <header class="relative z-40 h-12 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-2 sm:px-3 flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 w-full max-w-full">
   <!-- Left: Sidebar Toggle, App Logo & Unified Repo/Branch Breadcrumb or Tabs -->
-  <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+  <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
     <!-- Sidebar Toggle Button -->
     {#if onToggleSidebar}
       <button
@@ -206,7 +206,7 @@
         {onRevealInExplorer}
       />
       {#if branches.length > 0 && onSelectBranch}
-        <div class="hidden md:block w-36 lg:w-44 shrink-0" title={localeState.t('common.ui.switchBranchTooltip')}>
+        <div class="hidden xl:block w-28 2xl:w-40 shrink-0" title={localeState.t('common.ui.switchBranchTooltip')}>
           <BranchCombobox
             {branches}
             value={currentBranch?.shorthand || repoSummary?.current_branch || ''}
@@ -261,7 +261,7 @@
   <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink justify-end">
     {#if repoSummary?.path}
       <div class="hidden lg:flex items-center shrink-0">
-        <RepoTagBadge repoPath={repoSummary.path} />
+        <RepoTagBadge repoPath={repoSummary.path} compact={true} />
       </div>
     {/if}
     {#if viewMode === 'graph'}

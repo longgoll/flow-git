@@ -175,7 +175,7 @@
 
 <div class="flex items-center gap-1.5 shrink-0">
   <!-- Commit Search Filter -->
-  <div class="relative min-w-[50px] w-20 sm:w-24 md:w-28 lg:w-32 focus-within:!w-40 transition-all duration-150 shrink-0">
+  <div class="relative min-w-[50px] w-20 lg:w-24 xl:w-28 focus-within:!w-40 transition-all duration-150 shrink-0">
     <Search class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-2 top-2 pointer-events-none" />
     <input
       type="text"

@@ -139,16 +139,21 @@ where
             }
 
             cmd.arg("fetch").arg(remote_str).arg("--prune");
-            if let Ok(out) = cmd.output() {
-                if out.status.success() {
-                    fetch_success = true;
-                } else {
-                    let stderr = String::from_utf8_lossy(&out.stderr);
-                    let stdout = String::from_utf8_lossy(&out.stdout);
-                    let combined = format!("{}\n{}", stdout, stderr).trim().to_string();
-                    if !combined.is_empty() {
-                        last_error = combined;
+            match crate::git::run_command_with_timeout(cmd, std::time::Duration::from_secs(120)) {
+                Ok(out) => {
+                    if out.status.success() {
+                        fetch_success = true;
+                    } else {
+                        let stderr = String::from_utf8_lossy(&out.stderr);
+                        let stdout = String::from_utf8_lossy(&out.stdout);
+                        let combined = format!("{}\n{}", stdout, stderr).trim().to_string();
+                        if !combined.is_empty() {
+                            last_error = combined;
+                        }
                     }
+                }
+                Err(e) => {
+                    last_error = e.to_string();
                 }
             }
         }

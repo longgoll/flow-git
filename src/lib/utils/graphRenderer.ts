@@ -1,5 +1,7 @@
 import type { CommitNode, ConflictSimulationResult, GraphEdge } from '../types';
 
+export type GraphCanvasContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
 export const ROW_HEIGHT = 36;
 export const LANE_WIDTH = 20;
 export const GRAPH_LEFT_MARGIN = 24;
@@ -68,7 +70,7 @@ export function getAuthorInitials(name: string): string {
 }
 
 export function drawRoundedRect(
-  context: CanvasRenderingContext2D,
+  context: GraphCanvasContext,
   x: number,
   y: number,
   w: number,
@@ -83,7 +85,7 @@ export function drawRoundedRect(
 }
 
 export function drawHexagon(
-  context: CanvasRenderingContext2D,
+  context: GraphCanvasContext,
   x: number,
   y: number,
   r: number
@@ -119,10 +121,11 @@ export interface RenderGraphOptions {
   authorFilter?: string | null;
   ancestorPathIds?: Set<string> | null;
   showMinimap?: boolean;
+  dpr?: number;
 }
 
 export function renderCommitGraph(
-  ctx: CanvasRenderingContext2D,
+  ctx: GraphCanvasContext,
   options: RenderGraphOptions
 ) {
   const {
@@ -145,6 +148,7 @@ export function renderCommitGraph(
     authorFilter = null,
     ancestorPathIds = null,
     showMinimap = false,
+    dpr: customDpr,
   } = options;
 
   const rowHeight = customRowHeight || ROW_HEIGHT;
@@ -152,7 +156,7 @@ export function renderCommitGraph(
 
   void viewMode; // Explicitly consumed for options compatibility
 
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = customDpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
 
   ctx.save();
   ctx.scale(dpr, dpr);
@@ -776,7 +780,7 @@ export function renderCommitGraph(
 }
 
 export function renderGraphMinimap(
-  ctx: CanvasRenderingContext2D,
+  ctx: GraphCanvasContext,
   options: {
     commits: CommitNode[];
     totalCommits: number;

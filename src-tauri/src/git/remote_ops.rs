@@ -209,7 +209,7 @@ pub fn silent_background_fetch(
 
     cmd.arg("fetch").arg(target_remote).arg("--prune");
 
-    let output = match cmd.output() {
+    let output = match crate::git::run_command_with_timeout(cmd, std::time::Duration::from_secs(30)) {
         Ok(out) => out,
         Err(e) => {
             return Ok(BackgroundFetchResult {
@@ -220,7 +220,7 @@ pub fn silent_background_fetch(
                 ahead_count: 0,
                 behind_count: 0,
                 incoming_commits: Vec::new(),
-                message: format!("Fetch skipped (git spawn error): {}", e),
+                message: format!("Fetch skipped ({})", e),
             });
         }
     };

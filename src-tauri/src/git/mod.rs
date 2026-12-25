@@ -36,7 +36,7 @@ pub mod semantic;
 
 use serde::{Deserialize, Serialize};
 
-pub use cli::silent_command;
+pub use cli::{run_command_with_timeout, silent_command};
 pub use auth::{AccountProfile, DeviceCodeResponse, DevicePollResult, GitCredentials, RemoteActionResult};
 pub use bisect::BisectStatus;
 pub use blame::{BlameHunkItem, FileHistoryItem};

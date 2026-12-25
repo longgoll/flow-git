@@ -21,6 +21,7 @@
   } from '@lucide/svelte';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
+  import { simulateRebaseDryRun } from '../utils/rebaseSimulationUtils';
 
   interface Props {
     isOpen: boolean;
@@ -70,73 +71,7 @@
       });
   });
 
-  // Dry-Run Simulation Data Structure
-  interface DryRunCommit {
-    id: string;
-    short_id: string;
-    summary: string;
-    author: string;
-    action: string;
-    squashedMessages: string[];
-    squashCount: number;
-    isBase?: boolean;
-    isNewHead?: boolean;
-  }
-
-  let dryRunResult = $derived.by(() => {
-    if (!ontoCommit) return { commits: [], squashedCount: 0, droppedCount: 0, resultingCount: 0 };
-
-    let totalSquashed = 0;
-    const resultList: DryRunCommit[] = [];
-
-    for (let i = 0; i < todos.length; i++) {
-      const item = todos[i];
-      if (item.action === 'drop') continue;
-
-      if (item.action === 'squash' || item.action === 'fixup') {
-        if (resultList.length > 0) {
-          const prev = resultList[resultList.length - 1];
-          prev.squashCount += 1;
-          totalSquashed += 1;
-          if (item.action === 'squash') {
-            prev.squashedMessages.push(item.summary);
-          }
-        } else {
-          // Fallback if first commit is squash: treat as pick
-          resultList.push({
-            id: item.commit_id,
-            short_id: item.short_id,
-            summary: item.summary,
-            author: item.author,
-            action: 'pick',
-            squashedMessages: [],
-            squashCount: 0,
-          });
-        }
-      } else {
-        resultList.push({
-          id: item.commit_id,
-          short_id: item.short_id,
-          summary: item.summary,
-          author: item.author,
-          action: item.action,
-          squashedMessages: [],
-          squashCount: 0,
-        });
-      }
-    }
-
-    if (resultList.length > 0) {
-      resultList[resultList.length - 1].isNewHead = true;
-    }
-
-    return {
-      commits: resultList,
-      squashedCount: totalSquashed,
-      droppedCount: todos.filter((t) => t.action === 'drop').length,
-      resultingCount: resultList.length,
-    };
-  });
+  let dryRunResult = $derived(simulateRebaseDryRun(todos, Boolean(ontoCommit)));
 
   // Safety Check: First active commit cannot be squash or fixup
   let firstActiveTodo = $derived(todos.find((t) => t.action !== 'drop'));

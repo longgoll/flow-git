@@ -331,7 +331,7 @@ pub fn execute_remote_with_credentials(
         _ => return Err(AppError::GitMessage(format!("Unknown remote action: {}", action))),
     }
 
-    let output = cmd.output().map_err(|e| AppError::GitMessage(format!("Failed to execute git {}: {}", action, e)))?;
+    let output = crate::git::run_command_with_timeout(cmd, std::time::Duration::from_secs(120))?;
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
     let combined = format!("{}\n{}", stdout, stderr);

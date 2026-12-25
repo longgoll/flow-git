@@ -467,7 +467,21 @@
   {/if}
 
   <!-- Diff Content Area -->
-  <div class="flex-1 overflow-auto">
+  <div class="flex-1 overflow-auto relative">
+    {#if diffDetail && !diffDetail.is_binary && (diffDetail.original_content != null || diffDetail.modified_content != null)}
+      <div
+        class="w-full h-full"
+        class:hidden={isLoading || contentMode !== 'diff' || diffDetail.hunks.length === 0 || diffEngine !== 'monaco'}
+      >
+        <MonacoDiffEditor
+          originalContent={diffDetail.original_content ?? ''}
+          modifiedContent={diffDetail.modified_content ?? ''}
+          filePath={diffDetail.path}
+          {viewMode}
+          ignoreTrimWhitespace={ignoreWhitespace}
+        />
+      </div>
+    {/if}
     {#if isLoading}
       <div class="h-full flex flex-col items-center justify-center text-zinc-500 gap-2">
         <div class="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
@@ -511,15 +525,7 @@
         <span class="text-xs text-zinc-600 dark:text-zinc-400">{localeState.t('diff.noDifferences')}</span>
       </div>
     {:else if diffEngine === 'monaco' && (diffDetail.original_content !== undefined && diffDetail.original_content !== null || diffDetail.modified_content !== undefined && diffDetail.modified_content !== null)}
-      <div class="w-full h-full">
-        <MonacoDiffEditor
-          originalContent={diffDetail.original_content ?? ''}
-          modifiedContent={diffDetail.modified_content ?? ''}
-          filePath={diffDetail.path}
-          {viewMode}
-          ignoreTrimWhitespace={ignoreWhitespace}
-        />
-      </div>
+      <!-- Rendered via persistent MonacoDiffEditor above -->
     {:else}
       <!-- Render Hunks -->
       <div class="divide-y divide-zinc-200 dark:divide-zinc-900 font-mono text-[11px] leading-relaxed">

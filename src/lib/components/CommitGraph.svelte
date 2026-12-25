@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Layers } from '@lucide/svelte';
-  import type { CommitNode, ConflictSimulationResult, GraphDensity, GraphViewMode } from "../types";
+  import type { CommitNode, ConflictSimulationResult, GraphDensity, GraphEdge, GraphViewMode } from "../types";
   import { simulateDragAction } from "../api";
   import { renderCommitGraph } from "../utils/graphRenderer";
   import DragAvatarTooltip from "./graph/DragAvatarTooltip.svelte";
   import GraphHeaderControls, { type DatePreset } from "./graph/GraphHeaderControls.svelte";
   import GraphFloatingDock from "./graph/GraphFloatingDock.svelte";
   import { deriveDisplayCommits, buildCommitIndexMap, deriveGraphEdges } from "./graph/graphCapsuleUtils";
+  import { computeAncestorPath } from "./graph/graphInteractionUtils";
   import CommitContextMenu from "./CommitContextMenu.svelte";
   import { toast } from "../state/toastState.svelte";
   import { themeState } from "../state/themeState.svelte";
@@ -136,60 +137,6 @@
     deriveDisplayCommits(dateFilteredCommits, viewMode, autoCapsule, expandedCapsuleIds)
   );
 
-  // Compute Ancestor Path (Lineage) between 2 selected commits using BFS parent traversal
-  function computeAncestorPath(idA: string, idB: string, allCommits: CommitNode[]): Set<string> | null {
-    if (!idA || !idB || idA === idB) return null;
-
-    const map = new Map<string, CommitNode>();
-    for (const c of allCommits) {
-      map.set(c.id, c);
-    }
-
-    function findPath(startId: string, targetId: string): Set<string> | null {
-      const queue: string[] = [startId];
-      const visited = new Set<string>([startId]);
-      const cameFrom = new Map<string, string>();
-
-      let found = false;
-      let head = 0;
-      while (head < queue.length) {
-        const curr = queue[head++];
-        if (curr === targetId) {
-          found = true;
-          break;
-        }
-        const node = map.get(curr);
-        if (node && Array.isArray(node.parents)) {
-          for (const p of node.parents) {
-            if (!visited.has(p)) {
-              visited.add(p);
-              cameFrom.set(p, curr);
-              queue.push(p);
-            }
-          }
-        }
-      }
-
-      if (!found) return null;
-
-      const path = new Set<string>();
-      let curr: string | undefined = targetId;
-      while (curr) {
-        path.add(curr);
-        curr = cameFrom.get(curr);
-      }
-      return path;
-    }
-
-    const pathAtoB = findPath(idA, idB);
-    if (pathAtoB) return pathAtoB;
-
-    const pathBtoA = findPath(idB, idA);
-    if (pathBtoA) return pathBtoA;
-
-    return null;
-  }
-
   let ancestorPathIds = $derived.by(() => {
     if (activeSelectedIds.length === 2) {
       return computeAncestorPath(activeSelectedIds[0], activeSelectedIds[1], commits);
@@ -246,6 +193,10 @@
   });
 
   let animFrameId: number | null = null;
+  let graphWorker: Worker | null = null;
+  let useWorkerRenderer = false;
+  let lastWorkerCommits: CommitNode[] | null = null;
+  let lastWorkerEdges: GraphEdge[] | null = null;
 
   function scheduleRender() {
     if (animFrameId !== null) return;
@@ -256,11 +207,50 @@
   }
 
   function render() {
-    if (!ctx || !canvasEl) return;
+    if (!canvasEl) return;
     const width = containerWidth;
     const height = containerHeight;
     const dpr = window.devicePixelRatio || 1;
 
+    if (useWorkerRenderer && graphWorker) {
+      try {
+        if (lastWorkerCommits !== displayCommits || lastWorkerEdges !== graphEdges) {
+          lastWorkerCommits = displayCommits;
+          lastWorkerEdges = graphEdges;
+          graphWorker.postMessage({
+            type: "SET_DATA",
+            commits: $state.snapshot(displayCommits),
+            edges: $state.snapshot(graphEdges),
+          });
+        }
+
+        graphWorker.postMessage({
+          type: "RENDER",
+          scrollTop,
+          containerWidth: width,
+          containerHeight: height,
+          dpr,
+          activeSelectedIds: $state.snapshot(activeSelectedIds),
+          hoveredCommitId,
+          isDraggingNode,
+          draggedCommit: draggedCommit ? $state.snapshot(draggedCommit) : null,
+          hoveredTargetCommit: hoveredTargetCommit ? $state.snapshot(hoveredTargetCommit) : null,
+          simulationResult: simulationResult ? $state.snapshot(simulationResult) : null,
+          isDark: themeState.isDark,
+          lockedLane,
+          viewMode,
+          rowHeight,
+          authorFilter,
+          ancestorPathIds: ancestorPathIds ? Array.from(ancestorPathIds) : null,
+          showMinimap,
+        });
+      } catch (err) {
+        console.error("[FlowGit] Failed to postMessage to graphWorker:", err);
+      }
+      return;
+    }
+
+    if (!ctx) return;
     if (
       canvasEl.width !== Math.round(width * dpr) ||
       canvasEl.height !== Math.round(height * dpr)
@@ -289,6 +279,7 @@
       authorFilter,
       ancestorPathIds,
       showMinimap,
+      dpr,
     });
   }
 
@@ -301,11 +292,40 @@
 
   onMount(() => {
     if (!canvasEl || !containerEl) return;
-    ctx = canvasEl.getContext("2d", { alpha: true });
 
     const rect = containerEl.getBoundingClientRect();
     containerWidth = rect.width > 0 ? rect.width : 800;
     containerHeight = rect.height > 0 ? rect.height : 600;
+    const dpr = window.devicePixelRatio || 1;
+
+    if (typeof canvasEl.transferControlToOffscreen === "function" && typeof Worker !== "undefined") {
+      try {
+        const offscreen = canvasEl.transferControlToOffscreen();
+        const worker = new Worker(new URL("../workers/graphWorker.ts", import.meta.url), {
+          type: "module",
+        });
+        worker.onerror = (err) => {
+          console.error("[FlowGit] graphWorker runtime error:", err);
+        };
+        worker.postMessage(
+          {
+            type: "INIT",
+            canvas: offscreen,
+            width: containerWidth,
+            height: containerHeight,
+            dpr,
+          },
+          [offscreen],
+        );
+        graphWorker = worker;
+        useWorkerRenderer = true;
+      } catch (e) {
+        console.warn("[FlowGit] OffscreenCanvas worker unavailable, falling back to main thread:", e);
+        ctx = canvasEl.getContext("2d", { alpha: true });
+      }
+    } else {
+      ctx = canvasEl.getContext("2d", { alpha: true });
+    }
 
     scheduleRender();
 
@@ -331,12 +351,17 @@
       if (animFrameId !== null) {
         cancelAnimationFrame(animFrameId);
       }
+      if (graphWorker) {
+        graphWorker.terminate();
+        graphWorker = null;
+      }
     };
   });
 
   $effect(() => {
-    // Re-render when commits, selected commits, filters, or scroll changes
+    // Re-render when commits, capsules, density, lanes, selection, filters, or scroll change
     commits;
+    displayCommits;
     activeSelectedIds;
     hoveredCommitId;
     isDraggingNode;
@@ -346,6 +371,9 @@
     authorFilter;
     datePreset;
     showMinimap;
+    rowHeight;
+    lockedLane;
+    viewMode;
     scheduleRender();
   });
 

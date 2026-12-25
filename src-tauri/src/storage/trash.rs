@@ -361,16 +361,20 @@ impl TrashStore {
             .execute("DELETE FROM trash_snapshots WHERE created_at < ?1", params![cutoff])
             .map_err(|e| AppError::Internal(e.to_string()))?;
 
-        // Enforce total storage quota limit
+        // Enforce total storage quota limit (only count rows that actually store BLOB content)
         let total_size: i64 = conn
-            .query_row("SELECT COALESCE(SUM(file_size), 0) FROM trash_snapshots", [], |r| r.get(0))
+            .query_row(
+                "SELECT COALESCE(SUM(CASE WHEN is_oversized = 0 THEN file_size ELSE 0 END), 0) FROM trash_snapshots",
+                [],
+                |r| r.get(0),
+            )
             .unwrap_or(0);
 
         if total_size > MAX_TOTAL_TRASH_QUOTA {
-            // Delete oldest 100 entries if over total quota
+            // Delete oldest 100 BLOB entries if over total quota
             let _ = conn.execute(
                 "DELETE FROM trash_snapshots WHERE id IN (
-                    SELECT id FROM trash_snapshots ORDER BY created_at ASC LIMIT 100
+                    SELECT id FROM trash_snapshots WHERE is_oversized = 0 ORDER BY created_at ASC LIMIT 100
                  )",
                 [],
             );

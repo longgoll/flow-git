@@ -7,6 +7,17 @@ pub fn get_topological_history(
     repo: &Repository,
     max_count: usize,
 ) -> AppResult<Vec<CommitNode>> {
+    let (nodes, _) = get_topological_history_range(repo, 0, max_count)?;
+    Ok(nodes)
+}
+
+/// Walks topological history up to `max_count`, computing continuous lane routing
+/// while skipping String/CommitNode allocations for entries before `skip`.
+fn get_topological_history_range(
+    repo: &Repository,
+    skip: usize,
+    max_count: usize,
+) -> AppResult<(Vec<CommitNode>, usize)> {
     // 1. Build map of OID -> RefInfo
     let mut ref_map: HashMap<Oid, Vec<RefInfo>> = HashMap::new();
     
@@ -93,12 +104,19 @@ pub fn get_topological_history(
         let _ = revwalk.push_head();
     }
 
-    // 3. Collect Raw Commits
+    // 3. Collect Raw Commits (skipping String metadata allocations for indices < skip)
     let limit = if max_count == 0 { usize::MAX } else { max_count };
-    let mut raw_commits: Vec<(Oid, Vec<Oid>, String, String, String, i64)> = Vec::new();
+    struct RawCommitMeta {
+        author_name: String,
+        author_email: String,
+        summary: String,
+        timestamp: i64,
+    }
+    let mut raw_commits: Vec<(Oid, Vec<Oid>, Option<RawCommitMeta>)> = Vec::new();
 
     for oid_res in revwalk {
-        if raw_commits.len() >= limit {
+        let idx = raw_commits.len();
+        if idx >= limit {
             break;
         }
         let oid = match oid_res {
@@ -108,15 +126,22 @@ pub fn get_topological_history(
 
         if let Ok(commit) = repo.find_commit(oid) {
             let parents: Vec<Oid> = commit.parent_ids().collect();
-            let author = commit.author();
-            let author_name = author.name().unwrap_or("Unknown").to_string();
-            let author_email = author.email().unwrap_or("").to_string();
-            let summary = commit.summary().unwrap_or("").to_string();
-            let timestamp = commit.time().seconds();
+            let meta = if idx >= skip {
+                let author = commit.author();
+                Some(RawCommitMeta {
+                    author_name: author.name().unwrap_or("Unknown").to_string(),
+                    author_email: author.email().unwrap_or("").to_string(),
+                    summary: commit.summary().unwrap_or("").to_string(),
+                    timestamp: commit.time().seconds(),
+                })
+            } else {
+                None
+            };
 
-            raw_commits.push((oid, parents, author_name, author_email, summary, timestamp));
+            raw_commits.push((oid, parents, meta));
         }
     }
+    let total_walked = raw_commits.len();
 
     // 4. Identify Trunk Tip and Lineage (main -> master -> develop -> remotes -> HEAD -> first commit)
     let trunk_tip = repo.find_branch("main", git2::BranchType::Local).ok()
@@ -155,9 +180,9 @@ pub fn get_topological_history(
 
     // 5. Multi-lane Topological Routing with Metro Backbone (Lane 0 dedicated to Trunk)
     let mut active_lanes: Vec<Option<Oid>> = vec![None]; // Lane 0 reserved for trunk
-    let mut result: Vec<CommitNode> = Vec::with_capacity(raw_commits.len());
+    let mut result: Vec<CommitNode> = Vec::with_capacity(total_walked.saturating_sub(skip));
 
-    for (oid, parents, author_name, author_email, summary, timestamp) in raw_commits {
+    for (idx, (oid, parents, meta_opt)) in raw_commits.into_iter().enumerate() {
         let is_trunk = trunk_commits.contains(&oid);
 
         let lane_index = if is_trunk {
@@ -251,28 +276,36 @@ pub fn get_topological_history(
             active_lanes.pop();
         }
 
+        if idx < skip {
+            continue;
+        }
+        let Some(meta) = meta_opt else {
+            continue;
+        };
+
         let refs = ref_map.remove(&oid).unwrap_or_default();
-        let short_id = if oid.to_string().len() >= 7 {
-            oid.to_string()[..7].to_string()
+        let oid_str = oid.to_string();
+        let short_id = if oid_str.len() >= 7 {
+            oid_str[..7].to_string()
         } else {
-            oid.to_string()
+            oid_str.clone()
         };
 
         result.push(CommitNode {
-            id: oid.to_string(),
+            id: oid_str,
             short_id,
             parents: parents.iter().map(|p| p.to_string()).collect(),
-            author_name,
-            author_email,
-            summary,
-            timestamp,
+            author_name: meta.author_name,
+            author_email: meta.author_email,
+            summary: meta.summary,
+            timestamp: meta.timestamp,
             lane: lane_index,
             refs,
             is_trunk,
         });
     }
 
-    Ok(result)
+    Ok((result, total_walked))
 }
 
 pub fn get_commit_detail(repo: &Repository, commit_id: &str) -> AppResult<CommitDetail> {
@@ -382,19 +415,14 @@ pub fn get_paginated_commit_history(
     limit: usize,
 ) -> AppResult<PaginatedCommitHistory> {
     let effective_limit = if limit == 0 { 500 } else { limit };
-    // Fetch up to skip + effective_limit + 1 to determine has_more
+    // Fetch up to skip + effective_limit + 1 to determine has_more without allocating skipped nodes
     let max_to_fetch = skip + effective_limit + 1;
-    let all_fetched = get_topological_history(repo, max_to_fetch)?;
-    let total_fetched = all_fetched.len();
+    let (mut commits, total_fetched) = get_topological_history_range(repo, skip, max_to_fetch)?;
 
     let has_more = total_fetched > skip + effective_limit;
-    let end_idx = std::cmp::min(skip + effective_limit, total_fetched);
-    
-    let commits = if skip < total_fetched {
-        all_fetched[skip..end_idx].to_vec()
-    } else {
-        Vec::new()
-    };
+    if commits.len() > effective_limit {
+        commits.truncate(effective_limit);
+    }
 
     Ok(PaginatedCommitHistory {
         commits,

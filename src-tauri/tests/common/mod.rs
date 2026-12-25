@@ -9,6 +9,12 @@ pub fn setup_test_repo() -> (tempfile::TempDir, Repository) {
     let dir = tempdir().expect("Failed to create temporary directory for test");
     let repo = Repository::init(dir.path()).expect("Failed to initialize test git repo");
 
+    // Ensure local git user identity is set for git CLI operations on CI runners
+    if let Ok(mut cfg) = repo.config() {
+        let _ = cfg.set_str("user.name", "FlowGit Tester");
+        let _ = cfg.set_str("user.email", "tester@flowgit.local");
+    }
+
     // Tạo commit ban đầu (Initial commit)
     let file_path = dir.path().join("file1.txt");
     std::fs::write(&file_path, "Line 1\nLine 2\nLine 3\n").expect("Failed to write initial test file");

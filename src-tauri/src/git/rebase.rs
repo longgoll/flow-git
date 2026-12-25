@@ -96,6 +96,12 @@ pub fn continue_rebase(repo: &Repository) -> AppResult<RebaseExecutionResult> {
     cmd.current_dir(workdir);
     cmd.env("GIT_TERMINAL_PROMPT", "0");
     cmd.env("GIT_EDITOR", "true"); // Prevent interactive editor from hanging
+    if repo.signature().is_err() {
+        cmd.env("GIT_AUTHOR_NAME", "FlowGit User");
+        cmd.env("GIT_AUTHOR_EMAIL", "user@flowgit.local");
+        cmd.env("GIT_COMMITTER_NAME", "FlowGit User");
+        cmd.env("GIT_COMMITTER_EMAIL", "user@flowgit.local");
+    }
     cmd.arg("-c").arg("core.editor=true").arg("rebase").arg("--continue");
 
     let output = cmd.output().map_err(|e| AppError::Internal(format!("Failed to execute git rebase --continue: {e}")))?;
@@ -123,7 +129,7 @@ pub fn continue_rebase(repo: &Repository) -> AppResult<RebaseExecutionResult> {
     }
 
     let next_conflicts = get_conflicted_files(repo)?;
-    if !next_conflicts.is_empty() || is_rebasing(repo) {
+    if !next_conflicts.is_empty() {
         return Ok(RebaseExecutionResult {
             status: "conflict".to_string(),
             message: "Rebase encountered conflicts in the next commit.".to_string(),

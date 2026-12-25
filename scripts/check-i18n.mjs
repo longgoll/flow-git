@@ -69,4 +69,21 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('✅ i18n check passed: 0 hardcoded Vietnamese strings found.');
+// Check locale module parity between vi/ and en/
+const viDir = 'src/lib/i18n/locales/vi';
+const enDir = 'src/lib/i18n/locales/en';
+if (fs.existsSync(viDir) && fs.existsSync(enDir)) {
+  const viFiles = new Set(fs.readdirSync(viDir).filter((f) => f.endsWith('.ts')));
+  const enFiles = new Set(fs.readdirSync(enDir).filter((f) => f.endsWith('.ts')));
+  const missingInEn = [...viFiles].filter((f) => !enFiles.has(f));
+  const missingInVi = [...enFiles].filter((f) => !viFiles.has(f));
+
+  if (missingInEn.length > 0 || missingInVi.length > 0) {
+    console.error('\n❌ Locale module parity mismatch between vi/ and en/:');
+    if (missingInEn.length > 0) console.error('  Missing in en/:', missingInEn.join(', '));
+    if (missingInVi.length > 0) console.error('  Missing in vi/:', missingInVi.join(', '));
+    process.exit(1);
+  }
+}
+
+console.log('✅ i18n check passed: 0 hardcoded Vietnamese strings found & vi/en module parity OK.');

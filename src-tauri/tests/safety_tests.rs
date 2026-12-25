@@ -63,7 +63,7 @@ fn test_discard_all_changes_and_clear_trash() {
 
     let repo_path = repo.workdir().unwrap().to_string_lossy().to_string();
     let trash_items = list_trash_snapshots(&store, &repo_path).expect("Failed to list trash");
-    assert!(trash_items.len() >= 1);
+    assert!(!trash_items.is_empty());
 
     // Xóa sạch toàn bộ thùng rác
     let cleared_count = clear_trash_snapshots(&store, &repo_path).expect("Failed to clear trash");

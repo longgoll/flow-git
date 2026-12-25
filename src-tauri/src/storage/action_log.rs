@@ -122,6 +122,7 @@ impl ActionLogStore {
         Self::new(&path)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn record_action(
         &self,
         repo_path: &str,
@@ -205,10 +206,8 @@ impl ActionLogStore {
             .map_err(|e| AppError::Internal(e.to_string()))?;
 
         let mut list = Vec::new();
-        for r in rows {
-            if let Ok(rec) = r {
-                list.push(rec);
-            }
+        for rec in rows.flatten() {
+            list.push(rec);
         }
         Ok(list)
     }

@@ -110,7 +110,7 @@ pub fn get_repo_file_churn(
         })
         .collect();
 
-    result.sort_by(|a, b| b.changes_count.cmp(&a.changes_count));
+    result.sort_by_key(|a| std::cmp::Reverse(a.changes_count));
     result.truncate(50); // Top 50 hotspot files
 
     Ok(result)

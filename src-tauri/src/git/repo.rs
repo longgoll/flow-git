@@ -203,7 +203,7 @@ pub fn scan_sub_repositories<P: AsRef<Path>>(root_path: P, max_depth: usize) -> 
     let mut results = Vec::new();
     scan_dir_recursive(root, 0, depth_limit, &mut results);
 
-    results.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    results.sort_by_key(|a| a.name.to_lowercase());
     Ok(results)
 }
 

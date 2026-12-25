@@ -62,7 +62,7 @@ pub fn get_lfs_summary(_repo: &Repository, repo_path: &str) -> AppResult<LfsSumm
             if output.status.success() {
                 let text = String::from_utf8_lossy(&output.stdout);
                 for line in text.lines() {
-                    let parts: Vec<&str> = line.trim().split_whitespace().collect();
+                    let parts: Vec<&str> = line.split_whitespace().collect();
                     if parts.len() >= 3 {
                         let oid = parts[0].to_string();
                         let indicator = parts[1]; // '-' for pointer, '*' for downloaded

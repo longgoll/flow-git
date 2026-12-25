@@ -53,17 +53,16 @@ pub fn add_pattern_to_gitignore(repo_path: &str, pattern: &str) -> AppResult<()>
 /// Tự động phát hiện stack công nghệ và tạo / bổ sung các quy tắc chuẩn vào .gitignore
 pub fn generate_smart_gitignore(repo_path: &str) -> AppResult<Vec<String>> {
     let root = Path::new(repo_path);
-    let mut patterns_to_add: Vec<String> = Vec::new();
-
-    // 1. Phổ biến cho mọi hệ điều hành & editor
-    patterns_to_add.push("# OS & Editor files".to_string());
-    patterns_to_add.push(".DS_Store".to_string());
-    patterns_to_add.push("Thumbs.db".to_string());
-    patterns_to_add.push(".idea/".to_string());
-    patterns_to_add.push(".vscode/*".to_string());
-    patterns_to_add.push("!.vscode/settings.json".to_string());
-    patterns_to_add.push("!.vscode/extensions.json".to_string());
-    patterns_to_add.push("*.log".to_string());
+    let mut patterns_to_add: Vec<String> = vec![
+        "# OS & Editor files".to_string(),
+        ".DS_Store".to_string(),
+        "Thumbs.db".to_string(),
+        ".idea/".to_string(),
+        ".vscode/*".to_string(),
+        "!.vscode/settings.json".to_string(),
+        "!.vscode/extensions.json".to_string(),
+        "*.log".to_string(),
+    ];
 
     // 2. Node.js / Web stack
     if root.join("package.json").exists() || root.join("node_modules").exists() {

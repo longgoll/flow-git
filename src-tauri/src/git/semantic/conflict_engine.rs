@@ -187,9 +187,13 @@ pub fn auto_resolve_file_ast(
             resolved_lines.push(non_conflict.clone());
         } else {
             let analysis = analyze_single_chunk(chunk, lang);
-            if analysis.can_auto_resolve && analysis.proposed_content.is_some() {
-                resolved_lines.push(analysis.proposed_content.unwrap());
-                applied_count += 1;
+            if analysis.can_auto_resolve {
+                if let Some(proposed) = analysis.proposed_content {
+                    resolved_lines.push(proposed);
+                    applied_count += 1;
+                } else {
+                    resolved_lines.push(chunk.our_content.clone());
+                }
             } else {
                 // If chunk is not solvable, fallback to ours for dry-run
                 resolved_lines.push(chunk.our_content.clone());

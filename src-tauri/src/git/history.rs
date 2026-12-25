@@ -32,27 +32,25 @@ fn get_topological_history_range(
     }
 
     if let Ok(branches) = repo.branches(None) {
-        for b_res in branches {
-            if let Ok((branch, b_type)) = b_res {
-                if let Some(target) = branch.get().target() {
-                    let name = branch.name().ok().flatten().unwrap_or("").to_string();
-                    let shorthand = branch.get().shorthand().unwrap_or(&name).to_string();
-                    let is_head = head_oid == Some(target);
-                    let ref_type = if b_type == git2::BranchType::Remote {
-                        RefType::RemoteBranch
-                    } else {
-                        RefType::LocalBranch
-                    };
+        for (branch, b_type) in branches.flatten() {
+            if let Some(target) = branch.get().target() {
+                let name = branch.name().ok().flatten().unwrap_or("").to_string();
+                let shorthand = branch.get().shorthand().unwrap_or(&name).to_string();
+                let is_head = head_oid == Some(target);
+                let ref_type = if b_type == git2::BranchType::Remote {
+                    RefType::RemoteBranch
+                } else {
+                    RefType::LocalBranch
+                };
 
-                    // Avoid duplicate HEAD
-                    if shorthand != "HEAD" {
-                        ref_map.entry(target).or_default().push(RefInfo {
-                            name,
-                            shorthand,
-                            ref_type,
-                            is_head,
-                        });
-                    }
+                // Avoid duplicate HEAD
+                if shorthand != "HEAD" {
+                    ref_map.entry(target).or_default().push(RefInfo {
+                        name,
+                        shorthand,
+                        ref_type,
+                        is_head,
+                    });
                 }
             }
         }
@@ -86,12 +84,10 @@ fn get_topological_history_range(
 
     // Push all references to walk all branches
     if let Ok(references) = repo.references() {
-        for ref_res in references {
-            if let Ok(reference) = ref_res {
-                if reference.is_branch() || reference.is_remote() || reference.is_tag() {
-                    if let Some(target) = reference.target() {
-                        let _ = revwalk.push(target);
-                    }
+        for reference in references.flatten() {
+            if reference.is_branch() || reference.is_remote() || reference.is_tag() {
+                if let Some(target) = reference.target() {
+                    let _ = revwalk.push(target);
                 }
             }
         }

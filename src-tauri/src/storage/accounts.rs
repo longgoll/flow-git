@@ -207,10 +207,8 @@ impl AccountStore {
         .map_err(|e| AppError::Internal(format!("SQLite query error: {e}")))?;
 
         let mut accounts = Vec::new();
-        for acc in account_iter {
-            if let Ok(a) = acc {
-                accounts.push(a);
-            }
+        for a in account_iter.flatten() {
+            accounts.push(a);
         }
         Ok(accounts)
     }
@@ -365,10 +363,8 @@ impl AccountStore {
         .map_err(|e| AppError::Internal(format!("SQLite query error: {e}")))?;
 
         let mut list = Vec::new();
-        for b in binding_iter {
-            if let Ok(item) = b {
-                list.push(item);
-            }
+        for item in binding_iter.flatten() {
+            list.push(item);
         }
         Ok(list)
     }

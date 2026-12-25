@@ -16,17 +16,15 @@ pub fn get_remotes(repo: &Repository) -> AppResult<Vec<RemoteInfo>> {
     let mut result = Vec::new();
     let remote_names = repo.remotes()?;
 
-    for name_opt in remote_names.iter() {
-        if let Some(name) = name_opt {
-            if let Ok(remote) = repo.find_remote(name) {
-                let fetch_url = remote.url().map(|s| s.to_string());
-                let push_url = remote.pushurl().map(|s| s.to_string()).or_else(|| fetch_url.clone());
-                result.push(RemoteInfo {
-                    name: name.to_string(),
-                    fetch_url,
-                    push_url,
-                });
-            }
+    for name in remote_names.iter().flatten() {
+        if let Ok(remote) = repo.find_remote(name) {
+            let fetch_url = remote.url().map(|s| s.to_string());
+            let push_url = remote.pushurl().map(|s| s.to_string()).or_else(|| fetch_url.clone());
+            result.push(RemoteInfo {
+                name: name.to_string(),
+                fetch_url,
+                push_url,
+            });
         }
     }
 

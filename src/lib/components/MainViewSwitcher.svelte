@@ -8,9 +8,6 @@
   import FocusView from './FocusView.svelte';
   import StackedCommitsFlow from './StackedCommitsFlow.svelte';
   import DagCanvasMap from './DagCanvasMap.svelte';
-  import RepositoryExplorer from './RepositoryExplorer.svelte';
-  import PullRequestReviewer from './PullRequestReviewer.svelte';
-  import GitHubActionsViewer from './GitHubActionsViewer.svelte';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
   import type { RepoState } from '../state/repoState.svelte';
@@ -443,73 +440,91 @@
     onClose={() => onChangeViewMode('graph')}
   />
 {:else if viewMode === 'files'}
-  <RepositoryExplorer
-    repoPath={repo.currentRepoPath}
-    commits={repo.visibleCommits}
-    branches={repo.branches}
-    tags={repo.tags}
-    workingTreeStatus={wt.workingTreeStatus}
-    initialFilePath={explorerInitialFilePath}
-    initialCommitOid={explorerInitialCommitOid}
-    onSelectCommit={(commitId: string) => {
-      repo.selectedCommitId = commitId;
-      onChangeViewMode('graph');
-    }}
-    onStageFile={async (p: string) => {
-      await wt.stageFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
-    }}
-    onUnstageFile={async (p: string) => {
-      await wt.unstageFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
-    }}
-    onDiscardFile={async (p: string) => {
-      const snapId = await wt.discardFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
-      await safety.refreshTrashSnapshots(repo.currentRepoPath);
-      toast.warning(
-        localeState.t('actions.switcher.discardedFileTitle'),
-        localeState.t('actions.switcher.discardedFileMsg', { file: p }),
-        {
-          label: localeState.t('actions.switcher.undoBtn'),
-          onClick: async () => {
-            if (snapId) {
-              await safety.restoreTrash(repo.currentRepoPath, snapId, () => loadRepository(repo.currentRepoPath));
-              toast.success(
-                localeState.t('actions.switcher.restoredFileTitle'),
-                localeState.t('actions.switcher.restoredFileSimpleMsg', { file: p })
-              );
-            } else {
-              safety.openTrash(repo.currentRepoPath);
-            }
-          },
-        }
-      );
-    }}
-    onNukeFile={(p: string) => modalState.openNukeFile(p)}
-  />
+  {#await import('./RepositoryExplorer.svelte')}
+    <div class="flex-1 flex items-center justify-center text-zinc-500 text-xs">
+      <div class="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
+    </div>
+  {:then { default: RepositoryExplorer }}
+    <RepositoryExplorer
+      repoPath={repo.currentRepoPath}
+      commits={repo.visibleCommits}
+      branches={repo.branches}
+      tags={repo.tags}
+      workingTreeStatus={wt.workingTreeStatus}
+      initialFilePath={explorerInitialFilePath}
+      initialCommitOid={explorerInitialCommitOid}
+      onSelectCommit={(commitId: string) => {
+        repo.selectedCommitId = commitId;
+        onChangeViewMode('graph');
+      }}
+      onStageFile={async (p: string) => {
+        await wt.stageFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
+      }}
+      onUnstageFile={async (p: string) => {
+        await wt.unstageFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
+      }}
+      onDiscardFile={async (p: string) => {
+        const snapId = await wt.discardFile(repo.currentRepoPath, p, () => loadRepository(repo.currentRepoPath));
+        await safety.refreshTrashSnapshots(repo.currentRepoPath);
+        toast.warning(
+          localeState.t('actions.switcher.discardedFileTitle'),
+          localeState.t('actions.switcher.discardedFileMsg', { file: p }),
+          {
+            label: localeState.t('actions.switcher.undoBtn'),
+            onClick: async () => {
+              if (snapId) {
+                await safety.restoreTrash(repo.currentRepoPath, snapId, () => loadRepository(repo.currentRepoPath));
+                toast.success(
+                  localeState.t('actions.switcher.restoredFileTitle'),
+                  localeState.t('actions.switcher.restoredFileSimpleMsg', { file: p })
+                );
+              } else {
+                safety.openTrash(repo.currentRepoPath);
+              }
+            },
+          }
+        );
+      }}
+      onNukeFile={(p: string) => modalState.openNukeFile(p)}
+    />
+  {/await}
 {:else if viewMode === 'pr'}
-  <PullRequestReviewer
-    {remote}
-    remoteOriginUrl={originRemoteUrl}
-    localBranches={repo.branches}
-    activeAccount={remote.activeAccount}
-    onOpenAuth={() => (remote.showAuthModal = true)}
-    onOpenCreatePR={() => handleOpenCreatePR()}
-    onCheckoutBranch={async (b: string) => {
-      await checkoutBranch(repo.currentRepoPath, b);
-      await loadRepository(repo.currentRepoPath);
-    }}
-    onPRCountChange={(count) => {
-      remote.openPRCount = count;
-    }}
-  />
+  {#await import('./PullRequestReviewer.svelte')}
+    <div class="flex-1 flex items-center justify-center text-zinc-500 text-xs">
+      <div class="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
+    </div>
+  {:then { default: PullRequestReviewer }}
+    <PullRequestReviewer
+      {remote}
+      remoteOriginUrl={originRemoteUrl}
+      localBranches={repo.branches}
+      activeAccount={remote.activeAccount}
+      onOpenAuth={() => (remote.showAuthModal = true)}
+      onOpenCreatePR={() => handleOpenCreatePR()}
+      onCheckoutBranch={async (b: string) => {
+        await checkoutBranch(repo.currentRepoPath, b);
+        await loadRepository(repo.currentRepoPath);
+      }}
+      onPRCountChange={(count) => {
+        remote.openPRCount = count;
+      }}
+    />
+  {/await}
 {:else if viewMode === 'actions'}
-  <GitHubActionsViewer
-    remoteOriginUrl={originRemoteUrl}
-    activeAccount={remote.activeAccount}
-    onOpenAuth={() => (remote.showAuthModal = true)}
-    onSelectCommit={(commitId) => {
-      repo.selectCommitById(commitId);
-      onChangeViewMode('graph');
-    }}
-    onClose={() => onChangeViewMode('graph')}
-  />
+  {#await import('./GitHubActionsViewer.svelte')}
+    <div class="flex-1 flex items-center justify-center text-zinc-500 text-xs">
+      <div class="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
+    </div>
+  {:then { default: GitHubActionsViewer }}
+    <GitHubActionsViewer
+      remoteOriginUrl={originRemoteUrl}
+      activeAccount={remote.activeAccount}
+      onOpenAuth={() => (remote.showAuthModal = true)}
+      onSelectCommit={(commitId) => {
+        repo.selectCommitById(commitId);
+        onChangeViewMode('graph');
+      }}
+      onClose={() => onChangeViewMode('graph')}
+    />
+  {/await}
 {/if}

@@ -77,6 +77,7 @@ pub fn resolve_remote_credentials(
 }
 
 #[command]
+#[allow(clippy::too_many_arguments)]
 pub async fn execute_remote_with_auth(
     path: String,
     action: String,

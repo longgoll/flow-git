@@ -70,12 +70,10 @@ pub fn compare_commits(
             // Calculate per-file stats
             let mut file_additions = 0;
             let mut file_deletions = 0;
-            if let Ok(patch) = git2::Patch::from_diff(&diff, i) {
-                if let Some(p) = patch {
-                    let (_, adds, dels) = p.line_stats().unwrap_or((0, 0, 0));
-                    file_additions = adds;
-                    file_deletions = dels;
-                }
+            if let Ok(Some(p)) = git2::Patch::from_diff(&diff, i) {
+                let (_, adds, dels) = p.line_stats().unwrap_or((0, 0, 0));
+                file_additions = adds;
+                file_deletions = dels;
             }
 
             total_additions += file_additions;
@@ -97,29 +95,27 @@ pub fn compare_commits(
     let _ = revwalk.hide(base_oid);
 
     let mut commits_between = Vec::new();
-    for oid_res in revwalk {
-        if let Ok(oid) = oid_res {
-            if let Ok(commit) = repo.find_commit(oid) {
-                let author = commit.author();
-                let short_id = if oid.to_string().len() >= 7 {
-                    oid.to_string()[..7].to_string()
-                } else {
-                    oid.to_string()
-                };
+    for oid in revwalk.flatten() {
+        if let Ok(commit) = repo.find_commit(oid) {
+            let author = commit.author();
+            let short_id = if oid.to_string().len() >= 7 {
+                oid.to_string()[..7].to_string()
+            } else {
+                oid.to_string()
+            };
 
-                commits_between.push(CommitNode {
-                    id: oid.to_string(),
-                    short_id,
-                    parents: commit.parent_ids().map(|p| p.to_string()).collect(),
-                    author_name: author.name().unwrap_or("Unknown").to_string(),
-                    author_email: author.email().unwrap_or("").to_string(),
-                    summary: commit.summary().unwrap_or("").to_string(),
-                    timestamp: commit.time().seconds(),
-                    lane: 0,
-                    refs: Vec::new(),
-                    is_trunk: false,
-                });
-            }
+            commits_between.push(CommitNode {
+                id: oid.to_string(),
+                short_id,
+                parents: commit.parent_ids().map(|p| p.to_string()).collect(),
+                author_name: author.name().unwrap_or("Unknown").to_string(),
+                author_email: author.email().unwrap_or("").to_string(),
+                summary: commit.summary().unwrap_or("").to_string(),
+                timestamp: commit.time().seconds(),
+                lane: 0,
+                refs: Vec::new(),
+                is_trunk: false,
+            });
         }
     }
 

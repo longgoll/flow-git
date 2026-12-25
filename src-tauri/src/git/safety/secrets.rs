@@ -80,10 +80,7 @@ pub fn scan_staged_secrets(repo: &Repository) -> AppResult<Vec<SecretFinding>> {
     }
 
     // 2. Scan staged content diff for API keys & tokens
-    let head_tree = match repo.head().and_then(|h| h.peel_to_tree()) {
-        Ok(tree) => Some(tree),
-        Err(_) => None,
-    };
+    let head_tree = repo.head().and_then(|h| h.peel_to_tree()).ok();
 
     let mut diff_opts = git2::DiffOptions::new();
     diff_opts.context_lines(0);

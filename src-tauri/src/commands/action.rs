@@ -158,7 +158,7 @@ pub async fn execute_merge_commit(
         let _ = action_store.record_action(
             &path_clone,
             "merge",
-            &format!("Merge {}", &ref_clone),
+            &format!("Merge {ref_clone}"),
             &prev_head,
             &new_sha,
             branch_name.as_deref(),

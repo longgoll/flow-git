@@ -362,7 +362,7 @@ pub fn stage_all(repo: &Repository) -> AppResult<()> {
 
 pub fn unstage_all(repo: &Repository) -> AppResult<()> {
     if let Ok(head) = repo.head().and_then(|h| h.peel_to_commit()) {
-        repo.reset_default(Some(&head.into_object()), &["*"])?;
+        repo.reset_default(Some(&head.into_object()), ["*"])?;
     } else {
         let mut index = repo.index()?;
         index.clear()?;
@@ -527,16 +527,16 @@ mod tests {
         // Check unstaged diff
         let diff_detail = get_working_tree_file_diff(&repo, "code.rs", false, None).unwrap();
         assert_eq!(diff_detail.path, "code.rs");
-        assert_eq!(diff_detail.is_staged, false);
-        assert!(diff_detail.hunks.len() > 0);
+        assert!(!diff_detail.is_staged);
+        assert!(!diff_detail.hunks.is_empty());
 
         // 3. Stage file
         stage_file(&repo, "code.rs").unwrap();
 
         // Check staged diff
         let staged_diff = get_working_tree_file_diff(&repo, "code.rs", true, None).unwrap();
-        assert_eq!(staged_diff.is_staged, true);
-        assert!(staged_diff.hunks.len() > 0);
+        assert!(staged_diff.is_staged);
+        assert!(!staged_diff.hunks.is_empty());
 
         // 4. Unstage file
         unstage_file(&repo, "code.rs").unwrap();

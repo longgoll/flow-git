@@ -25,9 +25,10 @@ pub struct FileStatusItem {
     pub is_dir: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "data")]
 pub enum RepoOperationState {
+    #[default]
     Normal,
     Rebasing {
         current_step: usize,
@@ -44,12 +45,6 @@ pub enum RepoOperationState {
         head_name: Option<String>,
     },
     Bisecting,
-}
-
-impl Default for RepoOperationState {
-    fn default() -> Self {
-        RepoOperationState::Normal
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

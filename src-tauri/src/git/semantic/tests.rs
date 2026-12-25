@@ -1,4 +1,5 @@
 #[cfg(test)]
+#[allow(clippy::module_inception)]
 mod tests {
     use crate::git::conflict::ConflictChunk;
     use crate::git::semantic::ast_node::SemanticConflictChunkKind;

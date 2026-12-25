@@ -18,6 +18,12 @@ pub struct RepoWatcherState {
     _debouncer: Mutex<Option<Debouncer<RecommendedWatcher>>>,
 }
 
+impl Default for RepoWatcherState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RepoWatcherState {
     pub fn new() -> Self {
         Self {

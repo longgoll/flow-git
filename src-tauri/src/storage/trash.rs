@@ -251,10 +251,8 @@ impl TrashStore {
             .map_err(|e| AppError::Internal(e.to_string()))?;
 
         let mut items = Vec::new();
-        for item in rows {
-            if let Ok(it) = item {
-                items.push(it);
-            }
+        for it in rows.flatten() {
+            items.push(it);
         }
         Ok(items)
     }
@@ -317,10 +315,8 @@ impl TrashStore {
             .map_err(|e| AppError::Internal(e.to_string()))?;
 
         let mut items = Vec::new();
-        for item in rows {
-            if let Ok(it) = item {
-                items.push(it);
-            }
+        for it in rows.flatten() {
+            items.push(it);
         }
         Ok(items)
     }

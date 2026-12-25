@@ -27,11 +27,9 @@ pub fn get_reflog_entries(repo: &Repository, limit: Option<usize>) -> AppResult<
     // Collect all local branch tips
     let mut branch_tips = Vec::new();
     if let Ok(branches) = repo.branches(Some(git2::BranchType::Local)) {
-        for branch_res in branches {
-            if let Ok((branch, _)) = branch_res {
-                if let Ok(commit) = branch.get().peel_to_commit() {
-                    branch_tips.push(commit.id());
-                }
+        for (branch, _) in branches.flatten() {
+            if let Ok(commit) = branch.get().peel_to_commit() {
+                branch_tips.push(commit.id());
             }
         }
     }

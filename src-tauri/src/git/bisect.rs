@@ -255,10 +255,8 @@ fn get_commit_range(repo: &Repository, bad: Oid, good: Oid) -> AppResult<Vec<Str
     revwalk.hide(good)?;
 
     let mut commits = Vec::new();
-    for oid_res in revwalk {
-        if let Ok(oid) = oid_res {
-            commits.push(oid.to_string());
-        }
+    for oid in revwalk.flatten() {
+        commits.push(oid.to_string());
     }
 
     Ok(commits)

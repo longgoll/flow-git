@@ -215,10 +215,14 @@ export function renderCommitGraph(
   const activeFocusLane = lockedLane !== null && lockedLane !== undefined ? lockedLane : hoveredLane;
 
   if (edges && edges.length > 0) {
-    // Pass-through Lines Continuous Rendering: draw any edge intersecting the viewport window
+    // Pass-through Lines Continuous Rendering: draw any edge intersecting the viewport window.
+    // Edges are generated in ascending childIndex order, so we can break early past endIndex.
     for (let eIdx = 0; eIdx < edges.length; eIdx++) {
       const edge = edges[eIdx];
-      if (edge.childIndex > endIndex + 6 || edge.parentIndex < startIndex - 6) {
+      if (edge.childIndex > endIndex + 6) {
+        break;
+      }
+      if (edge.parentIndex < startIndex - 6) {
         continue;
       }
 

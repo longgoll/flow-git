@@ -15,6 +15,67 @@ use crate::git::{
 };
 use crate::storage::accounts::RepoBinding;
 
+/// Resolve remote credentials using 3-tier priority:
+/// explicit credentials -> repo-bound account -> remote URL provider -> global active account.
+pub fn resolve_remote_credentials(
+    state: &AppState,
+    path: &str,
+    remote: &str,
+    credentials: Option<GitCredentials>,
+) -> Option<GitCredentials> {
+    if credentials.is_some() {
+        return credentials;
+    }
+
+    let bound_acc = state
+        .account_store
+        .get_repo_binding(path)
+        .ok()
+        .flatten()
+        .and_then(|b| b.account_id)
+        .and_then(|id| state.account_store.get_account_by_id(&id).ok().flatten());
+
+    let account = if bound_acc.is_some() {
+        bound_acc
+    } else {
+        let auto_provider = if let Ok(r) = git_open_repo(path) {
+            r.find_remote(remote).ok().and_then(|rem| {
+                rem.url().and_then(|u| {
+                    let lower = u.to_lowercase();
+                    if lower.contains("github.com") {
+                        Some("github")
+                    } else if lower.contains("gitlab") {
+                        Some("gitlab")
+                    } else {
+                        None
+                    }
+                })
+            })
+        } else {
+            None
+        };
+
+        if let Some(provider) = auto_provider {
+            state.account_store.get_active_account(Some(provider)).ok().flatten()
+        } else {
+            None
+        }
+    };
+
+    let final_acc = if account.is_some() {
+        account
+    } else {
+        state.account_store.get_active_account(None).ok().flatten()
+    };
+
+    final_acc.map(|acc| GitCredentials {
+        auth_type: "https_token".to_string(),
+        ssh_passphrase: None,
+        username: Some(acc.username),
+        token: Some(acc.token),
+    })
+}
+
 #[command]
 pub async fn execute_remote_with_auth(
     path: String,
@@ -26,62 +87,10 @@ pub async fn execute_remote_with_auth(
     credentials: Option<GitCredentials>,
     state: State<'_, AppState>,
 ) -> AppResult<RemoteActionResult> {
-    let effective_creds = match credentials {
-        Some(c) => Some(c),
-        None => {
-            // Priority 1: Check repo-bound account
-            let bound_acc = state
-                .account_store
-                .get_repo_binding(&path)
-                .ok()
-                .flatten()
-                .and_then(|b| b.account_id)
-                .and_then(|id| state.account_store.get_account_by_id(&id).ok().flatten());
-
-            let account = if bound_acc.is_some() {
-                bound_acc
-            } else {
-                // Priority 2: Auto-detect by remote URL
-                let auto_provider = if let Ok(r) = git_open_repo(&path) {
-                    r.find_remote(&remote).ok().and_then(|rem| {
-                        rem.url().and_then(|u| {
-                            let lower = u.to_lowercase();
-                            if lower.contains("github.com") {
-                                Some("github")
-                            } else if lower.contains("gitlab") {
-                                Some("gitlab")
-                            } else {
-                                None
-                            }
-                        })
-                    })
-                } else {
-                    None
-                };
-
-                if let Some(provider) = auto_provider {
-                    state.account_store.get_active_account(Some(provider)).ok().flatten()
-                } else {
-                    None
-                }
-            };
-
-            // Priority 3: Fallback to global active account
-            let final_acc = if account.is_some() {
-                account
-            } else {
-                state.account_store.get_active_account(None).ok().flatten()
-            };
-
-            final_acc.map(|acc| GitCredentials {
-                auth_type: "https_token".to_string(),
-                ssh_passphrase: None,
-                username: Some(acc.username),
-                token: Some(acc.token),
-            })
-        }
-    };
+    let effective_creds = resolve_remote_credentials(&state, &path, &remote, credentials);
+    let repo_lock = state.get_repo_lock(&path);
     tokio::task::spawn_blocking(move || {
+        let _guard = repo_lock.lock().unwrap_or_else(|p| p.into_inner());
         execute_remote_with_credentials(
             &path,
             &action,

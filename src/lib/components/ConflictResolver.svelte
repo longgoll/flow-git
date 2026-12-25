@@ -24,6 +24,7 @@
   } from '@lucide/svelte';
 
   interface Props {
+    repoPath?: string;
     conflictDetail: ConflictFileDetail | null;
     conflictedFiles: string[];
     selectedFile: string | null;
@@ -37,6 +38,7 @@
   }
 
   let {
+    repoPath = '',
     conflictDetail,
     conflictedFiles,
     selectedFile,
@@ -77,21 +79,25 @@
       lastLoadedFile = conflictDetail.path;
       chunkChoices = {};
       buildInitialResolvedText();
-      analyzeSemanticConflicts('', conflictDetail.path)
-        .then((res) => {
-          semanticAnalysis = res;
-        })
-        .catch(() => {
-          semanticAnalysis = null;
-        });
+      if (repoPath) {
+        analyzeSemanticConflicts(repoPath, conflictDetail.path)
+          .then((res) => {
+            semanticAnalysis = res;
+          })
+          .catch(() => {
+            semanticAnalysis = null;
+          });
+      } else {
+        semanticAnalysis = null;
+      }
     }
   });
 
   async function handleAutoResolveAst() {
-    if (!selectedFile || isAutoResolvingAst) return;
+    if (!selectedFile || isAutoResolvingAst || !repoPath) return;
     isAutoResolvingAst = true;
     try {
-      const res = await autoResolveAstConflicts('', selectedFile, true);
+      const res = await autoResolveAstConflicts(repoPath, selectedFile, true);
       if (res.success && res.resolved_content) {
         resolvedText = res.resolved_content;
         toast.success(

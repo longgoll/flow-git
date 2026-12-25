@@ -4,7 +4,8 @@ pub mod git;
 pub mod storage;
 pub mod watcher;
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use commands::*;
 use storage::accounts::AccountStore;
 use storage::action_log::ActionLogStore;
@@ -23,6 +24,7 @@ pub fn run() {
         action_store,
         account_store,
         watcher,
+        repo_locks: Mutex::new(HashMap::new()),
     };
 
     tauri::Builder::default()

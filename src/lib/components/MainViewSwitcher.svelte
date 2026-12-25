@@ -405,6 +405,7 @@
   />
 {:else if viewMode === 'conflict'}
   <ConflictResolver
+    repoPath={repo.currentRepoPath ?? ''}
     conflictDetail={safety.conflictFileDetail}
     conflictedFiles={safety.conflictedFiles}
     selectedFile={safety.selectedConflictFile}

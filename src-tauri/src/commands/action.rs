@@ -32,6 +32,23 @@ use crate::git::{
 };
 use crate::storage::action_log::ActionRecord;
 
+/// Captures `(head_sha, branch_name)` before a mutating Git operation, returning `None` for `branch_name` when HEAD is detached.
+fn capture_head_snapshot(repo: &git2::Repository) -> (String, Option<String>) {
+    let head = repo.head().ok();
+    let head_sha = head
+        .as_ref()
+        .and_then(|h| h.target())
+        .map(|t| t.to_string())
+        .unwrap_or_default();
+    let is_detached = repo.head_detached().unwrap_or(false);
+    let branch_name = if is_detached {
+        None
+    } else {
+        head.as_ref().and_then(|h| h.shorthand().map(|s| s.to_string()))
+    };
+    (head_sha, branch_name)
+}
+
 #[command]
 pub async fn create_commit(
     path: String,
@@ -48,16 +65,7 @@ pub async fn create_commit(
 
     tokio::task::spawn_blocking(move || {
         let repo = git_open_repo(&path)?;
-        let prev_head = repo
-            .head()
-            .ok()
-            .and_then(|h| h.target())
-            .map(|t| t.to_string())
-            .unwrap_or_default();
-        let branch_name = repo
-            .head()
-            .ok()
-            .and_then(|h| h.shorthand().map(|s| s.to_string()));
+        let (prev_head, branch_name) = capture_head_snapshot(&repo);
 
         let new_sha = git_create_commit(
             &repo,
@@ -110,16 +118,7 @@ pub async fn execute_cherry_pick_commit(
 
     tokio::task::spawn_blocking(move || {
         let repo = git_open_repo(&path)?;
-        let prev_head = repo
-            .head()
-            .ok()
-            .and_then(|h| h.target())
-            .map(|t| t.to_string())
-            .unwrap_or_default();
-        let branch_name = repo
-            .head()
-            .ok()
-            .and_then(|h| h.shorthand().map(|s| s.to_string()));
+        let (prev_head, branch_name) = capture_head_snapshot(&repo);
 
         let new_sha = git_execute_cherry_pick(&repo, &commit_id)?;
 
@@ -152,16 +151,7 @@ pub async fn execute_merge_commit(
 
     tokio::task::spawn_blocking(move || {
         let repo = git_open_repo(&path)?;
-        let prev_head = repo
-            .head()
-            .ok()
-            .and_then(|h| h.target())
-            .map(|t| t.to_string())
-            .unwrap_or_default();
-        let branch_name = repo
-            .head()
-            .ok()
-            .and_then(|h| h.shorthand().map(|s| s.to_string()));
+        let (prev_head, branch_name) = capture_head_snapshot(&repo);
 
         let new_sha = git_execute_merge(&repo, &source_ref_or_id, message.as_deref())?;
 
@@ -193,16 +183,7 @@ pub async fn execute_rebase_branch(
 
     tokio::task::spawn_blocking(move || {
         let repo = git_open_repo(&path)?;
-        let prev_head = repo
-            .head()
-            .ok()
-            .and_then(|h| h.target())
-            .map(|t| t.to_string())
-            .unwrap_or_default();
-        let branch_name = repo
-            .head()
-            .ok()
-            .and_then(|h| h.shorthand().map(|s| s.to_string()));
+        let (prev_head, branch_name) = capture_head_snapshot(&repo);
 
         let res = git_execute_rebase(&repo, &upstream)?;
 
@@ -235,16 +216,7 @@ pub async fn continue_rebase_branch(
 
     tokio::task::spawn_blocking(move || {
         let repo = git_open_repo(&path)?;
-        let prev_head = repo
-            .head()
-            .ok()
-            .and_then(|h| h.target())
-            .map(|t| t.to_string())
-            .unwrap_or_default();
-        let branch_name = repo
-            .head()
-            .ok()
-            .and_then(|h| h.shorthand().map(|s| s.to_string()));
+        let (prev_head, branch_name) = capture_head_snapshot(&repo);
 
         let res = git_continue_rebase(&repo)?;
 

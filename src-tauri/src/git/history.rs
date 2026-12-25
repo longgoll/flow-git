@@ -132,9 +132,15 @@ pub fn get_topological_history(
         .or_else(|| raw_commits.first().map(|c| c.0));
 
     let mut trunk_commits: std::collections::HashSet<Oid> = std::collections::HashSet::new();
+    let max_trunk_walk = if max_count > 0 { max_count.saturating_mul(2).max(200) } else { usize::MAX };
     if let Some(mut curr_oid) = trunk_tip {
-        while let Ok(commit) = repo.find_commit(curr_oid) {
+        let mut walked = 0usize;
+        while walked < max_trunk_walk {
+            let Ok(commit) = repo.find_commit(curr_oid) else {
+                break;
+            };
             trunk_commits.insert(curr_oid);
+            walked += 1;
             if commit.parent_count() > 0 {
                 if let Ok(first_parent) = commit.parent_id(0) {
                     curr_oid = first_parent;

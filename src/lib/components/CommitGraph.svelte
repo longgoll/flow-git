@@ -151,8 +151,9 @@
       const cameFrom = new Map<string, string>();
 
       let found = false;
-      while (queue.length > 0) {
-        const curr = queue.shift()!;
+      let head = 0;
+      while (head < queue.length) {
+        const curr = queue[head++];
         if (curr === targetId) {
           found = true;
           break;
@@ -292,7 +293,9 @@
   }
 
   $effect(() => {
-    // Re-render graph when theme changes
+    // Track themeState.isDark synchronously so theme switches trigger canvas re-render
+    const _isDark = themeState.isDark;
+    void _isDark;
     scheduleRender();
   });
 

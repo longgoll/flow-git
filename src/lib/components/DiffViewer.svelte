@@ -76,13 +76,16 @@
 
   $effect(() => {
     const p = diffDetail?.path;
-    if (p && repoPath) {
+    const orig = diffDetail?.original_content;
+    const modif = diffDetail?.modified_content;
+    const totalLen = (orig?.length ?? 0) + (modif?.length ?? 0);
+    if (p && repoPath && !diffDetail?.is_binary && totalLen > 0 && totalLen <= 500_000) {
       getSemanticDiff(
         repoPath,
         p,
         diffDetail.is_staged,
-        diffDetail.original_content ?? undefined,
-        diffDetail.modified_content ?? undefined
+        orig ?? undefined,
+        modif ?? undefined
       )
         .then((res) => {
           semanticDiff = res;

@@ -75,7 +75,10 @@ where
             .or_else(|_| git2::Cred::ssh_key_from_agent(username_from_url.unwrap_or("git")))
     });
 
-    if let Some(cb) = progress_callback {
+    let shared_progress = progress_callback.map(std::sync::Arc::new);
+
+    if let Some(ref cb) = shared_progress {
+        let cb_clone = cb.clone();
         callbacks.transfer_progress(move |stats| {
             let total = stats.total_objects();
             let received = stats.received_objects();
@@ -90,7 +93,7 @@ where
                 "resolving".to_string()
             };
 
-            cb(TransferProgressPayload {
+            cb_clone(TransferProgressPayload {
                 total_objects: total,
                 indexed_objects: indexed,
                 received_objects: received,
@@ -202,14 +205,34 @@ where
 
         if is_fast_forward {
             if is_head_branch {
-                // Fast-forward local HEAD branch to upstream
+                // Safe fast-forward: checkout_head without .force() so dirty uncommitted files are never overwritten
                 let mut head_mut = repo.head()?;
+                let prev_oid = head_mut.target();
+                let mut safe_checkout = git2::build::CheckoutBuilder::default();
+                if let Err(e) = repo.checkout_tree(
+                    repo.find_commit(up_commit_oid)?.as_object(),
+                    Some(&mut safe_checkout),
+                ) {
+                    return Err(AppError::GitMessage(format!(
+                        "Cannot fast-forward because local uncommitted changes would be overwritten: {e}"
+                    )));
+                }
                 head_mut.set_target(up_commit_oid, "Smart Sync: Fast-forward upstream")?;
-                repo.checkout_head(Some(git2::build::CheckoutBuilder::default().force()))?;
+                let _ = prev_oid;
             } else {
                 // Update local branch reference directly to upstream
                 let mut ref_mut = branch.into_reference();
                 ref_mut.set_target(up_commit_oid, "Smart Sync: Fast-forward upstream")?;
+            }
+
+            if let Some(ref cb) = shared_progress {
+                cb(TransferProgressPayload {
+                    phase: "done".to_string(),
+                    received_objects: 0,
+                    total_objects: 0,
+                    indexed_objects: 0,
+                    received_bytes: 0,
+                });
             }
 
             return Ok(SmartSyncResult {
@@ -219,6 +242,15 @@ where
                 updated_commit_id: Some(up_commit_oid.to_string()),
             });
         } else {
+            if let Some(ref cb) = shared_progress {
+                cb(TransferProgressPayload {
+                    phase: "done".to_string(),
+                    received_objects: 0,
+                    total_objects: 0,
+                    indexed_objects: 0,
+                    received_bytes: 0,
+                });
+            }
             return Ok(SmartSyncResult {
                 branch_name,
                 remote_name: remote_str.to_string(),
@@ -226,6 +258,16 @@ where
                 updated_commit_id: Some(local_commit_oid.to_string()),
             });
         }
+    }
+
+    if let Some(ref cb) = shared_progress {
+        cb(TransferProgressPayload {
+            phase: "done".to_string(),
+            received_objects: 0,
+            total_objects: 0,
+            indexed_objects: 0,
+            received_bytes: 0,
+        });
     }
 
     Ok(SmartSyncResult {

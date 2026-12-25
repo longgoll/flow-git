@@ -21,6 +21,16 @@ pub struct ActionRecord {
     pub is_undone: bool,
 }
 
+/// Normalize repository path by trimming trailing slashes so frontend and `git2::Repository::workdir()` match.
+pub fn normalize_repo_path(path: &str) -> String {
+    let trimmed = path.trim_end_matches(&['/', '\\'][..]);
+    if trimmed.is_empty() {
+        path.to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
 pub struct ActionLogStore {
     conn: Mutex<Connection>,
 }
@@ -123,13 +133,20 @@ impl ActionLogStore {
         severity: &str,
     ) -> AppResult<i64> {
         let now = Utc::now().timestamp();
+        let norm_path = normalize_repo_path(repo_path);
         let conn = self.get_conn();
+
+        // Purge any previously undone redo-stack entries when recording a new forward action
+        let _ = conn.execute(
+            "DELETE FROM action_history WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1) AND is_undone = 1",
+            params![norm_path],
+        );
 
         conn.execute(
             "INSERT INTO action_history (repo_path, action_type, description, previous_head, new_head, branch_name, severity, timestamp, is_undone)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0)",
             params![
-                repo_path,
+                norm_path,
                 action_type,
                 description,
                 previous_head,
@@ -157,20 +174,21 @@ impl ActionLogStore {
     }
 
     pub fn list_actions(&self, repo_path: &str, limit: usize) -> AppResult<Vec<ActionRecord>> {
+        let norm_path = normalize_repo_path(repo_path);
         let conn = self.get_conn();
 
         let mut stmt = conn
             .prepare(
                 "SELECT id, repo_path, action_type, description, previous_head, new_head, branch_name, severity, timestamp, is_undone
                  FROM action_history
-                 WHERE repo_path = ?1
+                 WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1)
                  ORDER BY id DESC
                  LIMIT ?2",
             )
             .map_err(|e| AppError::Internal(e.to_string()))?;
 
         let rows = stmt
-            .query_map(params![repo_path, limit as i64], |row| {
+            .query_map(params![norm_path, limit as i64], |row| {
                 Ok(ActionRecord {
                     id: row.get(0)?,
                     repo_path: row.get(1)?,
@@ -196,10 +214,11 @@ impl ActionLogStore {
     }
 
     pub fn undo_action(&self, repo: &Repository) -> AppResult<ActionRecord> {
-        let repo_path = repo
+        let raw_path = repo
             .workdir()
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_else(|| repo.path().to_string_lossy().to_string());
+        let repo_path = normalize_repo_path(&raw_path);
 
         let conn = self.get_conn();
 
@@ -208,7 +227,7 @@ impl ActionLogStore {
             .prepare(
                 "SELECT id, repo_path, action_type, description, previous_head, new_head, branch_name, severity, timestamp, is_undone
                  FROM action_history
-                 WHERE repo_path = ?1 AND is_undone = 0
+                 WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1) AND is_undone = 0
                  ORDER BY id DESC
                  LIMIT 1",
             )
@@ -255,10 +274,11 @@ impl ActionLogStore {
     }
 
     pub fn redo_action(&self, repo: &Repository) -> AppResult<ActionRecord> {
-        let repo_path = repo
+        let raw_path = repo
             .workdir()
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_else(|| repo.path().to_string_lossy().to_string());
+        let repo_path = normalize_repo_path(&raw_path);
 
         let conn = self.get_conn();
 
@@ -267,7 +287,7 @@ impl ActionLogStore {
             .prepare(
                 "SELECT id, repo_path, action_type, description, previous_head, new_head, branch_name, severity, timestamp, is_undone
                  FROM action_history
-                 WHERE repo_path = ?1 AND is_undone = 1
+                 WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1) AND is_undone = 1
                  ORDER BY id ASC
                  LIMIT 1",
             )
@@ -346,6 +366,17 @@ impl ActionLogStore {
 
             restore_head_ref(repo, &record.previous_head, record.branch_name.as_deref())?;
 
+            // Keep undo/redo state synchronized with the target time-travel point
+            let norm_path = normalize_repo_path(&record.repo_path);
+            let _ = conn.execute(
+                "UPDATE action_history SET is_undone = 1 WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1) AND id >= ?2",
+                params![norm_path, record.id],
+            );
+            let _ = conn.execute(
+                "UPDATE action_history SET is_undone = 0 WHERE (repo_path = ?1 OR rtrim(rtrim(repo_path, '/'), '\\') = ?1) AND id < ?2",
+                params![norm_path, record.id],
+            );
+
             Ok(record)
         } else {
             Err(AppError::NotFound(format!("Action {action_id} not found")))
@@ -356,6 +387,17 @@ impl ActionLogStore {
 fn restore_head_ref(repo: &Repository, target_sha: &str, branch_name: Option<&str>) -> AppResult<()> {
     let oid = Oid::from_str(target_sha)
         .map_err(|e| AppError::Internal(format!("Invalid commit SHA {target_sha}: {e}")))?;
+
+    // Guard against silently overwriting uncommitted working tree changes
+    let mut status_opts = git2::StatusOptions::new();
+    status_opts.include_untracked(false).include_ignored(false);
+    if let Ok(statuses) = repo.statuses(Some(&mut status_opts)) {
+        if !statuses.is_empty() {
+            return Err(AppError::GitMessage(
+                "Working tree has uncommitted changes. Please commit, stash, or discard them before rolling back.".into(),
+            ));
+        }
+    }
 
     // Attempt to locate commit; inform if object was pruned by git gc
     let commit = repo.find_commit(oid).map_err(|e| {

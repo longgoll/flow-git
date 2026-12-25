@@ -158,6 +158,13 @@ When a Git CLI process is forcefully terminated or locked by an external editor,
 
 ---
 
+## 🛡️ 6. Hardening & Concurrency Guards
+- **Dirty Working Tree Guard on Rollback & Sync:** Both `restore_head_ref` (`action_log.rs`) and `smart_sync` (`sync.rs`) guard against silently overwriting uncommitted working-tree changes.
+- **Path Normalization & Redo Stack Hygiene:** `ActionLogStore` normalizes `repo_path` trailing slashes, purges stale `is_undone = 1` redo entries when a new forward action is recorded, and synchronizes `is_undone` flags during `time_travel_to`.
+- **Per-Repository Remote Lock:** `AppState::get_repo_lock` serializes concurrent `smart_sync`, `fetch_remote`, `silent_background_fetch`, and `execute_remote_with_auth` operations per repository to prevent `.git/index.lock` and `FETCH_HEAD` races.
+
+---
+
 <a name="-tiếng-việt"></a>
 # 🇻🇳 Tiếng Việt
 
@@ -298,6 +305,13 @@ Khi tiến trình Git bị tắt đột ngột hoặc IDE khóa tệp, tệp `.g
 
 ### Giải pháp trong FlowGit:
 1. Tự động kiểm tra sự tồn tại của `.git/index.lock` thông qua command `is_index_locked`.
+
+---
+
+## 🛡️ 6. BẢO VỆ ĐỒNG THỜI & TOÀN VẸN DỮ LIỆU (HARDENING & CONCURRENCY GUARDS)
+- **Bảo vệ Working Tree bẩn khi Rollback & Sync:** Cả `restore_head_ref` (`action_log.rs`) và `smart_sync` (`sync.rs`) đều kiểm tra/ngăn chặn việc ghi đè ngầm lên các thay đổi chưa commit trong working tree.
+- **Chuẩn hóa đường dẫn & Dọn sạch Redo Stack:** `ActionLogStore` chuẩn hóa dấu `/` cuối của `repo_path`, tự động xóa các bản ghi `is_undone = 1` cũ khi ghi nhận hành động mới và đồng bộ cờ `is_undone` khi chạy `time_travel_to`.
+- **Khóa Remote theo từng Repository:** `AppState::get_repo_lock` tuần tự hóa các thao tác `smart_sync`, `fetch_remote`, `silent_background_fetch` và `execute_remote_with_auth` trên cùng một repository để tránh xung đột `.git/index.lock` và `FETCH_HEAD`.
 2. Nếu phát hiện bị khóa quá 10 giây mà không có tiến trình nào đang ghi, ứng dụng hiển thị thông báo:  
    *"Phát hiện Index của Git đang bị khóa. Bạn có muốn FlowGit mở khóa giúp không?"*
 3. Người dùng bấm **1 click "Clear Lock"** (`clear_index_lock`), hệ thống xóa tệp lock an toàn và phục hồi trạng thái repo hoạt động bình thường.

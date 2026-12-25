@@ -23,6 +23,9 @@ import {
 } from '../api';
 import { localeState } from './localeState.svelte';
 export class RepoState {
+  private loadToken = 0;
+  private detailToken = 0;
+
   // Svelte 5 Runes:
   // MANDATORY: Use $state.raw for commits to eliminate Proxy overhead on large datasets (>50k items)
   rawCommits = $state.raw<CommitNode[]>([]);
@@ -326,17 +329,18 @@ export class RepoState {
     this.hasMoreCommits = false;
   }
 
-  async loadRepo(path: string, onAfterLoad?: (wtStatus: any) => void, preferredCommitId?: string | null) {
+  async loadRepo(
+    path: string,
+    onAfterLoad?: (wtStatus: any) => void,
+    preferredCommitId?: string | null,
+    isCancelled?: () => boolean,
+  ) {
+    const myToken = ++this.loadToken;
     this.isLoading = true;
     this.setStatus(localeState.t('statusBar.openingRepo', { path }));
     try {
       const summary = await openRepository(path);
-      if (this.currentRepoPath !== path) {
-        this.resetRepoData();
-      }
-      this.currentRepoPath = path;
-      this.loadRepoPrefs(path);
-      this.repoSummary = summary;
+      if (myToken !== this.loadToken || isCancelled?.()) return;
 
       const [hist, branchList, tagList, stashList, wtStatus, worktreeList] = await Promise.all([
         getCommitHistory(path, this.commitLimit),
@@ -358,6 +362,14 @@ export class RepoState {
         listWorktrees(path),
       ]);
 
+      if (myToken !== this.loadToken || isCancelled?.()) return;
+
+      if (this.currentRepoPath !== path) {
+        this.resetRepoData();
+      }
+      this.currentRepoPath = path;
+      this.loadRepoPrefs(path);
+      this.repoSummary = summary;
       this.rawCommits = hist;
       this.hasMoreCommits = this.commitLimit > 0 && hist.length >= this.commitLimit;
       this.branches = branchList;
@@ -382,10 +394,13 @@ export class RepoState {
         this.commitDetail = null;
       }
 
+      if (myToken !== this.loadToken || isCancelled?.()) return;
+
       this.saveRecentRepo(path);
       this.showWelcomeScreen = false;
       this.setStatus(localeState.t('statusBar.loadedCommits', { count: hist.length.toLocaleString() }), 'success');
     } catch (err: any) {
+      if (myToken !== this.loadToken || isCancelled?.()) return;
       console.error('Failed to open repository:', err);
       this.setStatus(`${localeState.t('common.error')}: ${err?.message || err}`, 'error');
       this.repoSummary = null;
@@ -393,7 +408,9 @@ export class RepoState {
       this.showWelcomeScreen = true;
       throw err;
     } finally {
-      this.isLoading = false;
+      if (myToken === this.loadToken) {
+        this.isLoading = false;
+      }
     }
   }
 
@@ -439,15 +456,19 @@ export class RepoState {
   }
 
   async refreshWorkingTreeOnly(onAfterRefresh?: (wtStatus: any) => Promise<void>) {
-    if (!this.currentRepoPath) return;
+    const repoPath = this.currentRepoPath;
+    if (!repoPath) return;
     try {
-      const [wtStatus, summary, worktreeList] = await Promise.all([
-        getWorkingTreeStatus(this.currentRepoPath),
-        openRepository(this.currentRepoPath),
-        listWorktrees(this.currentRepoPath),
-      ]);
-      this.repoSummary = summary;
-      this.worktrees = worktreeList;
+      const wtStatus = await getWorkingTreeStatus(repoPath);
+      if (this.currentRepoPath !== repoPath) return;
+
+      if (this.repoSummary) {
+        this.repoSummary = {
+          ...this.repoSummary,
+          dirty_files_count: wtStatus.total_dirty_count,
+          staged_files_count: wtStatus.total_staged_count,
+        };
+      }
 
       if (onAfterRefresh) {
         await onAfterRefresh(wtStatus);
@@ -458,14 +479,23 @@ export class RepoState {
   }
 
   async loadCommitDetail(commitId: string) {
-    if (!this.currentRepoPath) return;
+    const repoPath = this.currentRepoPath;
+    if (!repoPath) return;
+    const myToken = ++this.detailToken;
     this.isDetailLoading = true;
     try {
-      this.commitDetail = await getCommitInfo(this.currentRepoPath, commitId);
+      const detail = await getCommitInfo(repoPath, commitId);
+      if (myToken === this.detailToken && this.currentRepoPath === repoPath) {
+        this.commitDetail = detail;
+      }
     } catch (e) {
-      console.error('Failed to load commit detail:', e);
+      if (myToken === this.detailToken) {
+        console.error('Failed to load commit detail:', e);
+      }
     } finally {
-      this.isDetailLoading = false;
+      if (myToken === this.detailToken) {
+        this.isDetailLoading = false;
+      }
     }
   }
 

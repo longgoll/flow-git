@@ -1,4 +1,5 @@
-use tauri::command;
+use tauri::{command, State};
+use crate::commands::state::AppState;
 use crate::error::{AppError, AppResult};
 use crate::git::{
     auth::GitCredentials,
@@ -57,10 +58,15 @@ pub async fn fetch_remote(
     path: String,
     name: String,
     credentials: Option<GitCredentials>,
+    state: State<'_, AppState>,
 ) -> AppResult<String> {
+    let effective_creds =
+        crate::commands::auth::resolve_remote_credentials(&state, &path, &name, credentials);
+    let repo_lock = state.get_repo_lock(&path);
     tokio::task::spawn_blocking(move || {
+        let _guard = repo_lock.lock().unwrap_or_else(|p| p.into_inner());
         let repo = git_open_repo(&path)?;
-        git_fetch_remote(&repo, &name, credentials)
+        git_fetch_remote(&repo, &name, effective_creds)
     })
     .await
     .map_err(|e| AppError::Internal(e.to_string()))?
@@ -71,10 +77,16 @@ pub async fn silent_background_fetch(
     path: String,
     remote: Option<String>,
     credentials: Option<GitCredentials>,
+    state: State<'_, AppState>,
 ) -> AppResult<BackgroundFetchResult> {
+    let target_remote = remote.as_deref().unwrap_or("origin");
+    let effective_creds =
+        crate::commands::auth::resolve_remote_credentials(&state, &path, target_remote, credentials);
+    let repo_lock = state.get_repo_lock(&path);
     tokio::task::spawn_blocking(move || {
+        let _guard = repo_lock.lock().unwrap_or_else(|p| p.into_inner());
         let repo = git_open_repo(&path)?;
-        git_silent_background_fetch(&repo, remote.as_deref(), credentials)
+        git_silent_background_fetch(&repo, remote.as_deref(), effective_creds)
     })
     .await
     .map_err(|e| AppError::Internal(e.to_string()))?

@@ -179,22 +179,12 @@ pub async fn smart_sync(
     app_handle: AppHandle,
     state: State<'_, AppState>,
 ) -> AppResult<SmartSyncResult> {
-    let effective_creds = match credentials {
-        Some(c) => Some(c),
-        None => {
-            if let Ok(Some(acc)) = state.account_store.get_active_account(None) {
-                Some(GitCredentials {
-                    auth_type: "https_token".to_string(),
-                    ssh_passphrase: None,
-                    username: Some(acc.username),
-                    token: Some(acc.token),
-                })
-            } else {
-                None
-            }
-        }
-    };
+    let target_remote = remote_name.as_deref().unwrap_or("origin");
+    let effective_creds =
+        crate::commands::auth::resolve_remote_credentials(&state, &path, target_remote, credentials);
+    let repo_lock = state.get_repo_lock(&path);
     tokio::task::spawn_blocking(move || {
+        let _guard = repo_lock.lock().unwrap_or_else(|p| p.into_inner());
         let repo = git_open_repo(&path)?;
         let app = app_handle.clone();
         smart_sync_upstream_with_progress(

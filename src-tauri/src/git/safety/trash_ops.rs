@@ -276,12 +276,12 @@ pub fn restore_trash_batch(
                 let _ = std::fs::create_dir_all(parent);
             }
             if std::fs::write(&full_path, content).is_ok() {
+                let _ = store.delete_snapshot(item.id);
                 restored_count += 1;
             }
         }
     }
 
-    let _ = store.delete_batch_snapshots(batch_id);
     Ok(restored_count)
 }
 

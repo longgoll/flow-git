@@ -43,12 +43,14 @@ pub struct FileDiffDetail {
     pub modified_content: Option<String>,
 }
 
+const MAX_DIFF_FILE_BYTES: usize = 5 * 1024 * 1024;
+
 pub(crate) fn get_tree_blob_content(repo: &Repository, tree: Option<&git2::Tree>, file_path: &str) -> Option<String> {
     let tree = tree?;
     let entry = tree.get_path(Path::new(file_path)).ok()?;
     let obj = entry.to_object(repo).ok()?;
     let blob = obj.peel_to_blob().ok()?;
-    if blob.content().contains(&0) {
+    if blob.size() > MAX_DIFF_FILE_BYTES || blob.content().contains(&0) {
         return None;
     }
     Some(String::from_utf8_lossy(blob.content()).to_string())
@@ -58,10 +60,18 @@ fn get_index_blob_content(repo: &Repository, file_path: &str) -> Option<String> 
     let index = repo.index().ok()?;
     let entry = index.get_path(Path::new(file_path), 0)?;
     let blob = repo.find_blob(entry.id).ok()?;
-    if blob.content().contains(&0) {
+    if blob.size() > MAX_DIFF_FILE_BYTES || blob.content().contains(&0) {
         return None;
     }
     Some(String::from_utf8_lossy(blob.content()).to_string())
+}
+
+fn read_workdir_file_bounded(path: &Path) -> Option<Vec<u8>> {
+    let meta = std::fs::metadata(path).ok()?;
+    if meta.len() > MAX_DIFF_FILE_BYTES as u64 {
+        return None;
+    }
+    std::fs::read(path).ok()
 }
 
 pub fn get_working_tree_file_diff(
@@ -121,8 +131,20 @@ pub fn get_working_tree_file_diff(
         }
 
         if !in_index && full_path.exists() && full_path.is_file() {
-            // Untracked file: create diff from empty buffer to file content
-            let content = std::fs::read(&full_path).unwrap_or_default();
+            // Untracked file: guard against huge files before reading into memory
+            let Some(content) = read_workdir_file_bounded(&full_path) else {
+                return Ok(FileDiffDetail {
+                    path: file_path.to_string(),
+                    old_path: None,
+                    is_staged: false,
+                    is_binary: true,
+                    additions: 0,
+                    deletions: 0,
+                    hunks: Vec::new(),
+                    original_content: None,
+                    modified_content: None,
+                });
+            };
             let is_binary = content.contains(&0);
             if is_binary {
                 return Ok(FileDiffDetail {
@@ -179,11 +201,9 @@ pub fn get_working_tree_file_diff(
             .or_else(|| Some(String::new()));
 
         let modif = if full_path.exists() && full_path.is_file() {
-            let bytes = std::fs::read(&full_path).unwrap_or_default();
-            if bytes.contains(&0) {
-                None
-            } else {
-                Some(String::from_utf8_lossy(&bytes).to_string())
+            match read_workdir_file_bounded(&full_path) {
+                Some(bytes) if !bytes.contains(&0) => Some(String::from_utf8_lossy(&bytes).to_string()),
+                _ => None,
             }
         } else {
             Some(String::new())

@@ -67,19 +67,25 @@
   let unlistenWatcher: (() => void) | null = null;
   let currentLoadSessionId = 0;
 
-  async function loadRemotesList(path: string) {
+  async function loadRemotesList(path: string, sessionId?: number) {
     if (!path) return;
     try {
-      remotes = await getRemotes(path);
+      const list = await getRemotes(path);
+      if (sessionId === undefined || sessionId === currentLoadSessionId) {
+        remotes = list;
+      }
     } catch (e) {
       console.error("Failed to load remotes:", e);
     }
   }
 
-  async function loadIdentity(path: string) {
+  async function loadIdentity(path: string, sessionId?: number) {
     if (!path) return;
     try {
-      currentIdentity = await getCurrentRepoIdentity(path);
+      const identity = await getCurrentRepoIdentity(path);
+      if (sessionId === undefined || sessionId === currentLoadSessionId) {
+        currentIdentity = identity;
+      }
     } catch (e) {
       console.error("Failed to load repo identity:", e);
     }
@@ -234,8 +240,8 @@
 
       const [remoteUrlRes] = await Promise.all([
         getRemoteUrl(path).catch(() => null),
-        loadRemotesList(path),
-        loadIdentity(path),
+        loadRemotesList(path, sessionId),
+        loadIdentity(path, sessionId),
         repo.loadRepo(
           path,
           (wtStatus: WorkingTreeStatus) => {
@@ -276,6 +282,7 @@
             }
           },
           tabContext?.selectedCommitId,
+          () => sessionId !== currentLoadSessionId,
         ),
         safety.checkRebaseStatus(path),
         safety.loadConflictFiles(path),
@@ -466,13 +473,42 @@
   );
 
   onMount(async () => {
+    let isWatcherRefreshing = false;
+    let pendingWatcherType: 'wt' | 'head' | 'all' | null = null;
+
+    async function processWatcherRefresh(eventType: 'wt' | 'head' | 'all') {
+      if (!repo.currentRepoPath) return;
+      if (isWatcherRefreshing) {
+        // Coalesce pending events, upgrading 'wt' to 'all' if 'head'/'all' arrives
+        if (pendingWatcherType === null) {
+          pendingWatcherType = eventType;
+        } else if (pendingWatcherType !== eventType) {
+          pendingWatcherType = 'all';
+        }
+        return;
+      }
+
+      isWatcherRefreshing = true;
+      try {
+        if (eventType === 'head' || eventType === 'all') {
+          await loadRepository(repo.currentRepoPath, null, true);
+        } else {
+          await refreshWorkingTreeAndDiff();
+        }
+      } finally {
+        isWatcherRefreshing = false;
+        const nextType = pendingWatcherType;
+        pendingWatcherType = null;
+        if (nextType) {
+          await processWatcherRefresh(nextType);
+        }
+      }
+    }
+
     try {
       unlistenWatcher = await listenRepoStatus(async (_path, eventType) => {
         if (repo.currentRepoPath && pathsEqual(_path, repo.currentRepoPath)) {
-          await refreshWorkingTreeAndDiff();
-          if (eventType === 'head' || eventType === 'all') {
-            await loadRepository(repo.currentRepoPath);
-          }
+          await processWatcherRefresh(eventType as 'wt' | 'head' | 'all');
         }
       });
 

@@ -259,8 +259,8 @@
 
 <div class="h-full flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 overflow-hidden font-sans select-none">
   <!-- Top Conflict Header Toolbar -->
-  <header class="h-12 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-md px-4 flex items-center justify-between shrink-0 z-20">
-    <div class="flex items-center gap-3 min-w-0">
+  <header class="h-12 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-md px-4 flex items-center justify-between gap-2 shrink-0 z-20 overflow-hidden">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
       <div class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
         <Split class="w-4 h-4" />
       </div>
@@ -284,7 +284,7 @@
 
     <!-- Center: View Mode Switcher -->
     {#if conflictDetail}
-      <div class="hidden md:flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700/60 text-xs">
+      <div class="hidden md:flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700/60 text-xs min-w-0 shrink overflow-x-auto no-scrollbar">
         <button
           onclick={() => (layoutMode = '2way')}
           class="flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer {layoutMode === '2way' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-xs' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'}"

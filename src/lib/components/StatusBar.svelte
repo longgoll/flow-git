@@ -169,17 +169,17 @@
 {/if}
 
 <!-- Status Bar Footer -->
-<footer class="h-7 border-t border-zinc-200 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-950 px-3 flex items-center justify-between text-[11px] text-zinc-600 dark:text-zinc-400 font-mono select-none z-20 shrink-0">
+<footer class="h-7 border-t border-zinc-200 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-950 px-3 flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 font-mono select-none z-20 shrink-0 overflow-hidden">
   <!-- Left: clickable status message + repo info -->
-  <div class="flex items-center gap-3 truncate min-w-0">
+  <div class="flex items-center gap-2.5 truncate min-w-0 flex-1">
     <!-- Status message — click to toggle log panel -->
     <button
       onclick={onToggleLog}
-      class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 shrink-0 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer group"
+      class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 min-w-0 shrink hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer group"
       title={localeState.t('statusBar.toggleLogTip')}
     >
       <CheckCircle class="w-3 h-3 shrink-0" />
-      <span class="truncate max-w-[400px]">{statusMessage}</span>
+      <span class="truncate max-w-[320px] xl:max-w-[440px]">{statusMessage}</span>
       <ChevronUp
         class="w-3 h-3 shrink-0 text-zinc-400 dark:text-zinc-600 group-hover:text-emerald-500 transition-all {isLogPanelOpen ? 'rotate-180' : ''}"
       />
@@ -217,12 +217,12 @@
   </div>
 
   <!-- Right: shortcuts + identity + trash + lang -->
-  <div class="flex items-center gap-3 text-zinc-500 shrink-0">
-    <div class="flex items-center gap-1.5 hidden sm:flex">
+  <div class="flex items-center gap-2.5 text-zinc-500 min-w-0 shrink overflow-x-auto no-scrollbar">
+    <div class="flex items-center gap-1.5 hidden xl:flex shrink-0">
       <span class="px-1 py-0.5 rounded bg-zinc-200 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">Ctrl+K</span>
       <span>{localeState.t('statusBar.paletteTip')}</span>
     </div>
-    <div class="flex items-center gap-1.5 hidden sm:flex">
+    <div class="flex items-center gap-1.5 hidden xl:flex shrink-0">
       <span class="px-1 py-0.5 rounded bg-zinc-200 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">Ctrl+Z</span>
       <span>{localeState.t('statusBar.timeMachineTip')}</span>
     </div>

@@ -21,6 +21,7 @@ export const common = {
   no: "Không",
   apply: "Áp dụng",
   reset: "Khôi phục",
+  undoNow: "Hoàn tác ngay",
   time: {
     justNow: "vừa xong",
     oneMinuteAgo: "1 phút trước",

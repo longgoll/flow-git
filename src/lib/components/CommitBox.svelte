@@ -9,7 +9,6 @@
     CheckCheck,
   } from '@lucide/svelte';
   import PreCommitWarningModal, { type RiskyFileItem } from './PreCommitWarningModal.svelte';
-  import RepoTagBadge from './RepoTagBadge.svelte';
   import type { FileStatusItem, SecretFinding } from '../types';
   import { scanStagedSecrets } from '../api';
   import { localeState } from '../state/localeState.svelte';
@@ -251,7 +250,7 @@
 <div class="border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 p-3 space-y-2.5 font-sans select-none shrink-0 shadow-xs backdrop-blur-md">
   <!-- Commit Safety Shield Compact Ribbon -->
   {#if isProtected}
-    <div class="px-2.5 py-1.5 rounded-lg border text-[11px] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 {bypassSafetyShield ? 'bg-amber-500/10 border-amber-400/40 text-amber-800 dark:text-amber-300' : 'bg-rose-500/10 border-rose-400/40 text-rose-800 dark:text-rose-300'}">
+    <div class="px-2.5 py-1.5 rounded-lg border text-[11px] transition-all flex flex-wrap items-center justify-between gap-1.5 overflow-hidden {bypassSafetyShield ? 'bg-amber-500/10 border-amber-400/40 text-amber-800 dark:text-amber-300' : 'bg-rose-500/10 border-rose-400/40 text-rose-800 dark:text-rose-300'}">
       <div class="flex items-center gap-1.5 min-w-0">
         <ShieldAlert class="w-3.5 h-3.5 shrink-0 {bypassSafetyShield ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}" />
         <span class="font-semibold truncate">
@@ -300,12 +299,6 @@
         </button>
       {/each}
     </div>
-
-    {#if repoPath}
-      <div class="shrink-0 hidden sm:flex items-center">
-        <RepoTagBadge {repoPath} />
-      </div>
-    {/if}
   </div>
 
   <!-- Message Fields: Scope & Subject -->
@@ -372,7 +365,7 @@
           bind:checked={noVerify}
           class="w-3 h-3 rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-amber-500 focus:ring-0 focus:outline-none cursor-pointer"
         />
-        <span class="text-[10px] font-mono">--no-verify</span>
+        <span class="text-[10px] font-mono whitespace-nowrap">--no-verify</span>
       </label>
     </div>
 

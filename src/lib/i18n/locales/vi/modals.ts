@@ -280,4 +280,18 @@ export const modals = {
     refresh: "Làm mới Releases",
     jumpToCommit: "Nhảy tới Commit",
   },
+  divergedSync: {
+    title: "Nhánh đã rẽ nhánh (Diverged)",
+    subtitle: "Nhánh \"{branch}\" và \"{upstream}\" đều có các commit mới riêng biệt.",
+    dryRunTitle: "Kết quả mô phỏng Dry-Run (In-Memory)",
+    simulating: "Đang mô phỏng xung đột trong bộ nhớ...",
+    cleanPreview: "An toàn — Không phát hiện xung đột (0 conflicts)",
+    conflictPreview: "Cảnh báo: Dự kiến xung đột ở {count} tệp:",
+    rebaseBtn: "Rebase lên Remote",
+    rebaseDesc: "Đặt các commit local lên trên đầu nhánh remote (lịch sử thẳng)",
+    mergeBtn: "Merge Remote",
+    mergeDesc: "Tạo một merge commit gộp 2 nhánh (giữ nguyên mốc lịch sử)",
+    processing: "Đang đồng bộ...",
+    laterBtn: "Để sau",
+  },
 };

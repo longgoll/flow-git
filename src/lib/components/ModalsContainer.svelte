@@ -35,6 +35,7 @@
   import GitHooksModal from './GitHooksModal.svelte';
   import PatchManagerModal from './PatchManagerModal.svelte';
   import SparseCheckoutModal from './SparseCheckoutModal.svelte';
+  import DivergedSyncModal from './DivergedSyncModal.svelte';
   import { resetToCommit } from '../api';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
@@ -725,6 +726,27 @@
     initialCommitId={modalState.patchModalCommitId}
     onApplySuccess={refreshWorkingTreeAndDiff}
     onClose={() => modalState.closePatchModal()}
+  />
+{/if}
+
+<!-- Smart Sync Diverged Modal with Dry-Run Preview -->
+{#if remote.divergedSyncInfo}
+  <DivergedSyncModal
+    info={remote.divergedSyncInfo}
+    onClose={() => remote.clearDivergedSync()}
+    onSuccess={async () => {
+      if (repo.currentRepoPath) {
+        await loadRepository(repo.currentRepoPath);
+        await refreshWorkingTreeAndDiff();
+      }
+    }}
+    onConflict={async () => {
+      if (repo.currentRepoPath) {
+        await loadRepository(repo.currentRepoPath);
+        await safety.loadConflictFiles(repo.currentRepoPath);
+        onChangeViewMode('conflict');
+      }
+    }}
   />
 {/if}
 

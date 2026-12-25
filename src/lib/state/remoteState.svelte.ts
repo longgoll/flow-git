@@ -1,5 +1,5 @@
-import type { AccountProfile, GitCredentials, GitHubPullRequest, BackgroundFetchResult, TransferProgressPayload } from '../types';
-import { executeRemoteWithAuth, getActiveAccount, saveAccountAuth, smartSync, silentBackgroundFetch, isTauri } from '../api';
+import type { AccountProfile, ConflictSimulationResult, GitCredentials, GitHubPullRequest, BackgroundFetchResult, TransferProgressPayload } from '../types';
+import { executeRemoteWithAuth, getActiveAccount, saveAccountAuth, simulateDragAction, smartSync, silentBackgroundFetch, isTauri } from '../api';
 import { listen } from '@tauri-apps/api/event';
 import {
   getStoredGitHubToken,
@@ -18,6 +18,16 @@ export class RemoteState {
   isSyncing = $state<boolean>(false);
   isPushing = $state<boolean>(false);
   transferProgress = $state<TransferProgressPayload | null>(null);
+  divergedSyncInfo = $state<{
+    repoPath: string;
+    branchName: string;
+    remoteName: string;
+    upstreamName: string;
+    localCommitId: string;
+    upstreamCommitId: string;
+    simulation: ConflictSimulationResult | null;
+    isSimulating: boolean;
+  } | null>(null);
   openPRCount = $state<number>(0);
   isCheckingPRs = $state<boolean>(false);
   lastPRCheckRepo = $state<string>('');
@@ -88,6 +98,10 @@ export class RemoteState {
     return undefined;
   }
 
+  clearDivergedSync() {
+    this.divergedSyncInfo = null;
+  }
+
   async runSmartSync(
     repoPath: string,
     branch?: string,
@@ -98,6 +112,37 @@ export class RemoteState {
     try {
       const creds = this.getEffectiveCredentials();
       const result = await smartSync(repoPath, undefined, branch, creds);
+      if (result.sync_state === 'diverged' && result.local_commit_id && result.upstream_commit_id) {
+        const upstreamName = result.upstream_name || `${result.remote_name}/${result.branch_name}`;
+        this.divergedSyncInfo = {
+          repoPath,
+          branchName: result.branch_name,
+          remoteName: result.remote_name,
+          upstreamName,
+          localCommitId: result.local_commit_id,
+          upstreamCommitId: result.upstream_commit_id,
+          simulation: null,
+          isSimulating: true,
+        };
+        simulateDragAction(repoPath, result.upstream_commit_id, result.local_commit_id)
+          .then((sim) => {
+            if (this.divergedSyncInfo && this.divergedSyncInfo.repoPath === repoPath) {
+              this.divergedSyncInfo = {
+                ...this.divergedSyncInfo,
+                simulation: sim,
+                isSimulating: false,
+              };
+            }
+          })
+          .catch(() => {
+            if (this.divergedSyncInfo && this.divergedSyncInfo.repoPath === repoPath) {
+              this.divergedSyncInfo = {
+                ...this.divergedSyncInfo,
+                isSimulating: false,
+              };
+            }
+          });
+      }
       if (onSuccess) await onSuccess();
       return { success: true, message: `Sync: ${result.status}` };
     } catch (e: any) {

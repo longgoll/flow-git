@@ -65,7 +65,7 @@ All IPC calls between Frontend (Svelte 5) and Backend (Rust) follow the standard
 | `delete_branch` | `path: String, branch_name: String, force: bool` | `bool` | Deletes a local branch (supports force deletion). |
 | `get_merged_branches` | `path: String, target_branch: Option<String>` | `Vec<String>` | Identifies local branches fully merged into base. |
 | `delete_merged_branches`| `path: String, branches: Vec<String>` | `usize` | 1-Click bulk cleanup of merged branches. |
-| `smart_sync` | `path: String, branch_name: Option<String>` | `SyncResult` | 1-Click sync: background fetch and rebase without checkout. |
+| `smart_sync` | `path: String, remote_name: Option<String>, branch_name: Option<String>, credentials: Option<GitCredentials>` | `SmartSyncResult` | 1-Click sync: background fetch, fast-forward, and diverged state detection (`sync_state`, `upstream_commit_id`, `local_commit_id`) for dry-run conflict simulation. |
 | `get_stashes` | `path: String` | `Vec<StashInfo>` | Lists all stored stash entries. |
 | `stash_save` | `path: String, message: Option<String>, include_untracked: bool` | `bool` | Stashes uncommitted working tree changes. |
 | `stash_apply` | `path: String, index: usize` | `bool` | Applies a stash entry without removing it. |
@@ -198,7 +198,7 @@ All IPC calls between Frontend (Svelte 5) and Backend (Rust) follow the standard
 | `get_active_account` | None | `Option<AccountProfile>` | Gets active default account for remote operations. |
 | `list_accounts` | None | `Vec<AccountProfile>` | Lists connected developer accounts. |
 | `delete_account` | `id: String` | `bool` | Removes saved account profile. |
-| `execute_remote_with_auth` | `command: String, args: Vec<String>` | `RemoteExecutionResult` | Executes remote operation with automated token credential injection. |
+| `execute_remote_with_auth` | `path: String, action: String, remote: String, branch: Option<String>, force: bool, set_upstream: Option<bool>, credentials: Option<GitCredentials>` | `RemoteActionResult` | Executes remote operation (`push`/`pull`/`fetch`/`publish`) with token injection and real-time `--progress` streaming via `remote://transfer-progress`. |
 | `get_current_repo_identity`| `path: String` | `CurrentRepoIdentity` | Retrieves local vs global Git identity (`user.name`, `user.email`). |
 | `set_repo_identity` | `path: String, name: String, email: String, is_global: bool` | `bool` | Sets Git committer identity locally or globally. |
 | `list_identity_profiles`| None | `Vec<IdentityProfile>` | Lists identity presets (Work, Personal, Open-Source). |
@@ -302,7 +302,7 @@ Tất cả các hàm giao tiếp IPC giữa Frontend (Svelte 5) và Backend (Rus
 | `delete_branch` | `path: String, branch_name: String, force: bool` | `bool` | Xóa nhánh local (có cờ ép buộc xóa nếu nhánh chưa được merge). |
 | `get_merged_branches` | `path: String, target_branch: Option<String>` | `Vec<String>` | Quét danh sách các nhánh local đã được gộp hoàn chỉnh vào nhánh chính. |
 | `delete_merged_branches`| `path: String, branches: Vec<String>` | `usize` | Xóa hàng loạt các nhánh đã merge chỉ bằng 1 cú click. |
-| `smart_sync` | `path: String, branch_name: Option<String>` | `SyncResult` | Đồng bộ 1 chạm: tự động fetch remote và rebase ngầm không cần checkout. |
+| `smart_sync` | `path: String, remote_name: Option<String>, branch_name: Option<String>, credentials: Option<GitCredentials>` | `SmartSyncResult` | Đồng bộ 1 chạm: fetch ngầm, fast-forward và trả về trạng thái diverged (`sync_state`, `upstream_commit_id`, `local_commit_id`) để kích hoạt mô phỏng dry-run. |
 | `get_stashes` | `path: String` | `Vec<StashInfo>` | Lấy danh sách các mốc stash đang lưu trữ. |
 | `stash_save` | `path: String, message: Option<String>, include_untracked: bool` | `bool` | Lưu tạm trạng thái working tree vào stash. |
 | `stash_apply` | `path: String, index: usize` | `bool` | Áp dụng lại một mốc stash mà không xóa nó khỏi danh sách. |
@@ -435,7 +435,7 @@ Tất cả các hàm giao tiếp IPC giữa Frontend (Svelte 5) và Backend (Rus
 | `get_active_account` | Không | `Option<AccountProfile>` | Lấy tài khoản đang được kích hoạt làm mặc định cho các hoạt động remote. |
 | `list_accounts` | Không | `Vec<AccountProfile>` | Liệt kê các tài khoản đã kết nối. |
 | `delete_account` | `id: String` | `bool` | Xóa tài khoản đã lưu khỏi kho bảo mật. |
-| `execute_remote_with_auth` | `command: String, args: Vec<String>` | `RemoteExecutionResult` | Thực thi lệnh Git Remote có tiêm thông tin xác thực token tự động. |
+| `execute_remote_with_auth` | `path: String, action: String, remote: String, branch: Option<String>, force: bool, set_upstream: Option<bool>, credentials: Option<GitCredentials>` | `RemoteActionResult` | Thực thi lệnh Git Remote (`push`/`pull`/`fetch`/`publish`) có tiêm token tự động và stream tiến trình `--progress` theo thời gian thực qua `remote://transfer-progress`. |
 | `get_current_repo_identity`| `path: String` | `CurrentRepoIdentity` | Lấy danh tính Git hiện tại (`user.name`, `user.email`) phân biệt rõ Local vs Global. |
 | `set_repo_identity` | `path: String, name: String, email: String, is_global: bool` | `bool` | Cập nhật thông tin tác giả commit cho riêng repository hoặc toàn máy tính. |
 | `list_identity_profiles`| Không | `Vec<IdentityProfile>` | Liệt kê các hồ sơ danh tính có sẵn (Công việc, Cá nhân, Open-source). |

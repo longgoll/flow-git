@@ -202,6 +202,8 @@ export const graph = {
     dateMonth: "30 ngày qua",
     dateQuarter: "3 tháng qua",
     dateFilterTooltip: "Lọc commit theo khoảng thời gian",
+    clearDateFilter: "Bỏ lọc thời gian",
+    clearAllFilters: "Xóa bộ lọc",
     ancestorPathBadge: "Đường dẫn Thủy tổ ({count})",
     clearAncestorPath: "Bỏ đánh dấu đường dẫn",
     minimapOn: "Minimap BẬT",

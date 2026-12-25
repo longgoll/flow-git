@@ -63,6 +63,7 @@
   } from '@lucide/svelte';
   import { toast } from '../state/toastState.svelte';
   import { localeState } from '../state/localeState.svelte';
+  import ExplorerContextMenu from './explorer/ExplorerContextMenu.svelte';
 
   interface Props {
     repoPath: string;
@@ -912,12 +913,12 @@
   {/if}
 
   <!-- Right Panel: Monaco Code Viewer / Editor (Full Screen) -->
-  <div class="flex-1 h-full flex flex-col overflow-hidden bg-white dark:bg-zinc-950 min-w-0">
+  <div class="@container flex-1 h-full flex flex-col overflow-hidden bg-white dark:bg-zinc-950 min-w-0">
     {#if selectedFilePath}
       <!-- File Code Header -->
-      <div class="h-10 px-3 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/70 dark:bg-zinc-900/60 flex items-center justify-between shrink-0 select-none gap-2">
+      <div class="h-10 px-3 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/70 dark:bg-zinc-900/60 flex items-center justify-between shrink-0 select-none gap-2 overflow-hidden">
         <!-- Interactive Segmented Breadcrumbs & File Details -->
-        <div class="flex items-center gap-1.5 truncate min-w-0">
+        <div class="flex items-center gap-1.5 truncate min-w-[100px] flex-1">
           <FileCode class="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
 
           <!-- Segmented clickable breadcrumb -->
@@ -984,7 +985,7 @@
         </div>
 
         <!-- Editor Toolbar Actions -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0 shrink overflow-x-auto no-scrollbar">
           <!-- Markdown View Switcher (Rich Preview vs Raw Source) -->
           {#if isMarkdownFile && editorMode === 'preview'}
             <div class="flex items-center bg-purple-100/70 dark:bg-purple-950/50 p-0.5 rounded-lg border border-purple-200/80 dark:border-purple-800/50 text-[11px]">
@@ -994,7 +995,7 @@
                 title={localeState.t('explorer.repository.toggleMarkdownMode')}
               >
                 <BookOpen class="w-3 h-3" />
-                <span class="hidden md:inline">{localeState.t('explorer.repository.richPreview')}</span>
+                <span class="hidden @[980px]:inline">{localeState.t('explorer.repository.richPreview')}</span>
               </button>
               <button
                 onclick={() => (markdownViewMode = 'raw')}
@@ -1002,7 +1003,7 @@
                 title={localeState.t('explorer.repository.toggleMarkdownMode')}
               >
                 <Code class="w-3 h-3" />
-                <span class="hidden md:inline">{localeState.t('explorer.repository.rawSource')}</span>
+                <span class="hidden @[980px]:inline">{localeState.t('explorer.repository.rawSource')}</span>
               </button>
             </div>
           {/if}
@@ -1015,7 +1016,7 @@
               title={localeState.t('explorer.repository.previewModeTooltip')}
             >
               <Eye class="w-3 h-3" />
-              <span class="hidden sm:inline">{localeState.t('explorer.repository.previewMode')}</span>
+              <span class="hidden @[780px]:inline">{localeState.t('explorer.repository.previewMode')}</span>
             </button>
             <button
               onclick={() => (editorMode = 'edit')}
@@ -1023,7 +1024,7 @@
               title={localeState.t('explorer.repository.editModeTooltip')}
             >
               <Edit3 class="w-3 h-3" />
-              <span class="hidden sm:inline">{localeState.t('explorer.repository.editMode')}</span>
+              <span class="hidden @[780px]:inline">{localeState.t('explorer.repository.editMode')}</span>
             </button>
             <button
               onclick={handleToggleDiffMode}
@@ -1031,7 +1032,7 @@
               title={localeState.t('explorer.repository.diffHeadModeTooltip')}
             >
               <GitCompare class="w-3 h-3" />
-              <span class="hidden sm:inline">{localeState.t('explorer.repository.diffHeadMode')}</span>
+              <span class="hidden @[780px]:inline">{localeState.t('explorer.repository.diffHeadMode')}</span>
             </button>
           </div>
 
@@ -1076,7 +1077,7 @@
               title={localeState.t('explorer.repository.blameTooltip')}
             >
               <UserCheck class="w-3 h-3" />
-              <span class="hidden md:inline">Blame</span>
+              <span class="hidden @[980px]:inline">Blame</span>
             </button>
 
             <button
@@ -1085,7 +1086,7 @@
               title={localeState.t('explorer.repository.historyTooltip')}
             >
               <History class="w-3 h-3" />
-              <span class="hidden md:inline">History</span>
+              <span class="hidden @[980px]:inline">History</span>
             </button>
           {/if}
 
@@ -1099,7 +1100,7 @@
               title={localeState.t('explorer.repository.quickOpenIde', { editor: currentEditorMeta.name })}
             >
               <currentEditorMeta.icon class="w-3 h-3 {currentEditorMeta.color}" />
-              <span class="hidden lg:inline">{currentEditorMeta.name}</span>
+              <span class="hidden @[980px]:inline">{currentEditorMeta.name}</span>
             </button>
             <button
               onclick={() => (showEditorDropdown = !showEditorDropdown)}
@@ -1447,170 +1448,24 @@
 
 <!-- File Context Menu -->
 {#if contextMenu}
-  <!-- Backdrop to close -->
-  <div
-    class="fixed inset-0 z-50 bg-transparent"
-    onclick={() => (contextMenu = null)}
-    oncontextmenu={(e) => { e.preventDefault(); contextMenu = null; }}
-    role="presentation"
-  ></div>
-  <div
-    class="fixed z-50 bg-white/95 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl p-1 w-60 text-xs text-zinc-800 dark:text-zinc-200 divide-y divide-zinc-200 dark:divide-zinc-800 font-sans backdrop-blur-md"
-    style="left: {contextMenu.x}px; top: {contextMenu.y}px;"
-  >
-    <div class="py-1">
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          handleOpenInEditor('cursor');
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-      >
-        <Sparkles class="w-3.5 h-3.5 text-indigo-500" />
-        <span>{localeState.t('explorer.repository.openCursor')}</span>
-      </button>
-
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          handleOpenInEditor('antigravity');
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-      >
-        <Code class="w-3.5 h-3.5 text-cyan-500" />
-        <span>{localeState.t('explorer.repository.openAntigravity')}</span>
-      </button>
-
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          handleOpenInEditor('code');
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-      >
-        <ExternalLink class="w-3.5 h-3.5 text-blue-500" />
-        <span>{localeState.t('explorer.repository.openVsCode')}</span>
-      </button>
-
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          handleRevealInExplorer();
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-      >
-        <FolderOpen class="w-3.5 h-3.5 text-amber-500" />
-        <span>{localeState.t('explorer.repository.revealFileExplorer')}</span>
-      </button>
-    </div>
-
-    <div class="py-1">
-      <button
-        onclick={() => {
-          navigator.clipboard.writeText(contextMenu!.path);
-          toast.success(localeState.t('explorer.repository.copiedPathToast'), contextMenu!.path);
-          contextMenu = null;
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer transition-colors"
-      >
-        <Copy class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-        <span>{localeState.t('explorer.repository.copyPath')}</span>
-      </button>
-
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          showFileHistory = true;
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer transition-colors"
-      >
-        <History class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-        <span>{localeState.t('explorer.repository.viewHistory')}</span>
-      </button>
-
-      <button
-        onclick={() => {
-          const p = contextMenu!.path;
-          contextMenu = null;
-          selectFile(p);
-          if (!showBlame) toggleBlame();
-        }}
-        class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer transition-colors"
-      >
-        <UserCheck class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-        <span>{localeState.t('explorer.repository.toggleBlame')}</span>
-      </button>
-    </div>
-
-    {#if gitStatusMap.get(contextMenu.path)}
-      {const itemStatus = $derived(gitStatusMap.get(contextMenu.path)!)}
-      <div class="py-1">
-        {#if itemStatus.isStaged}
-          <button
-            onclick={async () => {
-              const p = contextMenu!.path;
-              contextMenu = null;
-              if (onUnstageFile) await onUnstageFile(p);
-            }}
-            class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer text-amber-600 dark:text-amber-400"
-          >
-            <RotateCcw class="w-3.5 h-3.5" />
-            <span>{localeState.t('explorer.repository.unstageFileAction')}</span>
-          </button>
-        {:else}
-          <button
-            onclick={async () => {
-              const p = contextMenu!.path;
-              contextMenu = null;
-              if (onStageFile) await onStageFile(p);
-            }}
-            class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer text-emerald-600 dark:text-emerald-400"
-          >
-            <CheckCircle2 class="w-3.5 h-3.5" />
-            <span>{localeState.t('explorer.repository.stageFileAction')}</span>
-          </button>
-        {/if}
-
-        <button
-          onclick={async () => {
-            const p = contextMenu!.path;
-            contextMenu = null;
-            if (onDiscardFile) await onDiscardFile(p);
-          }}
-          class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer text-rose-600 dark:text-rose-400"
-        >
-          <Trash2 class="w-3.5 h-3.5" />
-          <span>{localeState.t('explorer.repository.safeDiscardAction')}</span>
-        </button>
-      </div>
-    {/if}
-
-    {#if onNukeFile}
-      <div class="py-1">
-        <button
-          onclick={() => {
-            const p = contextMenu!.path;
-            contextMenu = null;
-            onNukeFile(p);
-          }}
-          class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-700 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-200 flex items-center gap-2 cursor-pointer transition-colors"
-        >
-          <Trash2 class="w-3.5 h-3.5 text-rose-600 dark:text-rose-500" />
-          <span>{localeState.t('explorer.repository.nukeFileAction')}</span>
-        </button>
-      </div>
-    {/if}
-  </div>
+  <ExplorerContextMenu
+    {contextMenu}
+    gitStatus={gitStatusMap.get(contextMenu.path)}
+    {showBlame}
+    onClose={() => (contextMenu = null)}
+    onSelectFile={(p) => selectFile(p)}
+    onOpenInEditor={(ed) => handleOpenInEditor(ed)}
+    onRevealInExplorer={() => handleRevealInExplorer()}
+    onViewHistory={(p) => {
+      selectFile(p);
+      showFileHistory = true;
+    }}
+    onToggleBlame={() => toggleBlame()}
+    {onStageFile}
+    {onUnstageFile}
+    {onDiscardFile}
+    {onNukeFile}
+  />
 {/if}
 
 <!-- File History Modal -->

@@ -18,6 +18,7 @@
   import ToolbarMoreMenu from './toolbar/ToolbarMoreMenu.svelte';
   import WorkspaceTabBar from './toolbar/WorkspaceTabBar.svelte';
   import BranchCombobox from './common/BranchCombobox.svelte';
+  import RepoTagBadge from './RepoTagBadge.svelte';
 
   interface Props {
     repoSummary: RepoSummary | null;
@@ -168,7 +169,7 @@
 
 <header class="relative z-40 h-12 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-2 sm:px-3 flex items-center justify-between select-none shrink-0 gap-1.5 sm:gap-2 w-full max-w-full">
   <!-- Left: Sidebar Toggle, App Logo & Unified Repo/Branch Breadcrumb or Tabs -->
-  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+  <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
     <!-- Sidebar Toggle Button -->
     {#if onToggleSidebar}
       <button
@@ -257,7 +258,12 @@
   </div>
 
   <!-- Right: Search/Filters (Graph Mode) + Actions & Tools -->
-  <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 min-w-0 justify-end">
+  <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink justify-end">
+    {#if repoSummary?.path}
+      <div class="hidden lg:flex items-center shrink-0">
+        <RepoTagBadge repoPath={repoSummary.path} />
+      </div>
+    {/if}
     {#if viewMode === 'graph'}
       <ToolbarSearchFilters
         bind:searchQuery

@@ -629,6 +629,10 @@ export interface SmartSyncResult {
   remote_name: string;
   status: string;
   updated_commit_id?: string;
+  sync_state?: 'up_to_date' | 'fast_forwarded' | 'diverged' | 'no_upstream' | 'not_found';
+  upstream_name?: string;
+  upstream_commit_id?: string;
+  local_commit_id?: string;
 }
 
 export interface CommitSummary {

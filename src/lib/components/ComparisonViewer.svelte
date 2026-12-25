@@ -121,8 +121,8 @@
 
 <div class="h-full w-full flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 overflow-hidden select-none">
   <!-- Top Comparison Header -->
-  <header class="h-13 px-4 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/80 dark:bg-zinc-900/70 backdrop-blur-md flex items-center justify-between shrink-0">
-    <div class="flex items-center gap-3">
+  <header class="h-13 px-4 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/80 dark:bg-zinc-900/70 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 overflow-hidden">
+    <div class="flex items-center gap-3 min-w-0 flex-1 overflow-x-auto no-scrollbar">
       <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
         <GitCompare class="w-4 h-4" />
       </div>

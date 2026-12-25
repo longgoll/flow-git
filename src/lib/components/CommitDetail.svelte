@@ -385,40 +385,42 @@
       </div>
     </div>
 
-    <!-- Main Content: 3-Column Split (Message | Files | Inline Diff Preview) -->
+    <!-- Main Content: 2-Column Split (Message + Files | Wide Monaco Diff Preview) -->
     <div class="flex-1 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800/60 overflow-hidden">
-      <!-- 1. Commit Message Pane -->
-      <div class="w-full md:w-[220px] lg:w-[250px] xl:w-[280px] p-3 overflow-y-auto bg-zinc-50/60 dark:bg-zinc-950 shrink-0 flex flex-col">
-        <h4 class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5 shrink-0">
-          {localeState.t('graph.commitMessage')}
-        </h4>
-        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-snug select-text">
-          {summary}
+      <!-- 1. Left Column: Commit Message (top) + Changed Files List (bottom) -->
+      <div class="w-full md:w-[270px] lg:w-[300px] xl:w-[330px] flex flex-col bg-zinc-50/40 dark:bg-zinc-950 shrink-0 overflow-hidden">
+        <!-- Commit Message Header & Body -->
+        <div class="p-2.5 border-b border-zinc-200 dark:border-zinc-800/70 bg-zinc-50/80 dark:bg-zinc-950 shrink-0 max-h-[42%] overflow-y-auto flex flex-col">
+          <h4 class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1 shrink-0">
+            {localeState.t('graph.commitMessage')}
+          </h4>
+          <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-snug select-text">
+            {summary}
+          </div>
+          {#if description}
+            <div class="mt-1.5 text-[11px] text-zinc-600 dark:text-zinc-400 font-mono whitespace-pre-wrap leading-relaxed select-text border-t border-zinc-200/80 dark:border-zinc-800/80 pt-1.5">
+              {description}
+            </div>
+          {/if}
+
+          <!-- Annotated Tag Release Notes / Message -->
+          {#if matchingTags.some((t) => Boolean(t.message))}
+            <div class="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs">
+              {#each matchingTags.filter((t) => Boolean(t.message)) as t (t.name)}
+                <div class="flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 font-mono mb-1">
+                  <Tag class="w-3 h-3" />
+                  <span>{t.name} (Release Note)</span>
+                </div>
+                <p class="text-[11px] text-zinc-700 dark:text-zinc-300 italic whitespace-pre-wrap select-text leading-relaxed">
+                  "{t.message}"
+                </p>
+              {/each}
+            </div>
+          {/if}
         </div>
-        {#if description}
-          <div class="mt-2 text-[11px] text-zinc-600 dark:text-zinc-400 font-mono whitespace-pre-wrap leading-relaxed select-text border-t border-zinc-200/80 dark:border-zinc-800/80 pt-2 flex-1">
-            {description}
-          </div>
-        {/if}
 
-        <!-- Annotated Tag Release Notes / Message -->
-        {#if matchingTags.some((t) => Boolean(t.message))}
-          <div class="mt-2.5 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs">
-            {#each matchingTags.filter((t) => Boolean(t.message)) as t (t.name)}
-              <div class="flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 font-mono mb-1">
-                <Tag class="w-3 h-3" />
-                <span>{t.name} (Release Note)</span>
-              </div>
-              <p class="text-[11px] text-zinc-700 dark:text-zinc-300 italic whitespace-pre-wrap select-text leading-relaxed">
-                "{t.message}"
-              </p>
-            {/each}
-          </div>
-        {/if}
-      </div>
-
-      <!-- 2. Changed Files List Pane -->
-      <div class="w-full md:w-[220px] lg:w-[250px] xl:w-[280px] p-2.5 flex flex-col bg-zinc-50/30 dark:bg-zinc-950/60 shrink-0 overflow-hidden">
+        <!-- Changed Files List -->
+        <div class="flex-1 p-2.5 flex flex-col min-h-0 overflow-hidden bg-zinc-50/30 dark:bg-zinc-950/60">
         <div class="flex items-center justify-between mb-1.5 shrink-0 gap-2">
           <h4 class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             {localeState.t('graph.changedFiles', { count: commitDetail.files_changed.length })}
@@ -510,9 +512,10 @@
             </button>
           </div>
         {/if}
+        </div>
       </div>
 
-      <!-- 3. Inline Monaco Diff Preview Pane -->
+      <!-- 2. Wide Inline Monaco Diff Preview Pane -->
       <div class="flex-1 flex flex-col min-w-0 bg-white dark:bg-zinc-950 overflow-hidden">
         {#if selectedFilePath}
           <div class="flex-1 flex flex-col min-h-0 overflow-hidden">

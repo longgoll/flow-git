@@ -87,6 +87,15 @@ export function createGitActions(ctx: GitActionContext) {
     handleSelectTab,
   } = ctx;
 
+  function createUndoToastAction() {
+    return {
+      label: localeState.t('common.undoNow'),
+      onClick: () => {
+        void undo();
+      },
+    };
+  }
+
   function openCreatePR(sourceBranch?: string) {
     modalState.openCreatePR(sourceBranch || repo.repoSummary?.current_branch || '');
   }
@@ -109,7 +118,9 @@ export function createGitActions(ctx: GitActionContext) {
       repo.setStatus(localeState.t('actions.cherryPick.succeededStatus', { sha: newSha.slice(0, 7) }), 'success');
       toast.success(
         localeState.t('actions.cherryPick.success'),
-        localeState.t('actions.cherryPick.successMsg', { source: commit.short_id, target: newSha.slice(0, 7) })
+        localeState.t('actions.cherryPick.successMsg', { source: commit.short_id, target: newSha.slice(0, 7) }),
+        createUndoToastAction(),
+        6500
       );
       await loadRepository(repo.currentRepoPath);
     } catch (e: any) {
@@ -137,6 +148,12 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const newSha = await executeCherryPick(repo.currentRepoPath, source.id);
       repo.setStatus(localeState.t('actions.cherryPick.succeededStatus', { sha: newSha.slice(0, 7) }), 'success');
+      toast.success(
+        localeState.t('actions.cherryPick.success'),
+        localeState.t('actions.cherryPick.successMsg', { source: source.short_id, target: newSha.slice(0, 7) }),
+        createUndoToastAction(),
+        6500
+      );
       await loadRepository(repo.currentRepoPath);
     } catch (e: any) {
       const errMsg = e?.message || String(e);
@@ -163,6 +180,12 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const newSha = await executeMerge(repo.currentRepoPath, source.id);
       repo.setStatus(localeState.t('actions.merge.successStatus', { sha: newSha.slice(0, 7) }), 'success');
+      toast.success(
+        localeState.t('actions.merge.successStatus', { sha: newSha.slice(0, 7) }),
+        undefined,
+        createUndoToastAction(),
+        6500
+      );
       await loadRepository(repo.currentRepoPath);
     } catch (e: any) {
       const errMsg = e?.message || String(e);
@@ -190,7 +213,7 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const res = await executeRebase(repo.currentRepoPath, targetRef);
       if (res.status === 'completed') {
-        toast.success(res.message);
+        toast.success(res.message, undefined, createUndoToastAction(), 6500);
         repo.setStatus(res.message, 'success');
         await loadRepository(repo.currentRepoPath);
       } else if (res.status === 'conflict') {
@@ -213,7 +236,7 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const res = await executeRebase(repo.currentRepoPath, branch.shorthand);
       if (res.status === 'completed') {
-        toast.success(res.message);
+        toast.success(res.message, undefined, createUndoToastAction(), 6500);
         repo.setStatus(res.message, 'success');
         await loadRepository(repo.currentRepoPath);
       } else if (res.status === 'conflict') {
@@ -322,7 +345,7 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const res = await continueRebase(repo.currentRepoPath);
       if (res.status === 'completed') {
-        toast.success(res.message);
+        toast.success(res.message, undefined, createUndoToastAction(), 6500);
         repo.setStatus(res.message, 'success');
         await loadRepository(repo.currentRepoPath);
       } else if (res.status === 'conflict') {
@@ -343,7 +366,7 @@ export function createGitActions(ctx: GitActionContext) {
     try {
       const res = await skipRebaseStep(repo.currentRepoPath);
       if (res.status === 'completed') {
-        toast.success(res.message);
+        toast.success(res.message, undefined, createUndoToastAction(), 6500);
         repo.setStatus(res.message, 'success');
         await loadRepository(repo.currentRepoPath);
       } else if (res.status === 'conflict') {
@@ -695,7 +718,9 @@ export function createGitActions(ctx: GitActionContext) {
       const newSha = await revertCommit(repo.currentRepoPath, commit.id);
       toast.success(
         localeState.t('actions.revert.success'),
-        localeState.t('actions.revert.successMsg', { sha: newSha.slice(0, 7) })
+        localeState.t('actions.revert.successMsg', { sha: newSha.slice(0, 7) }),
+        createUndoToastAction(),
+        6500
       );
       repo.setStatus(localeState.t('actions.revert.succeededStatus', { sha: newSha.slice(0, 7) }), 'success');
       await loadRepository(repo.currentRepoPath);
@@ -714,7 +739,9 @@ export function createGitActions(ctx: GitActionContext) {
       await resetToCommit(repo.currentRepoPath, commit.id, mode);
       toast.info(
         localeState.t('actions.reset.success'),
-        localeState.t('actions.reset.successMsg', { sha: commit.short_id, mode })
+        localeState.t('actions.reset.successMsg', { sha: commit.short_id, mode }),
+        createUndoToastAction(),
+        6500
       );
       repo.setStatus(localeState.t('actions.reset.doneStatus', { sha: commit.short_id, mode }), 'success');
       await loadRepository(repo.currentRepoPath);
@@ -735,7 +762,9 @@ export function createGitActions(ctx: GitActionContext) {
       );
       toast.success(
         localeState.t('actions.squash.success'),
-        localeState.t('actions.squash.successMsg', { count: commitIds.length, sha: newSha.slice(0, 7) })
+        localeState.t('actions.squash.successMsg', { count: commitIds.length, sha: newSha.slice(0, 7) }),
+        createUndoToastAction(),
+        6500
       );
       modalState.closeSquash();
       await loadRepository(repo.currentRepoPath);

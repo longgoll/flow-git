@@ -204,6 +204,8 @@ export const graph: typeof viGraph = {
     dateMonth: "Past 30 days",
     dateQuarter: "Past 90 days",
     dateFilterTooltip: "Filter commits by date range",
+    clearDateFilter: "Clear date filter",
+    clearAllFilters: "Clear filters",
     ancestorPathBadge: "Ancestor Path ({count})",
     clearAncestorPath: "Clear ancestor path",
     minimapOn: "Minimap ON",

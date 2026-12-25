@@ -280,4 +280,18 @@ export const modals = {
     refresh: "Refresh Releases",
     jumpToCommit: "Jump to Commit",
   },
+  divergedSync: {
+    title: "Branch Has Diverged",
+    subtitle: "Both local \"{branch}\" and \"{upstream}\" have new distinct commits.",
+    dryRunTitle: "In-Memory Dry-Run Simulation",
+    simulating: "Simulating potential conflicts in memory...",
+    cleanPreview: "Clean — No conflicts detected (0 conflicts)",
+    conflictPreview: "Warning: Potential conflicts in {count} file(s):",
+    rebaseBtn: "Rebase onto Remote",
+    rebaseDesc: "Replay local commits on top of remote (linear history)",
+    mergeBtn: "Merge Remote",
+    mergeDesc: "Create a merge commit combining both branches",
+    processing: "Syncing...",
+    laterBtn: "Later",
+  },
 };

@@ -21,6 +21,7 @@ export const common = {
   no: "No",
   apply: "Apply",
   reset: "Reset",
+  undoNow: "Undo Now",
   time: {
     justNow: "just now",
     oneMinuteAgo: "1 minute ago",

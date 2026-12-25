@@ -3,6 +3,7 @@
   import DiffViewer from './DiffViewer.svelte';
   import CommitBox from './CommitBox.svelte';
   import WorkingTreeContextMenu from './WorkingTreeContextMenu.svelte';
+  import WorkingTreeFileRow from './working-tree/WorkingTreeFileRow.svelte';
   import GitignoreManagerModal from './GitignoreManagerModal.svelte';
   import FileHistoryModal from './FileHistoryModal.svelte';
   import {
@@ -15,7 +16,6 @@
     ShieldCheck,
     Sparkles,
     FileCode,
-    Folder,
     AlertTriangle,
     Anchor,
     Search,
@@ -313,7 +313,7 @@
     <!-- Left Column: Working Tree File Lists & Commit Box -->
     <div
       style={isMobileView ? (activeMobileTab === 'files' ? 'width: 100%;' : 'display: none;') : isPanelCollapsed ? 'display: none;' : `width: ${panelWidth}px;`}
-      class="h-full border-r border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-950/60 flex flex-col shrink-0 overflow-hidden transition-[width] duration-75"
+      class="@container h-full border-r border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-950/60 flex flex-col shrink-0 overflow-hidden transition-[width] duration-75"
     >
       <!-- Header Summary -->
       <div class="p-2.5 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-100/70 dark:bg-zinc-900/40 flex items-center justify-between gap-1 shrink-0">
@@ -346,7 +346,7 @@
             title={localeState.t('workingTree.openSafeDiscardTrash')}
           >
             <ShieldCheck class="w-3 h-3" />
-            <span class="hidden sm:inline">{localeState.t('workingTree.safeDiscard')}</span>
+            <span class="hidden @[340px]:inline">{localeState.t('workingTree.safeDiscard')}</span>
             {#if trashCount > 0}
               <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-emerald-200 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">
                 {trashCount}
@@ -617,32 +617,15 @@
             <div class="mt-1 space-y-0.5 pl-1">
               {#each filteredStaged as item (item.path)}
                 {const badge = $derived(getStatusBadge(item))}
-                <div
-                  class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
-                  onclick={() => handleSelectFileWithResponsive(item, true)}
-                  oncontextmenu={(e) => handleContextMenu(e, item.path, true, false, false)}
-                  role="button"
-                  tabindex="0"
-                  onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleSelectFileWithResponsive(item, true); }}
-                >
-                  <div class="flex items-center gap-2 truncate pr-1 min-w-0">
-                    <span class="w-4 h-4 rounded text-[10px] font-mono font-bold flex items-center justify-center border shrink-0 {badge.class}">
-                      {badge.label}
-                    </span>
-                    <span class="font-mono text-[11px] truncate">{item.path}</span>
-                  </div>
-
-                  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                    <button
-                      type="button"
-                      onclick={(e) => { e.stopPropagation(); onUnstageFile(item.path); }}
-                      class="p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-800 dark:hover:text-amber-300 text-zinc-600 dark:text-zinc-400 cursor-pointer"
-                      title={localeState.t('workingTree.unstageFile')}
-                    >
-                      <Minus class="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
+                <WorkingTreeFileRow
+                  {item}
+                  isSelected={selectedFilePath === item.path && selectedFileIsStaged}
+                  mode="staged"
+                  {badge}
+                  onSelect={() => handleSelectFileWithResponsive(item, true)}
+                  onContextMenu={(e) => handleContextMenu(e, item.path, true, false, false)}
+                  onPrimaryAction={() => onUnstageFile(item.path)}
+                />
               {/each}
 
               {#if filteredStaged.length === 0}
@@ -698,40 +681,16 @@
             <div class="mt-1 space-y-0.5 pl-1">
               {#each filteredUnstaged as item (item.path)}
                 {const badge = $derived(getStatusBadge(item))}
-                <div
-                  class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && !selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
-                  onclick={() => handleSelectFileWithResponsive(item, false)}
-                  oncontextmenu={(e) => handleContextMenu(e, item.path, false, false, false)}
-                  role="button"
-                  tabindex="0"
-                  onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleSelectFileWithResponsive(item, false); }}
-                >
-                  <div class="flex items-center gap-2 truncate pr-1 min-w-0">
-                    <span class="w-4 h-4 rounded text-[10px] font-mono font-bold flex items-center justify-center border shrink-0 {badge.class}">
-                      {badge.label}
-                    </span>
-                    <span class="font-mono text-[11px] truncate">{item.path}</span>
-                  </div>
-
-                  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                    <button
-                      type="button"
-                      onclick={(e) => { e.stopPropagation(); onStageFile(item.path); }}
-                      class="p-1 rounded bg-emerald-100 dark:bg-emerald-950/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/40 cursor-pointer"
-                      title={localeState.t('workingTree.stageFile')}
-                    >
-                      <Plus class="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onclick={(e) => { e.stopPropagation(); onDiscardFile(item.path); }}
-                      class="p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-400 text-zinc-600 dark:text-zinc-400 cursor-pointer"
-                      title={localeState.t('workingTree.discardFile')}
-                    >
-                      <Trash2 class="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
+                <WorkingTreeFileRow
+                  {item}
+                  isSelected={selectedFilePath === item.path && !selectedFileIsStaged}
+                  mode="unstaged"
+                  {badge}
+                  onSelect={() => handleSelectFileWithResponsive(item, false)}
+                  onContextMenu={(e) => handleContextMenu(e, item.path, false, false, false)}
+                  onPrimaryAction={() => onStageFile(item.path)}
+                  onDiscard={() => onDiscardFile(item.path)}
+                />
               {/each}
 
               {#if filteredUnstaged.length === 0}
@@ -766,46 +725,16 @@
               <div class="mt-1 space-y-0.5 pl-1">
                 {#each visibleUntracked as item (item.path)}
                   {const badge = $derived(getStatusBadge(item))}
-                  <div
-                    class="group w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer {selectedFilePath === item.path && !selectedFileIsStaged ? 'bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-800/50 text-cyan-900 dark:text-cyan-200 shadow-xs font-medium' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'}"
-                    onclick={() => handleSelectFileWithResponsive(item, false)}
-                    oncontextmenu={(e) => handleContextMenu(e, item.path, false, true, false)}
-                    role="button"
-                    tabindex="0"
-                    onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleSelectFileWithResponsive(item, false); }}
-                  >
-                    <div class="flex items-center gap-2 truncate pr-1 min-w-0">
-                      {#if item.is_dir}
-                        <Folder class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
-                      {:else}
-                        <span class="w-4 h-4 rounded text-[10px] font-mono font-bold flex items-center justify-center border shrink-0 {badge.class}">
-                          {badge.label}
-                        </span>
-                      {/if}
-                      <span class="font-mono text-[11px] truncate">{item.path}</span>
-                    </div>
-
-                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                      <button
-                        type="button"
-                        onclick={(e) => { e.stopPropagation(); onStageFile(item.path); }}
-                        class="p-1 rounded bg-emerald-100 dark:bg-emerald-950/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/40 cursor-pointer"
-                        title={item.is_dir ? 'Stage folder' : localeState.t('workingTree.stageFile')}
-                      >
-                        <Plus class="w-3 h-3" />
-                      </button>
-                      {#if !item.is_dir}
-                        <button
-                          type="button"
-                          onclick={(e) => { e.stopPropagation(); onDiscardFile(item.path); }}
-                          class="p-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-400 text-zinc-600 dark:text-zinc-400 cursor-pointer"
-                          title={localeState.t('workingTree.discardFile')}
-                        >
-                          <Trash2 class="w-3 h-3" />
-                        </button>
-                      {/if}
-                    </div>
-                  </div>
+                  <WorkingTreeFileRow
+                    {item}
+                    isSelected={selectedFilePath === item.path && !selectedFileIsStaged}
+                    mode="untracked"
+                    {badge}
+                    onSelect={() => handleSelectFileWithResponsive(item, false)}
+                    onContextMenu={(e) => handleContextMenu(e, item.path, false, true, false)}
+                    onPrimaryAction={() => onStageFile(item.path)}
+                    onDiscard={() => onDiscardFile(item.path)}
+                  />
                 {/each}
 
                 {#if hasMoreUntracked}

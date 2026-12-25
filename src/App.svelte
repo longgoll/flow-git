@@ -7,7 +7,6 @@
   import RepoAlertBanner from "./lib/components/RepoAlertBanner.svelte";
   import UpstreamUpdateBanner from "./lib/components/UpstreamUpdateBanner.svelte";
   import RecentPushBanner from "./lib/components/RecentPushBanner.svelte";
-  import RepoBindingBanner from "./lib/components/RepoBindingBanner.svelte";
   import ToastContainer from "./lib/components/ToastContainer.svelte";
   import MainViewSwitcher from "./lib/components/MainViewSwitcher.svelte";
   import { toast } from "./lib/state/toastState.svelte";
@@ -904,7 +903,6 @@
             tabState.updateActiveTabMeta({ recentPushedBranch: null });
           }}
         />
-        <RepoBindingBanner repoPath={repo.currentRepoPath} />
       {/if}
 
       <!-- Main Dynamic Content Views Switcher -->

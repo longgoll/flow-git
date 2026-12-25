@@ -1,11 +1,11 @@
-use tauri::{command, State};
+use tauri::{command, Emitter, State};
 use crate::commands::state::AppState;
 use crate::error::{AppError, AppResult};
 use crate::git::{
     auth::{
-        execute_remote_with_credentials, poll_github_device_token, start_github_device_flow,
-        verify_and_fetch_account, AccountProfile, DeviceCodeResponse, DevicePollResult,
-        GitCredentials, RemoteActionResult,
+        execute_remote_with_credentials_and_progress, poll_github_device_token,
+        start_github_device_flow, verify_and_fetch_account, AccountProfile, DeviceCodeResponse,
+        DevicePollResult, GitCredentials, RemoteActionResult,
     },
     identity::{
         get_current_repo_identity as git_get_current_identity,
@@ -85,13 +85,15 @@ pub async fn execute_remote_with_auth(
     force: bool,
     set_upstream: Option<bool>,
     credentials: Option<GitCredentials>,
+    app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> AppResult<RemoteActionResult> {
     let effective_creds = resolve_remote_credentials(&state, &path, &remote, credentials);
     let repo_lock = state.get_repo_lock(&path);
     tokio::task::spawn_blocking(move || {
         let _guard = repo_lock.lock().unwrap_or_else(|p| p.into_inner());
-        execute_remote_with_credentials(
+        let app_clone = app.clone();
+        execute_remote_with_credentials_and_progress(
             &path,
             &action,
             &remote,
@@ -99,6 +101,9 @@ pub async fn execute_remote_with_auth(
             force,
             set_upstream,
             effective_creds,
+            Some(move |progress| {
+                let _ = app_clone.emit("remote://transfer-progress", &progress);
+            }),
         )
     })
     .await

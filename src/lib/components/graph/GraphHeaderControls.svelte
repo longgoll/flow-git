@@ -66,9 +66,32 @@
   }: Props = $props();
 
   let showDateMenu = $state(false);
+
+  const dateLabelMap = {
+    today: 'graph.headerControls.dateToday',
+    week: 'graph.headerControls.dateWeek',
+    month: 'graph.headerControls.dateMonth',
+    quarter: 'graph.headerControls.dateQuarter',
+  } as const;
+
+  let activeFilterCount = $derived(
+    (authorFilter ? 1 : 0) +
+    (datePreset !== 'all' ? 1 : 0) +
+    (ancestorPathCount > 0 ? 1 : 0) +
+    (lockedLane !== null ? 1 : 0) +
+    (hiddenBranchesCount > 0 ? 1 : 0)
+  );
+
+  function clearAllFilters() {
+    if (authorFilter) onClearAuthorFilter?.();
+    if (datePreset !== 'all') onSelectDatePreset?.('all');
+    if (ancestorPathCount > 0) onClearAncestorPath?.();
+    if (lockedLane !== null) onUnlockLane();
+    if (hiddenBranchesCount > 0) onShowAllBranches?.();
+  }
 </script>
 
-<div class="h-9 px-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-900/40 flex items-center justify-between text-xs select-none shrink-0 font-sans gap-2">
+<div class="h-8 px-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-900/40 flex items-center justify-between text-xs select-none shrink-0 font-sans gap-2">
   <!-- Left: Status, Commit Counts & Active Filters -->
   <div class="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 min-w-0 overflow-x-auto no-scrollbar py-0.5">
     <span class="font-mono text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 shrink-0">
@@ -89,6 +112,23 @@
             onclick={onClearAuthorFilter}
             class="p-0.5 rounded hover:bg-cyan-200/60 dark:hover:bg-cyan-800/60 transition-colors cursor-pointer"
             title={localeState.t('graph.headerControls.clearAuthorFilter')}
+          >
+            <X class="w-2.5 h-2.5" />
+          </button>
+        {/if}
+      </span>
+    {/if}
+
+    <!-- Active Date Filter Chip -->
+    {#if datePreset !== 'all'}
+      <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700/60 text-[10px] font-medium flex items-center gap-1.5 shrink-0 animate-in fade-in duration-100">
+        <Calendar class="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+        <span>{localeState.t(dateLabelMap[datePreset])}</span>
+        {#if onSelectDatePreset}
+          <button
+            onclick={() => onSelectDatePreset?.('all')}
+            class="p-0.5 rounded hover:bg-indigo-200/60 dark:hover:bg-indigo-800/60 transition-colors cursor-pointer"
+            title={localeState.t('graph.headerControls.clearDateFilter')}
           >
             <X class="w-2.5 h-2.5" />
           </button>
@@ -141,6 +181,17 @@
           </button>
         {/if}
       </span>
+    {/if}
+
+    {#if activeFilterCount >= 2}
+      <button
+        onclick={clearAllFilters}
+        class="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[10px] font-medium flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+        title={localeState.t('graph.headerControls.clearAllFilters')}
+      >
+        <X class="w-2.5 h-2.5" />
+        <span>{localeState.t('graph.headerControls.clearAllFilters')}</span>
+      </button>
     {/if}
   </div>
 
@@ -219,43 +270,41 @@
     <div class="flex items-center p-0.5 rounded-md bg-zinc-200/60 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/60 text-xs">
       <button
         onclick={() => onToggleViewMode('micro')}
-        class="px-2 py-0.5 rounded text-[11px] transition-all flex items-center gap-1.5 cursor-pointer {viewMode === 'micro' ? 'bg-white dark:bg-zinc-900 text-cyan-600 dark:text-cyan-400 font-semibold shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
+        class="px-1.5 xl:px-2 py-0.5 rounded text-[11px] transition-all flex items-center gap-1 cursor-pointer {viewMode === 'micro' ? 'bg-white dark:bg-zinc-900 text-cyan-600 dark:text-cyan-400 font-semibold shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
         title={localeState.t('graph.headerControls.microDagTooltip')}
       >
         <GitCompare class="w-3 h-3" />
-        <span class="hidden md:inline">{localeState.t('graph.headerControls.microDag')}</span>
+        <span class="hidden xl:inline">{localeState.t('graph.headerControls.microDag')}</span>
       </button>
 
       <button
         onclick={() => onToggleViewMode('macro')}
-        class="px-2 py-0.5 rounded text-[11px] transition-all flex items-center gap-1.5 cursor-pointer {viewMode === 'macro' ? 'bg-white dark:bg-zinc-900 text-cyan-600 dark:text-cyan-400 font-semibold shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
+        class="px-1.5 xl:px-2 py-0.5 rounded text-[11px] transition-all flex items-center gap-1 cursor-pointer {viewMode === 'macro' ? 'bg-white dark:bg-zinc-900 text-cyan-600 dark:text-cyan-400 font-semibold shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}"
         title={localeState.t('graph.headerControls.macroMapTooltip')}
       >
         <Globe class="w-3 h-3" />
-        <span class="hidden md:inline">{localeState.t('graph.headerControls.macroMap')}</span>
+        <span class="hidden xl:inline">{localeState.t('graph.headerControls.macroMap')}</span>
       </button>
     </div>
 
-    <!-- Minimap Toggle -->
+    <!-- Minimap Toggle (icon + tooltip) -->
     {#if onToggleMinimap}
       <button
         onclick={onToggleMinimap}
-        class="px-2 py-0.5 rounded-md border text-[11px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer {showMinimap ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-300 dark:border-cyan-700/60 text-cyan-700 dark:text-cyan-300 font-semibold' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'}"
+        class="p-1.5 rounded-md border text-[11px] flex items-center justify-center shadow-xs transition-all cursor-pointer {showMinimap ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-300 dark:border-cyan-700/60 text-cyan-700 dark:text-cyan-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}"
         title={localeState.t('graph.headerControls.minimapTooltip')}
       >
-        <Map class="w-3 h-3 {showMinimap ? 'text-cyan-500' : 'text-zinc-400'}" />
-        <span class="hidden lg:inline">{showMinimap ? localeState.t('graph.headerControls.minimapOn') : localeState.t('graph.headerControls.minimapOff')}</span>
+        <Map class="w-3.5 h-3.5 {showMinimap ? 'text-cyan-500' : 'text-zinc-400'}" />
       </button>
     {/if}
 
-    <!-- Semantic Capsules Toggle -->
+    <!-- Semantic Capsules Toggle (icon + tooltip) -->
     <button
       onclick={onToggleAutoCapsule}
-      class="px-2 py-0.5 rounded-md border text-[11px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer {autoCapsule ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 font-semibold' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'}"
+      class="p-1.5 rounded-md border text-[11px] flex items-center justify-center shadow-xs transition-all cursor-pointer {autoCapsule ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}"
       title={localeState.t('graph.headerControls.capsulesTooltip')}
     >
-      <Sparkles class="w-3 h-3 {autoCapsule ? 'text-emerald-500' : 'text-zinc-400'}" />
-      <span class="hidden lg:inline">{autoCapsule ? localeState.t('graph.headerControls.capsulesOn') : localeState.t('graph.headerControls.capsulesOff')}</span>
+      <Sparkles class="w-3.5 h-3.5 {autoCapsule ? 'text-emerald-500' : 'text-zinc-400'}" />
     </button>
   </div>
 </div>

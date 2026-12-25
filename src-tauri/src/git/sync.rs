@@ -10,6 +10,10 @@ pub struct SmartSyncResult {
     pub remote_name: String,
     pub status: String,
     pub updated_commit_id: Option<String>,
+    pub sync_state: Option<String>,
+    pub upstream_name: Option<String>,
+    pub upstream_commit_id: Option<String>,
+    pub local_commit_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -186,6 +190,10 @@ where
                 remote_name: remote_str.to_string(),
                 status: "Fetched remote objects. Target local branch not found.".to_string(),
                 updated_commit_id: head.and_then(|h| h.target()).map(|t| t.to_string()),
+                sync_state: Some("not_found".to_string()),
+                upstream_name: None,
+                upstream_commit_id: None,
+                local_commit_id: None,
             });
         }
     };
@@ -193,6 +201,12 @@ where
     let upstream = branch.upstream().ok();
 
     if let Some(up_branch) = upstream {
+        let up_branch_name = up_branch
+            .name()
+            .ok()
+            .flatten()
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| format!("{}/{}", remote_str, branch_name));
         let up_ref = up_branch.into_reference();
         let up_commit_oid = up_ref.target().ok_or_else(|| AppError::GitMessage("Invalid upstream target".into()))?;
         let local_commit_oid = branch.get().target().ok_or_else(|| AppError::GitMessage("Invalid local branch target".into()))?;
@@ -203,6 +217,10 @@ where
                 remote_name: remote_str.to_string(),
                 status: "Already up-to-date with upstream".to_string(),
                 updated_commit_id: Some(local_commit_oid.to_string()),
+                sync_state: Some("up_to_date".to_string()),
+                upstream_name: Some(up_branch_name),
+                upstream_commit_id: Some(up_commit_oid.to_string()),
+                local_commit_id: Some(local_commit_oid.to_string()),
             });
         }
 
@@ -245,6 +263,10 @@ where
                 remote_name: remote_str.to_string(),
                 status: "Fast-forwarded to upstream".to_string(),
                 updated_commit_id: Some(up_commit_oid.to_string()),
+                sync_state: Some("fast_forwarded".to_string()),
+                upstream_name: Some(up_branch_name),
+                upstream_commit_id: Some(up_commit_oid.to_string()),
+                local_commit_id: Some(local_commit_oid.to_string()),
             });
         } else {
             if let Some(ref cb) = shared_progress {
@@ -261,6 +283,10 @@ where
                 remote_name: remote_str.to_string(),
                 status: "Remote fetched. Local branch has diverged commits.".to_string(),
                 updated_commit_id: Some(local_commit_oid.to_string()),
+                sync_state: Some("diverged".to_string()),
+                upstream_name: Some(up_branch_name),
+                upstream_commit_id: Some(up_commit_oid.to_string()),
+                local_commit_id: Some(local_commit_oid.to_string()),
             });
         }
     }
@@ -280,5 +306,9 @@ where
         remote_name: remote_str.to_string(),
         status: "Fetched remote objects. No tracking upstream configured for this branch.".to_string(),
         updated_commit_id: head.and_then(|h| h.target()).map(|t| t.to_string()),
+        sync_state: Some("no_upstream".to_string()),
+        upstream_name: None,
+        upstream_commit_id: None,
+        local_commit_id: None,
     })
 }

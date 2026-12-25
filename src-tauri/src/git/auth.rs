@@ -1,8 +1,12 @@
+use std::io::Read;
 use std::path::Path;
+use std::process::Stdio;
+use std::time::{Duration, Instant};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use crate::error::{AppError, AppResult};
 use crate::git::cli::silent_command;
+use crate::git::sync::TransferProgressPayload;
 pub use crate::storage::accounts::AccountProfile;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -273,6 +277,36 @@ pub fn base64_encode(data: &[u8]) -> String {
     result
 }
 
+pub fn parse_git_progress_line(line: &str) -> Option<TransferProgressPayload> {
+    let trimmed = line.trim();
+    let phase = if trimmed.starts_with("Compressing objects:") {
+        "compressing"
+    } else if trimmed.starts_with("Writing objects:") {
+        "pushing"
+    } else if trimmed.starts_with("Receiving objects:") {
+        "receiving"
+    } else if trimmed.starts_with("Resolving deltas:") {
+        "resolving"
+    } else {
+        return None;
+    };
+
+    let open = trimmed.find('(')?;
+    let close = trimmed[open..].find(')')? + open;
+    let inner = &trimmed[open + 1..close];
+    let mut parts = inner.split('/');
+    let current = parts.next()?.trim().parse::<usize>().ok()?;
+    let total = parts.next()?.trim().parse::<usize>().ok()?;
+
+    Some(TransferProgressPayload {
+        total_objects: total,
+        indexed_objects: if phase == "resolving" { current } else { 0 },
+        received_objects: current,
+        received_bytes: 0,
+        phase: phase.to_string(),
+    })
+}
+
 pub fn execute_remote_with_credentials(
     repo_path: &str,
     action: &str, // "push" | "pull" | "fetch" | "publish"
@@ -282,6 +316,31 @@ pub fn execute_remote_with_credentials(
     set_upstream: Option<bool>,
     credentials: Option<GitCredentials>,
 ) -> AppResult<RemoteActionResult> {
+    execute_remote_with_credentials_and_progress(
+        repo_path,
+        action,
+        remote,
+        branch,
+        force,
+        set_upstream,
+        credentials,
+        None::<fn(TransferProgressPayload)>,
+    )
+}
+
+pub fn execute_remote_with_credentials_and_progress<F>(
+    repo_path: &str,
+    action: &str, // "push" | "pull" | "fetch" | "publish"
+    remote: &str,
+    branch: Option<&str>,
+    force: bool,
+    set_upstream: Option<bool>,
+    credentials: Option<GitCredentials>,
+    progress_cb: Option<F>,
+) -> AppResult<RemoteActionResult>
+where
+    F: Fn(TransferProgressPayload) + Send + 'static,
+{
     let mut cmd = silent_command("git");
     cmd.current_dir(Path::new(repo_path));
     cmd.env("GIT_TERMINAL_PROMPT", "0");
@@ -303,7 +362,7 @@ pub fn execute_remote_with_credentials(
     // Handle actions
     match action {
         "push" | "publish" => {
-            cmd.arg("push");
+            cmd.arg("push").arg("--progress");
             if force {
                 cmd.arg("--force-with-lease");
             }
@@ -318,7 +377,7 @@ pub fn execute_remote_with_credentials(
             }
         }
         "pull" => {
-            cmd.arg("pull").arg("--prune").arg(remote);
+            cmd.arg("pull").arg("--progress").arg("--prune").arg(remote);
             if let Some(b) = branch {
                 if !b.is_empty() {
                     cmd.arg(b);
@@ -326,14 +385,106 @@ pub fn execute_remote_with_credentials(
             }
         }
         "fetch" => {
-            cmd.arg("fetch").arg(remote).arg("--prune");
+            cmd.arg("fetch").arg("--progress").arg(remote).arg("--prune");
         }
         _ => return Err(AppError::GitMessage(format!("Unknown remote action: {}", action))),
     }
 
-    let output = crate::git::run_command_with_timeout(cmd, std::time::Duration::from_secs(120))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| AppError::GitMessage(format!("Failed to execute git {}: {}", action, e)))?;
+
+    let stdout_pipe = child.stdout.take();
+    let stderr_pipe = child.stderr.take();
+
+    let stdout_handle = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(mut out) = stdout_pipe {
+            let _ = out.read_to_end(&mut buf);
+        }
+        String::from_utf8_lossy(&buf).to_string()
+    });
+
+    let stderr_handle = std::thread::spawn(move || {
+        let mut all_bytes = Vec::new();
+        let mut line_buf = Vec::new();
+        let mut last_emit = Instant::now() - Duration::from_millis(200);
+
+        if let Some(mut err) = stderr_pipe {
+            let mut chunk = [0u8; 512];
+            while let Ok(n) = err.read(&mut chunk) {
+                if n == 0 {
+                    break;
+                }
+                all_bytes.extend_from_slice(&chunk[..n]);
+                for &b in &chunk[..n] {
+                    if b == b'\r' || b == b'\n' {
+                        if !line_buf.is_empty() {
+                            let line = String::from_utf8_lossy(&line_buf);
+                            if let Some(ref cb) = progress_cb {
+                                if last_emit.elapsed() >= Duration::from_millis(80) {
+                                    if let Some(payload) = parse_git_progress_line(&line) {
+                                        cb(payload);
+                                        last_emit = Instant::now();
+                                    }
+                                }
+                            }
+                            line_buf.clear();
+                        }
+                    } else {
+                        line_buf.push(b);
+                    }
+                }
+            }
+            if !line_buf.is_empty() {
+                let line = String::from_utf8_lossy(&line_buf);
+                if let Some(ref cb) = progress_cb {
+                    if let Some(payload) = parse_git_progress_line(&line) {
+                        cb(payload);
+                    }
+                }
+            }
+            if let Some(ref cb) = progress_cb {
+                cb(TransferProgressPayload {
+                    phase: "done".to_string(),
+                    received_objects: 0,
+                    total_objects: 0,
+                    indexed_objects: 0,
+                    received_bytes: 0,
+                });
+            }
+        }
+        String::from_utf8_lossy(&all_bytes).to_string()
+    });
+
+    let start = Instant::now();
+    let timeout = Duration::from_secs(120);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(st)) => break st,
+            Ok(None) => {
+                if start.elapsed() > timeout {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(AppError::GitMessage(format!(
+                        "Git {} timed out after 120s",
+                        action
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            Err(e) => {
+                return Err(AppError::GitMessage(format!(
+                    "Failed waiting for git {}: {}",
+                    action, e
+                )));
+            }
+        }
+    };
+
+    let stdout = stdout_handle.join().unwrap_or_default();
+    let stderr = stderr_handle.join().unwrap_or_default();
     let combined = format!("{}\n{}", stdout, stderr);
 
     // Detect auth challenges
@@ -350,7 +501,7 @@ pub fn execute_remote_with_credentials(
         || lower.contains("fatal: could not read username")
         || lower.contains("fatal: could not read password");
 
-    if !output.status.success() {
+    if !status.success() {
         if is_ssh_auth {
             return Ok(RemoteActionResult {
                 success: false,
@@ -385,4 +536,24 @@ pub fn execute_remote_with_credentials(
         requires_auth: false,
         auth_type_hint: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_git_progress_line;
+
+    #[test]
+    fn parses_writing_and_receiving_progress() {
+        let p1 = parse_git_progress_line("Writing objects:  45% (9/20), 1.20 MiB | 450.00 KiB/s")
+            .expect("should parse writing objects");
+        assert_eq!(p1.phase, "pushing");
+        assert_eq!(p1.received_objects, 9);
+        assert_eq!(p1.total_objects, 20);
+
+        let p2 = parse_git_progress_line("Receiving objects: 100% (15/15)")
+            .expect("should parse receiving objects");
+        assert_eq!(p2.phase, "receiving");
+        assert_eq!(p2.received_objects, 15);
+        assert_eq!(p2.total_objects, 15);
+    }
 }
